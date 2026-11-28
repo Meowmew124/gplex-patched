@@ -1734,14 +1734,15 @@ EDITS = [
             return;
         }"""),
     ("Image preview: taller panel",
-     """        const h = Math.max(260, Math.min(380, window.innerHeight - 190));""",
+     """        const h = Math.max(iv14 ? 300 : 260, Math.min(iv14 ? 433 : 380, window.innerHeight - 190));""",
      """        // (gplex-patched) the panel as tall as Google's was, window allowing: 483 in January 2013, then 46% of its width
+        // (Gplex's own late 2014-2015 height kept where it applies)
         const ugfIvLayout = document.documentElement.getAttribute("layout") || "";
-        const h = Math.max(260, Math.min(ugfIvLayout === "2013" ? 483 : /^20(1[3-9]|2)/.test(ugfIvLayout) ? Math.round(host.clientWidth * 0.461) : 380, window.innerHeight - 190));"""),
+        const h = Math.max(iv14 ? 300 : 260, Math.min(iv14 ? 433 : ugfIvLayout === "2013" ? 483 : /^20(1[3-9]|2)/.test(ugfIvLayout) ? Math.round(host.clientWidth * 0.461) : 380, window.innerHeight - 190));"""),
     ("Image preview: size the picture with the panel",
-     """            img.style.maxHeight = (h - 40) + "px";""",
-     """            img.style.maxHeight = (h - 40) + "px";
-            ugfFitImageViewerImg(img, h);"""),
+     """            img.style.maxHeight = (iv14 ? Math.round(h * .65) : h - 40) + "px";""",
+     """            img.style.maxHeight = (iv14 ? Math.round(h * .65) : h - 40) + "px";
+            ugfFitImageViewerImg(img, iv14 ? Math.round(h * .65) + 40 : h);"""),
     ("Image preview: the picture's real size",
      """        container.insertBefore(newElem, container.children[0]);
         ugfPlaceImageViewer(item);""",
@@ -1752,7 +1753,9 @@ EDITS = [
             ivImg.setAttribute("ugf-full-w", origW || w);
             ivImg.setAttribute("ugf-full-h", origH || h);
             ivImg.addEventListener("load", function() {
-                ugfFitImageViewerImg(ivImg, parseInt(newElem.style.height, 10) || 380);
+                const ivH = parseInt(newElem.style.height, 10) || 380;
+                // (Gplex's late 2014-2015 panel keeps its picture to .65 of the panel)
+                ugfFitImageViewerImg(ivImg, typeof ugfIvLate14 === "function" && ugfIvLate14() && !document.documentElement.hasAttribute("ugf-p16") ? Math.round(ivH * .65) + 40 : ivH);
             });
         }
         ugfPlaceImageViewer(item);"""),

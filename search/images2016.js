@@ -153,7 +153,10 @@ var ugfPanel2016 = (function() {
     // the measured panel is for the 2014-2016 layouts on a window wide enough to hold it
     // (the narrowest it was seen on is 924); anything else stays Gplex's own
     const on = function() {
-        const yes = /^(2014|2015|2016|2016C)$/.test(html.getAttribute("layout") || "") && !html.hasAttribute("ugf-mobile") && html.clientWidth >= 800;
+        // (late 2014 and 2015 are Gplex's own measured panel since 9.1)
+        const lay = html.getAttribute("layout") || "";
+        const yes = /^(2014|2016|2016C)$/.test(lay) && !(lay === "2014" && html.hasAttribute("gplex2014n")) &&
+            !html.hasAttribute("ugf-mobile") && html.clientWidth >= 800;
         if (yes) {
             if (!document.getElementById("ugf-p16-styles")) {
                 const st = document.createElement("style");
@@ -310,7 +313,7 @@ var ugfPanel2016 = (function() {
         }
         const tiles = [].slice.call(grid.children);
         const src = item.getAttribute("img-src") || (item.querySelector("img") ? item.querySelector("img").getAttribute("src") : "");
-        if (src) {
+        if (src && !grid.querySelector(".ugf-iv-cur")) {
             const sel = document.createElement("a");
             sel.href = "#";
             sel.className = "ugf-p16-sel";
@@ -327,7 +330,7 @@ var ugfPanel2016 = (function() {
             t.remove();
         });
         const sbi = inner.querySelector("#ugf-image-viewer-sbi");
-        if (tiles[6] && sbi && /^https?:/.test(sbi.getAttribute("href") || "")) {
+        if (tiles[6] && !grid.querySelector(".ugf-iv-more") && sbi && /^https?:/.test(sbi.getAttribute("href") || "")) {
             const more = tiles[6].cloneNode(true);
             more.href = sbi.href;
             more.target = "_blank";
