@@ -1,0 +1,68 @@
+/* ---- who's in the file, as Docs, Sheets and Slides showed it in 2014-2016 ------------------
+   Measured on screen recordings of the period (Dec 2014 to Aug 2016): each person a 24px square
+   (their photo, or their animal in white on their colour), a 2px gap, then a 4px bar in their
+   colour; 4px between people; the squares' tops level with the buttons' tops. Hovering frames the
+   square, and Google's own name tooltip shows under it in the period's black. Google's widget keeps
+   working underneath: clicking a person still goes to them. The chat button that sat after the
+   people in 2016 isn't drawn: Docs has no chat to open any more. */
+html[gplex-docs="d2014"] #docs-header #docs-presence-container {
+    align-self: flex-start !important; height: 30px !important; margin: 4px 0 0 !important; overflow: visible !important;
+}
+/* (an empty slot of Google's between the people and the next button: its button is hidden) */
+html[gplex-docs="d2014"] #docs-header .docs-titlebar-buttons > .docs-revisions-appbarbutton-container { display: none !important; }
+html[gplex-docs="d2014"] #docs-header #docs-presence-container #docs-presence { display: inline-block !important; height: 30px !important; vertical-align: top !important; }
+html[gplex-docs="d2014"] #docs-header #docs-presence-container .docs-presence-plus-widget {
+    display: inline-block !important; width: auto !important; height: 30px !important; vertical-align: top !important;
+}
+html[gplex-docs="d2014"] #docs-header #docs-presence-container .docs-presence-plus-widget-inner,
+html[gplex-docs="d2014"] #docs-header #docs-presence-container .docs-presence-plus-widget-collabs {
+    display: flex !important; align-items: flex-start !important; gap: 4px !important; height: 30px !important; margin: 0 !important; padding: 0 !important;
+}
+html[gplex-docs="d2014"] #docs-header #docs-presence-container .docs-presence-plus-collab-widget-container {
+    display: block !important; position: relative !important; width: 24px !important; height: 30px !important;
+    margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+    outline: none !important; cursor: pointer !important; animation: none !important; transform: none !important;
+}
+html[gplex-docs="d2014"] #docs-header #docs-presence-container .docs-presence-plus-collab-widget,
+html[gplex-docs="d2014"] #docs-header #docs-presence-container .docs-presence-plus-collab-widget-color-block {
+    display: block !important; width: 24px !important; height: 30px !important; margin: 0 !important; padding: 0 !important;
+    border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important;
+}
+/* the square and the bar are both the person's colour (Google sets it on this element); the 2px
+   between them is the title bar's white */
+html[gplex-docs="d2014"] #docs-header #docs-presence-container .docs-presence-plus-collab-widget-image-container {
+    display: block !important; width: 24px !important; height: 30px !important; margin: 0 !important; padding: 0 !important;
+    border: 0 !important; border-radius: 0 !important; overflow: hidden !important;
+    background-image: linear-gradient(to bottom, transparent 24px, #fff 24px, #fff 26px, transparent 26px) !important;
+}
+html[gplex-docs="d2014"] #docs-header #docs-presence-container .docs-presence-plus-collab-widget-image-border {
+    display: block !important; width: 24px !important; height: 24px !important; margin: 0 !important; padding: 0 !important;
+    border: 0 !important; border-radius: 0 !important; overflow: hidden !important; box-shadow: none !important;
+}
+html[gplex-docs="d2014"] #docs-header #docs-presence-container .docs-presence-plus-collab-widget-image {
+    display: block !important; width: 24px !important; height: 24px !important; margin: 0 !important; border-radius: 0 !important; object-fit: cover !important;
+}
+html[gplex-docs="d2014"] #docs-header #docs-presence-container .docs-presence-plus-collab-widget-name,
+html[gplex-docs="d2014"] #docs-header #docs-presence-container .docs-presence-plus-collab-widget-label,
+html[gplex-docs="d2014"] #docs-header #docs-presence-container .docs-presence-plus-collab-widget-leader-label-container {
+    display: none !important;
+}
+/* hovering: a light blue-grey frame around the square and its bar (Dec 2014 / May 2014 recordings) */
+html[gplex-docs="d2014"] #docs-header #docs-presence-container .docs-presence-plus-collab-widget-container:hover,
+html[gplex-docs="d2014"] #docs-header #docs-presence-container .docs-presence-plus-collab-widget-container:focus-visible {
+    box-shadow: 0 0 0 2px #bccbe0 !important; border-radius: 1px !important;
+}
+/* more people than fit: Google's own overflow button, as a plain 2014 grey button */
+html[gplex-docs="d2014"] #docs-header #docs-presence-container .docs-presence-plus-widget-overflow-button {
+    height: 30px !important; min-width: 24px !important; padding: 0 6px !important; box-sizing: border-box !important; border-radius: 2px !important;
+    border: 1px solid rgba(0,0,0,.1) !important; background: linear-gradient(to bottom, #f5f5f5, #f1f1f1) !important; box-shadow: none !important;
+    color: #444 !important; font: bold 11px/28px arial, sans-serif !important;
+}
+/* tooltips (the names above, and every button's) as the period's: black, white edge, bold 11px,
+   square corners (a 2015 recording: 76 by 27 for "Show chat") */
+html[gplex-docs="d2014"] .jfk-tooltip {
+    background: #2a2a2a !important; border: 1px solid #fff !important; border-radius: 0 !important; color: #fff !important;
+    font: bold 11px/14px arial, sans-serif !important; padding: 5px 9px !important; box-shadow: 0 1px 4px rgba(0,0,0,.2) !important;
+}
+html[gplex-docs="d2014"] .jfk-tooltip .jfk-tooltip-contentId { font: inherit !important; color: inherit !important; letter-spacing: normal !important; }
+html[gplex-docs="d2014"] .jfk-tooltip .jfk-tooltip-arrow { display: none !important; }

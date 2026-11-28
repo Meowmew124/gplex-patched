@@ -51,6 +51,8 @@ def docs2014_block():
     """The Docs 2014 module with its stylesheet baked in."""
     js = open(os.path.join(HERE, "docs2014", "docs2014.js")).read().replace("\r\n", "\n")
     css = open(os.path.join(HERE, "docs2014", "docs2014.css")).read().replace("\r\n", "\n")
+    # (who's in the file, 2014-2016: its own file, same stylesheet)
+    css += "\n" + open(os.path.join(HERE, "docs2014", "presence2016.css")).read().replace("\r\n", "\n")
     placeholder = "/*__UGF_DOCS2014_CSS__*/ null"
     if placeholder not in js:
         sys.exit("docs2014.js has lost its CSS placeholder")
