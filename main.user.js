@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Gplex Extended - Fixed and extended version of the legendary Gplex Old Google script
 // @namespace    http://tampermonkey.net/
-// @version      9.1.251
+// @version      9.1.1.259
 // @description  1997-2024 Old Google Frontend, now with Gmail, Google Maps, Google Calendar, Google News, Google Translate, Google Docs, Google Sheets, Google Slides, Google Forms, Google Drive, Google Photos, Google Keep, Google Play and Google Finance, plus YouTube (Gplex Extended for YouTube, rewritten from StarTube by lightbeam24, with the V3 extension)
 // @author       Ziptino9098, lightbeam24
 // @match        *://www.google.com/search*
@@ -35666,9 +35666,10 @@ html[shopping-results] #ugf-center {
         localStorage.setItem("UGF_NEURO","true");
         neuro = "true";
     }
-    // on mail.google.com the switch can only have come from GM storage, so read that first
+    // the shared switch is read first on every host: on mail.google.com it can only have come from there, and (9.1.1) on
+    // google.com it may have been flipped from Gmail's own settings, which Gplex settings then show
     try {
-        if (ugfOnGmail && typeof GM_getValue === "function") {
+        if (typeof GM_getValue === "function") {
             const shared = GM_getValue("UGF_GMAIL_ON", null);
             if (shared !== null && shared !== undefined) {
                 gmailOn = String(shared);
@@ -49302,11 +49303,39 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
     function ugfGmailSetCategories(on) {
         ugfGmailSetPref("UGF_GMAIL_CATS", on ? "true" : "false");
     }
+    // (9.1.1) one switch, the one in Gplex settings, kept in the script's shared storage. Before 9.1.1 Gmail's settings also
+    // wrote it into mail.google.com's own storage, which was read first and outlived a reinstall, so turning Gplex for Gmail
+    // off there kept Gmail in today's look for good. That copy is no longer read, and is removed here (installs stuck before
+    // come back with the switch Gplex settings show).
     function ugfGmailEnabled() {
+        try {
+            if (typeof GM_getValue === "function") {
+                if (!ugfGmailEnabled.cleaned) {
+                    ugfGmailEnabled.cleaned = true;
+                    try {
+                        if (window.location.host === "mail.google.com") {
+                            window.localStorage.removeItem("UGF_GMAIL_ON");
+                        }
+                    } catch (e) {}
+                }
+                const v = GM_getValue("UGF_GMAIL_ON", null);
+                return v === null || v === undefined || String(v) !== "false";
+            }
+        } catch (e) {}
         return ugfGmailPref("UGF_GMAIL_ON") !== "false";
     }
+    // (9.1.1) flips Gplex settings' switch (the same one google.com's Gplex settings show), nothing of the page's own
     function ugfGmailSetEnabled(on) {
-        ugfGmailSetPref("UGF_GMAIL_ON", on ? "true" : "false");
+        const v = on ? "true" : "false";
+        try {
+            if (typeof GM_setValue === "function") {
+                GM_setValue("UGF_GMAIL_ON", v);
+                return;
+            }
+        } catch (e) {}
+        try {
+            window.localStorage.setItem("UGF_GMAIL_ON", v);
+        } catch (e) {}
     }
     // (8.3) the theme of the 2013 look: "" (Light), "dark", "soft-grey", "high-contrast" or the address of a picture
     function ugfGmailTheme() {
@@ -52791,7 +52820,8 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                     '> On &ndash; show Gmail in the <b>' + esc(String(layout || "")) + "</b> layout</label>" +
                 '<label><input type="radio" name="ugfgplex" value="false"' + (ugfGmailEnabled() ? "" : " checked") +
                     "> Off &ndash; use the normal Gmail</label>" +
-                '<span class="note">The layout itself is picked in Gplex settings on google.com. ' +
+                '<span class="note">This is the same switch as Gplex for Gmail in Gplex settings on google.com: turn it back on ' +
+                "there. The layout itself is picked in Gplex settings too. " +
                 '<a href="?gplex=false">Open this page without Gplex once</a>.</span></div></div>';
         } else {
             ugfGmailTabRows(ugfGmailState().tab, era, feat).forEach(function(r) {
