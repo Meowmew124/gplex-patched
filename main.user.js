@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Gplex Extended - Fixed and extended version of the legendary Gplex Old Google script
 // @namespace    http://tampermonkey.net/
-// @version      9.1.1.259
+// @version      9.1.2.260
 // @description  1997-2024 Old Google Frontend, now with Gmail, Google Maps, Google Calendar, Google News, Google Translate, Google Docs, Google Sheets, Google Slides, Google Forms, Google Drive, Google Photos, Google Keep, Google Play and Google Finance, plus YouTube (Gplex Extended for YouTube, rewritten from StarTube by lightbeam24, with the V3 extension)
 // @author       Ziptino9098, lightbeam24
 // @match        *://www.google.com/search*
@@ -35621,9 +35621,8 @@ html[shopping-results] #ugf-center {
         localStorage.setItem("UGF_STRUCTURED_HOMEPAGE","false");
         structuredHP = "false";
     }
-    // (7.2.21) Gplex's own image page is on by default. Off was the default before and was written down
-    // even when nobody chose it, so that is turned on once; a choice made in the settings from now on stays.
-    if (notOnImages == null || (notOnImages == "true" && localStorage.getItem("UGF_NOTON_CHOSEN") !== "1" && localStorage.getItem("UGF_NOTON_721") !== "1")) {
+    // (9.1.2) Gplex's own image page is always on (the setting is gone; an Off chosen before is turned back on)
+    if (notOnImages !== "false") {
         localStorage.setItem("UGF_NOTON_IMAGES","false");
         notOnImages = "false";
     }
@@ -35633,9 +35632,10 @@ html[shopping-results] #ugf-center {
         infoCards = "true";
     }
     document.querySelector("html").setAttribute("info-cards",infoCards);
+    // (9.1.2) Off for a new install: results are force-loaded on their own instead of the stall and the message
     if (forceLoadMsg == null) {
-        localStorage.setItem("UGF_FORCE_LOAD_MSG","true");
-        forceLoadMsg = "true";
+        localStorage.setItem("UGF_FORCE_LOAD_MSG","false");
+        forceLoadMsg = "false";
     }
     if (nameEmail == null) {
         localStorage.setItem("UGF_NAME_EMAIL","name");
@@ -35662,9 +35662,10 @@ html[shopping-results] #ugf-center {
             GM_setValue("UGF_PLUS_LINK", ugfPlusLink());
         }
     } catch (e) {}
+    // (9.1.2) AI Overviews are Off for a new install
     if (neuro == null) {
-        localStorage.setItem("UGF_NEURO","true");
-        neuro = "true";
+        localStorage.setItem("UGF_NEURO","false");
+        neuro = "false";
     }
     // the shared switch is read first on every host: on mail.google.com it can only have come from there, and (9.1.1) on
     // google.com it may have been flipped from Gmail's own settings, which Gplex settings then show
@@ -36175,35 +36176,6 @@ html[shopping-results] #ugf-center {
                                                 </a>
                                                 <a class="ugf-dropdown-item" value="false">
                                                     <span>${UImessages.infoCardsOff}</span>
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="ugf-gplex-section">
-                            <div class="ugf-gplex-section-inner">
-                                <div class="ugf-gplex-section-title">
-                                    <span>Custom Image Page</span>
-                                </div>
-                                <div class="ugf-gplex-section-content">
-                                    <div id="ugf-option-noton" class="ugf-gplex-option flex" value="${notOnImages}">
-                                        <a class="ugf-dropdown-button" id="ugf-noton-dd-btn">
-                                            <span>${UImessages.notonOn}</span>
-                                        </a>
-                                        <div class="ugf-gplex-text">
-                                            <span><b>On:</b> Gplex creates it's own image page, which can have some bugs.</span>
-                                            <br>
-                                            <span><b>Off:</b> Gplex uses the regular Google image page, which has better functionality, but isn't styled according to the layout.</span>
-                                        </div>
-                                        <div class="ugf-dropdown" id="ugf-noton-dd">
-                                            <div class="ugf-dropdown-inner">
-                                                <a id="" class="ugf-dropdown-item" value="false">
-                                                    <span>${UImessages.notonOn}</span>
-                                                </a>
-                                                <a id="" class="ugf-dropdown-item" value="true">
-                                                    <span>${UImessages.notonOff}</span>
                                                 </a>
                                             </div>
                                         </div>
@@ -40116,7 +40088,7 @@ html:not([layout="2010"]):not([layout="2011"]):not([layout="2012"]):not([layout=
             }
             if (location == "gplex") {
                 document.title = "Gplex Settings";
-                ["layout", "noton", "infocards", "forceload", "settings-display", "name-email", "neuro", "gmailon", "mapson", "calon", "dark", "mobile", "newson", "svyear", "tron", "docson", "sheetson", "slideson", "drawingson", "signinon", "accounton", "keepon", "formson", "driveon", "photoson", "playon", "finon", "startubeon", "ytlayout", "ytdark", "ytclassicon"].forEach(function(k) {
+                ["layout", "infocards", "forceload", "settings-display", "name-email", "neuro", "gmailon", "mapson", "calon", "dark", "mobile", "newson", "svyear", "tron", "docson", "sheetson", "slideson", "drawingson", "signinon", "accounton", "keepon", "formson", "driveon", "photoson", "playon", "finon", "startubeon", "ytlayout", "ytdark", "ytclassicon"].forEach(function(k) {
                     document.querySelector("#ugf-" + k + "-dd-btn").addEventListener("click",function() {
                         document.querySelector("html").setAttribute(k + "-dd-open","");
                         document.title = "Gplex Settings";
@@ -40631,7 +40603,7 @@ html:not([layout="2010"]):not([layout="2011"]):not([layout="2012"]):not([layout=
                     break;
             }
         }
-        if (setting == "noton" || setting == "all") {
+        if ((setting == "noton" || setting == "all") && document.querySelector("#ugf-option-noton .ugf-dropdown-button span")) {
             let notonBtnSpan = document.querySelector("#ugf-option-noton .ugf-dropdown-button span");
             switch (notOnImages) {
                 case 'false':
