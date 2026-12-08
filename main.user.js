@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Gplex Extended - Fixed and extended version of the legendary Gplex Old Google script
 // @namespace    http://tampermonkey.net/
-// @version      9.1.2.260
+// @version      9.1.3.271
 // @description  1997-2024 Old Google Frontend, now with Gmail, Google Maps, Google Calendar, Google News, Google Translate, Google Docs, Google Sheets, Google Slides, Google Forms, Google Drive, Google Photos, Google Keep, Google Play and Google Finance, plus YouTube (Gplex Extended for YouTube, rewritten from StarTube by lightbeam24, with the V3 extension)
 // @author       Ziptino9098, lightbeam24
 // @match        *://www.google.com/search*
@@ -48634,6 +48634,33 @@ html[gplex-gmail] body {
   background: #c3d9ff;
   padding: 2px 5px;
   color: #000;
+}
+/* (9.1.3) the parts' short class names are also Gmail's own (.qc, .hd, .me, .st, .ft): its sizes must not reach them */
+#ugf-gmail #ugf-gmail-nav .ugf-gmail-box,
+#ugf-gmail #ugf-gmail-nav .ugf-gmail-box .hd,
+#ugf-gmail #ugf-gmail-nav .ugf-gmail-box .me,
+#ugf-gmail #ugf-gmail-nav .ugf-gmail-box .st,
+#ugf-gmail #ugf-gmail-nav .ugf-gmail-box .ft {
+  width: auto;
+  min-width: 0;
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  float: none;
+  position: static;
+  inset: auto;
+  transform: none;
+  white-space: normal;
+  text-indent: 0;
+  line-height: 16px;
+  box-sizing: border-box;
+  opacity: 1;
+  visibility: visible;
+}
+#ugf-gmail #ugf-gmail-nav .ugf-gmail-box .hd {
+  display: block;
+  overflow: visible;
 }
 #ugf-gmail #ugf-gmail-nav .ugf-gmail-box.green {
   border-color: #b5edbc;
