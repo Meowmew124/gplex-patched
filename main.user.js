@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Gplex Extended - Fixed and extended version of the legendary Gplex Old Google script
 // @namespace    http://tampermonkey.net/
-// @version      9.1.3.271
+// @version      9.1.4.277
 // @description  1997-2024 Old Google Frontend, now with Gmail, Google Maps, Google Calendar, Google News, Google Translate, Google Docs, Google Sheets, Google Slides, Google Forms, Google Drive, Google Photos, Google Keep, Google Play and Google Finance, plus YouTube (Gplex Extended for YouTube, rewritten from StarTube by lightbeam24, with the V3 extension)
 // @author       Ziptino9098, lightbeam24
 // @match        *://www.google.com/search*
@@ -14858,6 +14858,24 @@ const UGF_VEIL_CSS = "html { background: #fff !important; } html::before { conte
     " html::after { content: ''; position: fixed; left: 50%; top: 50%; width: 28px; height: 28px; margin: -17px 0 0 -17px; border: 3px solid #e8eaed;" +
     " border-top-color: #9aa0a6; border-radius: 50%; animation: ugfEarlySpin .8s linear infinite; z-index: 2147483647; box-sizing: content-box; }" +
     " @keyframes ugfEarlySpin { to { transform: rotate(360deg); } }";
+// (9.1.4) the same white sheet with the loading sign of the layout's period, not one grey Material ring for every year: the red
+// "Loading..." in the corner of Google's apps to 2010, the yellow "Loading..." bar of 2011-2014, Material's ring from 2015
+// (Google blue to 2017, 2018's blue after)
+function ugfVeilCss(L) {
+    const y = parseInt(String(L || ""), 10) || 0;
+    const sheet = "html { background: #fff !important; } html::before { content: ''; position: fixed; inset: 0; background: #fff; z-index: 2147483645; pointer-events: auto; }";
+    if (y < 2011) {
+        return sheet + " html::after { content: 'Loading...'; position: fixed; top: 0; right: 0; z-index: 2147483647; padding: 2px 6px; background: #c00; color: #fff; font: bold 13px arial, sans-serif !important; }";
+    }
+    if (y < 2015) {
+        return sheet + " html::after { content: 'Loading...'; position: fixed; top: 8px; left: 50%; transform: translateX(-50%); z-index: 2147483647; padding: 6px 10px;" +
+            " background: #f9edbe; border: 1px solid #f0c36d; border-radius: 2px; box-shadow: 0 2px 4px rgba(0,0,0,.2); color: #222; font: bold 13px arial, sans-serif !important; }";
+    }
+    const blue = y < 2018 ? "#4285f4" : "#1a73e8";
+    return sheet + " html::after { content: ''; position: fixed; left: 50%; top: 50%; width: 28px; height: 28px; margin: -17px 0 0 -17px; border: 3px solid " + blue + ";" +
+        " border-left-color: transparent; border-radius: 50%; animation: ugfEarlySpin 1s linear infinite; z-index: 2147483647; box-sizing: content-box; }" +
+        " @keyframes ugfEarlySpin { to { transform: rotate(360deg); } }";
+}
 // a <style> put in at document-start: at once, or the moment there is somewhere to put it
 function ugfEarlyStyle(id, css) {
     const st = document.createElement("style");
@@ -15007,7 +15025,7 @@ function ugfAppVeilOff() {
         if (gv("UGF_WORKSPACE_ON", "true") === "false" || ugfSharedLayout(gv) === "2022") {
             return;
         }
-        ugfEarlyStyle("ugf-app-veil", UGF_VEIL_CSS);
+        ugfEarlyStyle("ugf-app-veil", ugfVeilCss(ugfSharedLayout(gv)));   // (9.1.4) the period's loading sign
         // never left up by mistake: off 1.5 s after the page's <body> is there, unless a module has kept it by then (they do within
         // 0.1 s of it), so a way out of Gplex's start that runs no module shows Google's page, as it would without the veil
         const until = function() {
@@ -19293,7 +19311,9 @@ function ugfHpFoot14() {
             const FORM = HB + ' form[role="search"]';
             // (8.39) the bar's title (the outer one, if Keep nests its two title classes); Keep calls it "Keep" on the
             // notes page (data-ugf-khome) and names the label or page elsewhere
-            const KT = HB + " :is(.gb_0d, .gb_Cd):not(:is(.gb_0d, .gb_Cd) *)";
+            // (9.1.4) Google renames its bar classes with each release (.gb_0d now marks the header itself), so the title
+            // and the page heading are found by their place and marked by keepTick (data-ugf-ktitle)
+            const KT = HB + " [data-ugf-ktitle]";
             // (8.39) the blue search button of 2013-2015, drawn beside Keep's own field (typing searches, as it did)
             const KBTN = 'content: ""; position: absolute; top: -1px; bottom: -1px; box-sizing: border-box; background: url("' + UGF_839_KEEP_ART.mag + '") center / 18px no-repeat !important; cursor: pointer;';
             const KFIT = function(h) {
@@ -19345,7 +19365,7 @@ function ugfHpFoot14() {
                 add(FORM + " input", "color: rgba(0,0,0,.87) !important; font: 16px Roboto, arial, sans-serif !important;");
             } else {
                 add(HB, "background: #fff !important; border-bottom: 1px solid #e0e0e0 !important; box-shadow: none !important;");
-                add(HB + " .gb_0d, " + HB + " .gb_Cd", 'color: #5f6368 !important; font: 22px "Product Sans", Arial, sans-serif !important;');
+                add(KT /* (9.1.4) the marked title */, 'color: #5f6368 !important; font: 22px "Product Sans", Arial, sans-serif !important;');
                 add(HB + " svg", "fill: #5f6368 !important; color: #5f6368 !important;");
                 add(HB + ' form[role="search"]', "background: #f1f3f4 !important; border: 0 !important; border-radius: 8px !important; box-shadow: none !important;");
                 add(HB + ' form[role="search"] input', 'color: #202124 !important; font: 16px Roboto, Arial, sans-serif !important;');
@@ -19360,6 +19380,11 @@ function ugfHpFoot14() {
                 add(HB + " span.gb_9c", 'background: url("' + (KERA === "k22" ? "https://www.gstatic.com/images/branding/product/2x/keep_2020q4_48dp.png" : "https://ssl.gstatic.com/keep/icon_128.png") + '") center / contain no-repeat !important; width: 40px !important; height: 40px !important; display: inline-block !important;');
             }
             add(HB + " span.gb_9c > *", "display: none !important;");
+            // (9.1.4) the logo beside the title, found by its place (keepTick marks the title's link): no logo in the bar
+            // before the Material Theme of 2018
+            if (KERA === "k13" || KERA === "k15") {
+                add(HB + " a[data-ugf-klink] > :not([data-ugf-ktitle])", "display: none !important;");
+            }
             // ---- the menu down the left
             const NI = K + " .PvRhvb-ibnC6b";
             add(K + " .PvRhvb-bN97Pc", "box-shadow: none !important;");
@@ -19468,6 +19493,136 @@ function ugfHpFoot14() {
             add(K + "[gplex-kgbar] header#gb", "top: 30px !important;");
             add(K + "[gplex-kgbar] .gb_5d", "height: 94px !important;");
             add(K + "[gplex-kgbar] .PvRhvb-bN97Pc", "top: 94px !important; height: calc(100% - 94px) !important;");
+            // (9.1.4) keep-2: the colour picker of each period (Google's is the 2021 card: a rounded box, the 2021 pastels
+            // drawn over Gplex's colours, purple marks and a second row of 2021 illustrations). A plain box of colour
+            // squares (2013) or circles (2014-2018) four to a row, Gplex's period colours, a grey tick on the chosen one;
+            // the eight colours of 2013-2017 (dark blue, purple, pink and brown came in September 2017)
+            if (KERA !== "k22") {
+                const PICK = K + " .nEeMgc-V68bde-sKfxWe";
+                // (role and class: Gplex's square corners for every part of a list box come before this otherwise)
+                const SW = PICK + ' .VsHK1d-V68bde [role="option"].Q0hgme-hxXJme-LgbsSe';
+                add(PICK + " .pgJRAf-dfq7Bc-sKfxWe", "display: none !important;");
+                add(PICK, "width: auto !important; height: auto !important; padding: 0 !important; background: #fff !important; border-radius: " + (KERA === "k13" ? "0" : KERA === "k15" ? "2px" : "8px") + " !important;" +
+                    (KERA === "k13" ? " border: 1px solid rgba(0,0,0,.2) !important; box-shadow: 0 2px 4px rgba(0,0,0,.2) !important;"
+                        : KERA === "k15" ? " border: 0 !important; box-shadow: 0 2px 5px 0 rgba(0,0,0,.26) !important;"
+                        : " border: 0 !important; box-shadow: 0 1px 2px 0 rgba(60,64,67,.3), 0 2px 6px 2px rgba(60,64,67,.15) !important;"));
+                add(PICK + " .VsHK1d-V68bde", "display: grid !important; grid-template-columns: repeat(4, auto) !important; gap: 0 !important; padding: " + (KERA === "k13" ? "4px" : "6px") +
+                    " !important; width: auto !important; height: auto !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important;");
+                add(SW + " svg.hxXJme-LgbsSe-hxXJme-edvN0e, " + SW + " svg.zTETae-hxXJme-LgbsSe-Bz112c", "display: none !important;");
+                add(SW, "position: relative !important; box-sizing: border-box !important; width: " + (KERA === "k13" ? "24px" : "26px") + " !important; height: " + (KERA === "k13" ? "24px" : "26px") +
+                    " !important; min-width: 0 !important; margin: " + (KERA === "k13" ? "3px" : "4px") + " !important; padding: 0 !important; border: 1px solid rgba(0,0,0,.15) !important; border-radius: " +
+                    (KERA === "k13" ? "0" : "50%") + " !important; outline: none !important; box-shadow: none !important;");
+                add(SW + ":hover, " + SW + ":focus-visible", "border-color: rgba(0,0,0,.6) !important;");
+                add(SW + " svg.hxXJme-LgbsSe-gk6SMd-g6cJHd", "position: absolute !important; inset: 0 !important; margin: auto !important; transform: none !important; width: 16px !important; height: 16px !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; fill: " + (KERA === "k13" ? "#333" : "rgba(0,0,0,.54)") + " !important;");
+                if (KERA === "k13" || K14 || (KERA === "k15" && /^2016/.test(L))) {
+                    add([".rxVFIc", ".O2jK", ".jSQ0xf", ".jVAvLd"].map(function(c) {
+                        return SW + c + "-h1U9Be-hxXJme";
+                    }).join(", "), "display: none !important;");
+                }
+            }
+            // (9.1.4) keep-3/keep-4: the selection bar (Google's white bar of today, blue icons) in the period's look, and
+            // placed under Gplex's black Google bar where there is one; the chosen note's ring square as the notes are
+            const SELB = K + " .tJHJj-ZMv3u.YsLxq-O1htCb-ZMv3u";
+            const SELI = SELB + " .Q0hgme-LgbsSe.Q0hgme-Bz112c-LgbsSe";
+            if (KERA === "k13") {
+                add(SELB, "height: 65px !important; box-sizing: border-box !important; background: " + (K13A ? "#fff" : "#f1f1f1") + " !important; border-bottom: " + (K13A ? "1px solid #d0d0d0" : "0") + " !important; box-shadow: none !important;");
+                add(SELB + " .gvZm2b-NnAfwf", "font: 18px arial, sans-serif !important; color: #222 !important;");
+                add(SELI, "filter: brightness(0) opacity(.6) !important;");
+                add(K + " .IZ65Hb-O1htCb-bF1uUb", "border-radius: 0 !important; box-shadow: inset 0 0 0 2px #4d90fe !important;");
+            } else if (KERA === "k15") {
+                add(SELB, "background: #757575 !important; box-shadow: 0 2px 5px 0 rgba(0,0,0,.26) !important;" + (K14 ? " top: 60px !important; height: 64px !important; box-sizing: border-box !important;" : ""));
+                add(SELB + " .gvZm2b-NnAfwf", "font: 20px Roboto, arial, sans-serif !important; color: #fff !important;");
+                add(SELI, "filter: brightness(0) invert(1) !important;");
+                add(K + " .IZ65Hb-O1htCb-bF1uUb", "border-radius: 2px !important; box-shadow: inset 0 0 0 2px rgba(0,0,0,.87) !important;");
+            } else if (KERA === "k19") {
+                add(SELI, "filter: brightness(0) opacity(.62) !important;");
+            }
+            add(K + "[gplex-kgbar] .tJHJj-ZMv3u.YsLxq-O1htCb-ZMv3u", "top: 30px !important;");
+            // (9.1.4) the space Google keeps for its bar (the block after it; .gb_5d before Google renamed it) grows by the
+            // black bar too, or the first notes (the Archive's, the Trash's) start under the bar
+            add(K + "[gplex-kgbar] header#gb + div", "padding-top: 30px !important; box-sizing: content-box !important;");
+            // (9.1.4) keep-5: the Kennedy looks had no round hover circles and square black tooltips; the Material Keep of
+            // 2014-2018 its grey ones
+            const TIP = K + ' .Q0hgme-suEOdc[role="tooltip"]';
+            if (KERA === "k13") {
+                const IB = K + " .Q0hgme-LgbsSe.Q0hgme-Bz112c-LgbsSe";
+                add(IB + ", " + IB + ":hover, " + IB + ":focus, " + IB + ":active", "background-color: transparent !important; box-shadow: none !important; outline: none !important;");
+                add(IB + ":focus-visible", "outline: 1px solid #4d90fe !important;");
+                add(TIP, "background: #2a2a2a !important; border: 1px solid #fff !important; border-radius: 0 !important; box-shadow: 1px 2px 4px rgba(0,0,0,.2) !important; min-height: 0 !important; padding: 5px 8px !important;");
+                add(TIP + " *", "background: transparent !important; color: #fff !important; font: bold 11px arial, sans-serif !important; padding: 0 !important; min-height: 0 !important;");
+            } else if (KERA === "k15") {
+                add(TIP, "background: rgba(97,97,97,.9) !important; border: 0 !important; border-radius: 2px !important; box-shadow: none !important;");
+                add(TIP + " *", "background: transparent !important; color: #fff !important; font: 500 12px Roboto, arial, sans-serif !important;");
+            }
+            // (9.1.4) keep-5: the note toolbars' icons as the filled icons of 2013-2018 (Google draws today's outlined
+            // Material Symbols: the bell with a plus, the person, the palette, the archive box, the picture)
+            if (KERA === "k13" || KERA === "k15") {
+                const KI = function(d) {
+                    return 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="#000" fill-opacity=".54" d="' + d + '"/></svg>') + '") !important';
+                };
+                const KICON = {
+                    zyxPWd: "M10.01 21.01c0 1.1.89 1.99 1.99 1.99s1.99-.89 1.99-1.99h-3.98zm8.87-4.19V11c0-3.25-2.25-5.97-5.29-6.69v-.72C13.59 2.71 12.88 2 12 2s-1.59.71-1.59 1.59v.72C7.37 5.03 5.12 7.75 5.12 11v5.82L3 18.94V20h18v-1.06l-2.12-2.12zM16 13.01h-3v3h-2v-3H8V11h3V8h2v3h3v2.01z",
+                    euCgFf: "M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
+                    VsHK1d: "M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z",
+                    JqEhuc: "M20.54 5.23l-1.39-1.68C18.88 3.21 18.47 3 18 3H6c-.47 0-.88.21-1.16.55L3.46 5.23C3.17 5.57 3 6.02 3 6.5V19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6.5c0-.48-.17-.93-.46-1.27zM12 17.5L6.5 12H10v-2h4v2h3.5L12 17.5zM5.12 5l.81-1h12l.94 1H5.12z",
+                    "Ge5tnd-HiaYvf": "M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"
+                };
+                Object.keys(KICON).forEach(function(c) {
+                    // the archive button turns into "Unarchive" (pressed) in the archive: that one keeps Google's picture
+                    add(K + " .Q0hgme-Bz112c-LgbsSe.INgbqf-LgbsSe." + c + (c === "JqEhuc" ? ':not([aria-pressed="true"])' : ""), "background-image: " + KI(KICON[c]) + ";");
+                    add(KD + " .Q0hgme-Bz112c-LgbsSe.INgbqf-LgbsSe." + c + (c === "JqEhuc" ? ':not([aria-pressed="true"])' : ""), "filter: none !important;");
+                });
+                // (9.1.4) keep-5: the left menu's icons too (Google draws today's outlined set: hollow bulb, bell, label,
+                // pencil, archive box and bin); the filled icons of 2013-2018, given to Google's own paths with the CSS d
+                // property (the colours stay Gplex's, above). The Trash's second path (the bin's lines) is not needed.
+                const KNAV = {
+                    "PvRhvb-RFnRab-LgbsSe": "M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z",
+                    "PvRhvb-fSxGw-LgbsSe": "M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z",
+                    "PvRhvb-mQXP-ibnC6b": "M17.63 5.84C17.27 5.33 16.67 5 16 5L5 5.01C3.9 5.01 3 5.9 3 7v10c0 1.1.9 1.99 2 1.99L16 19c.67 0 1.27-.33 1.63-.84L22 12l-4.37-6.16z",
+                    "PvRhvb-t0O6ic-mQXP-LgbsSe": "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",
+                    "PvRhvb-JqEhuc-LgbsSe": KICON.JqEhuc,
+                    "PvRhvb-zM6fo-LgbsSe": "M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"
+                };
+                Object.keys(KNAV).forEach(function(c) {
+                    add(K + " .PvRhvb-ibnC6b." + c + " svg > path:first-of-type", 'd: path("' + KNAV[c] + '") !important;');
+                    add(K + " .PvRhvb-ibnC6b." + c + " svg > path ~ path", "display: none !important;");
+                });
+            }
+            // (9.1.4) keep-6: the "Remind me" popup without the line about Google Tasks (2023 on) and, before the Material
+            // Theme of 2018, without the "Remind me later" header; the Kennedy looks without the clock picture
+            if (KERA !== "k22") {
+                add(K + " .zyxPWd-L9AdLc-k77Iif .zyxPWd-ktSouf-P86uke", "display: none !important;");
+            }
+            if (KERA === "k13" || KERA === "k15") {
+                add(K + " .zyxPWd-L9AdLc-k77Iif .zyxPWd-L9AdLc-r4nke, " + K + " .zyxPWd-L9AdLc-k77Iif .zyxPWd-ktSouf-P86uke + .VIpgJd-gqMrKb", "display: none !important;");
+            }
+            if (KERA === "k13") {
+                add(K + " .zyxPWd-L9AdLc-k77Iif .zyxPWd-L9AdLc-k77Iif-k9lZse-ihIZgd", "background-image: none !important; padding-left: 0 !important;");
+            }
+            // (9.1.4) keep-7: items of later years marked by keepTick (the dark theme of 2020, a note's version history)
+            if (KERA !== "k22") {
+                add(K + " .ugf-keep-later", "display: none !important;");
+            }
+            // (9.1.4) keep-8: the pop-ups' border colour (above) made every menu item's own clear border a grey rule; the
+            // items keep clear borders (Google's single rule above "Delete note" stays)
+            add(K + ' .VIpgJd-xl07Ob[role="menu"] .VIpgJd-j7LFlb.VIpgJd-j7LFlb:not(.xl07Ob-hgDUwe-WgXLxe)', "border-color: transparent !important;");
+            add(K + ' .VIpgJd-xl07Ob[role="menu"] .VIpgJd-j7LFlb.VIpgJd-j7LFlb.xl07Ob-hgDUwe-WgXLxe', "border-left-color: transparent !important; border-right-color: transparent !important; border-bottom-color: transparent !important;");
+            // (9.1.4) keep-m1: the search page's filter cards (Types, Labels, Things, People, Colors) came in 2016: none on
+            // the looks of 2013-2015, where search just filtered the notes; the 2015-2018 blue for the URL card after that
+            if (KERA === "k13" || K14) {
+                add(K + " .x5ghY-MJoBVe-sKfxWe", "display: none !important;");
+            } else if (KERA === "k15") {
+                add(K + " .yOOK0-rTEl-dZ8yzd .x5ghY-MJoBVe-yOOK0-haAclf", "background-color: #4285f4 !important;");
+            }
+            // (9.1.4) keep-9: the list under the black bar's "More" (keepMore)
+            add(K + " #ugf-ma .ugf-kmore", "position: relative; display: inline-block; height: 29px;");
+            add(K + " #ugf-ma .ugf-kmore-menu", "display: none; position: absolute; left: 0; top: 29px; min-width: 130px; background: #fff; border: 1px solid #bebebe; box-shadow: 0 2px 4px rgba(0,0,0,.2); z-index: 2001; text-align: left; white-space: nowrap;");
+            add(K + " #ugf-ma .ugf-kmore.open .ugf-kmore-menu", "display: block;");
+            add(K + " #ugf-ma .ugf-kmore.open > a.gmore", "background: #fff !important; color: #000 !important; position: relative; z-index: 2002; box-shadow: inset 1px 0 #bebebe, inset -1px 0 #bebebe;");
+            add(K + " #ugf-ma .ugf-kmore-menu .sec", "display: block; padding: 10px 0;");
+            add(K + " #ugf-ma .ugf-kmore-menu .sec + .sec", "border-top: 1px solid #bebebe;");
+            add(K + " #ugf-ma .ugf-kmore-menu a", "display: block !important; padding: 0 20px !important; height: auto !important; color: #000 !important; background: transparent !important; font: bold 13px/27px arial, sans-serif !important; text-decoration: none !important;");
+            add(K + " #ugf-ma .ugf-kmore-menu a:hover", "background: #eee !important; color: #000 !important;");
             // the backdrop behind a pop-up
             add(K + " .VIpgJd-TUo6Hb-xJ5Hnf, " + K + " .XKSfm-L9AdLc-xJ5Hnf", "background: " + (KERA === "k13" ? "rgba(255,255,255,.75)" : "rgba(0,0,0,.4)") + " !important;");
         }
@@ -19543,6 +19698,73 @@ function ugfHpFoot14() {
         let last = "";
         // ---- Keep: the bar's logo, the dark-theme check, the Google bar of the older periods
         let kdarkAt = 0;
+        // (9.1.4) keep-2: Keep's names for its colours before the 2021 set
+        // (9.1.4) keep-7: the menu items of later years (keepTick), and whether Keep speaks English (else by place)
+        const KEN = /^en($|[-_])/i.test(document.documentElement.getAttribute("lang") || navigator.language || "en");
+        const KLATER = /^((enable|disable) dark theme|version history)$/i;
+        const KLATE17 = /^(add drawing|copy to google docs?)$/i;
+        const KPRE17 = KERA === "k13" || (KERA === "k15" && !/^201[78]/.test(L));
+        const KCOLN = { zTETae: "White", oq6NAc: "Red", PL7Zl: "Orange", gS7Ybc: "Yellow", nllRtd: "Green", QCWUNe: "Teal", v3pZbf: "Blue",
+            rxVFIc: "Dark blue", O2jK: "Purple", jSQ0xf: "Pink", jVAvLd: "Brown", mrxPge: "Gray" };
+        // (9.1.4) keep-9: the black bar's "More" of 2013 opened a list of more products (it was a link to today's
+        // products page): the list of the time, with "Even more" under it
+        const KMORE = [["Translate", "https://translate.google.com/"], ["Mobile", "https://www.google.com/mobile/"], ["Books", "https://books.google.com/"],
+            ["Offers", "https://www.google.com/offers/"], ["Wallet", "https://wallet.google.com/"], ["Shopping", "https://www.google.com/shopping"],
+            ["Blogger", "https://www.blogger.com/"], ["Finance", "https://www.google.com/finance"], ["Photos", "https://photos.google.com/"],
+            ["Videos", "https://www.google.com/videohp"]];
+        let kmoreWired = false;
+        const keepMore = function(box) {
+            const a = box.querySelector("a.gmore");
+            if (!a || (a.parentNode.classList && a.parentNode.classList.contains("ugf-kmore"))) {
+                return;
+            }
+            const wrap = document.createElement("span");
+            wrap.className = "ugf-kmore";
+            a.parentNode.insertBefore(wrap, a);
+            wrap.appendChild(a);
+            // (9.1.4) Calendar heads the list where the bar has none (2013L); nothing the bar already shows is repeated
+            const inBar = Array.prototype.map.call(box.querySelectorAll("a"), function(x) {
+                return (x.textContent || "").trim();
+            });
+            const list = [["Calendar", "https://calendar.google.com/"]].concat(KMORE).filter(function(p) {
+                return inBar.indexOf(p[0]) < 0;
+            });
+            wrap.appendChild(frag('<span class="ugf-kmore-menu"><span class="sec">' + list.map(function(p) {
+                return '<a href="' + p[1] + '">' + p[0] + "</a>";
+            }).join("") + '</span><span class="sec"><a href="https://www.google.com/intl/en/options/">Even more &raquo;</a></span></span>'));
+            a.setAttribute("role", "button");
+            a.setAttribute("aria-haspopup", "true");
+            a.setAttribute("aria-expanded", "false");
+            a.addEventListener("click", function(ev) {
+                ev.preventDefault();
+                const open = !wrap.classList.contains("open");
+                wrap.classList.toggle("open", open);
+                a.setAttribute("aria-expanded", open ? "true" : "false");
+            });
+            if (kmoreWired) {
+                return;
+            }
+            kmoreWired = true;
+            const shut = function(keep) {
+                document.querySelectorAll(".ugf-kmore.open").forEach(function(w) {
+                    if (w !== keep) {
+                        w.classList.remove("open");
+                        const t = w.querySelector("a.gmore");
+                        if (t) {
+                            t.setAttribute("aria-expanded", "false");
+                        }
+                    }
+                });
+            };
+            document.addEventListener("click", function(ev) {
+                shut(ev.target && ev.target.closest ? ev.target.closest(".ugf-kmore") : null);
+            }, true);
+            window.addEventListener("keydown", function(ev) {
+                if (ev.key === "Escape") {
+                    shut(null);
+                }
+            }, true);
+        };
         const keepTick = function() {
             const now = Date.now();
             const probe = document.querySelector(".PvRhvb-bN97Pc");
@@ -19558,7 +19780,26 @@ function ugfHpFoot14() {
             }
             // (8.39) which title is Keep's own name (the bars of 2014-2018 named the notes page their own way), and the
             // search field's words of the time
-            document.querySelectorAll("header#gb .gb_0d, header#gb .gb_Cd").forEach(function(n) {
+            // (9.1.4) found by their place, not by Google's bar classes (renamed with each release): the link with the
+            // logo and the title, and the page's heading (Reminders, Archive, a label) shown in its stead elsewhere
+            document.querySelectorAll('header#gb a[aria-label][href="#"]').forEach(function(a) {
+                if (!a.hasAttribute("data-ugf-klink")) {
+                    a.setAttribute("data-ugf-klink", "");
+                }
+                Array.prototype.forEach.call(a.children, function(k) {
+                    if (k.tagName === "SPAN" && k.getAttribute("aria-hidden") !== "true" && (k.textContent || "").trim() && !k.hasAttribute("data-ugf-ktitle")) {
+                        k.setAttribute("data-ugf-ktitle", "");
+                    } else if ((k.tagName === "IMG" || k.getAttribute("aria-hidden") === "true") && !k.hasAttribute("data-ugf-klogo")) {
+                        k.setAttribute("data-ugf-klogo", "");
+                    }
+                });
+            });
+            document.querySelectorAll('header#gb [role="heading"][aria-level="1"]').forEach(function(h) {
+                if (!h.hasAttribute("data-ugf-ktitle")) {
+                    h.setAttribute("data-ugf-ktitle", "");
+                }
+            });
+            document.querySelectorAll("header#gb [data-ugf-ktitle]").forEach(function(n) {
                 n.toggleAttribute("data-ugf-khome", (n.textContent || "").trim() === "Keep");
             });
             if (KFIND !== null) {
@@ -19569,12 +19810,51 @@ function ugfHpFoot14() {
                 });
             }
             const logo = KERA === "k22" ? "https://www.gstatic.com/images/branding/product/2x/keep_2020q4_48dp.png" : "https://ssl.gstatic.com/keep/icon_128.png";
-            document.querySelectorAll("header#gb img.gb_9c").forEach(function(im) {
+            document.querySelectorAll("header#gb img[data-ugf-klogo]" /* (9.1.4) marked above */).forEach(function(im) {
                 if (im.getAttribute("src") !== logo) {
                     im.removeAttribute("srcset");
                     im.setAttribute("src", logo);
                 }
             });
+            // (9.1.4) keep-7: menu items of later years (the dark theme came to web Keep in 2020, a note's version history
+            // later, drawings and "Copy to Google Docs" at the turn of 2017). In English by their words; in other
+            // languages by their place in Google's two menus (no item has a lasting class or id), checked by the menu's shape
+            const items = function(m) {
+                return Array.prototype.slice.call(m.querySelectorAll('[role="menuitem"]'));
+            };
+            document.querySelectorAll('[role="menu"]').forEach(function(m) {
+                const its = items(m);
+                let late = [];
+                if (KEN) {
+                    late = its.filter(function(it) {
+                        const tx = (it.textContent || "").trim();
+                        return KLATER.test(tx) || (KPRE17 && KLATE17.test(tx));
+                    });
+                } else if (its.length === 14 && its[13].classList.contains("xl07Ob-hgDUwe-WgXLxe")) {
+                    // a note's menu: Add label, Add drawing, Make a copy, (two list items), Show checkboxes, (four
+                    // others), Copy to Google Docs, (one), Version history, (two debug items), Delete note
+                    late = [its[10]].concat(KPRE17 ? [its[1], its[8]] : []);
+                } else if (its.length === 7 && !its[0].hasAttribute("aria-hidden") && its[1].hasAttribute("aria-hidden") && its[2].hasAttribute("aria-hidden")) {
+                    // the Settings menu: Settings, Enable dark theme, Disable dark theme, then four others
+                    late = [its[1], its[2]];
+                }
+                late.forEach(function(it) {
+                    if (!it.classList.contains("ugf-keep-later")) {
+                        it.classList.add("ugf-keep-later");
+                    }
+                });
+            });
+            // (9.1.4) keep-2: the colours by the names Keep gave them before the 2021 set (Coral, Peach, Sand...)
+            if (KERA !== "k22") {
+                document.querySelectorAll('.nEeMgc-V68bde-sKfxWe .VsHK1d-V68bde [role="option"]').forEach(function(o) {
+                    const c = (o.className.match(/\b(zTETae|oq6NAc|PL7Zl|gS7Ybc|nllRtd|QCWUNe|v3pZbf|rxVFIc|O2jK|jSQ0xf|jVAvLd|mrxPge)-h1U9Be-hxXJme\b/) || [])[1];
+                    const name = c ? KCOLN[c] : "";
+                    if (name && o.getAttribute("data-tooltip-text") !== name) {
+                        o.setAttribute("data-tooltip-text", name);
+                        o.setAttribute("aria-label", name);
+                    }
+                });
+            }
             document.querySelectorAll(".EnFNjd-MPu53c-x3Eknd").forEach(function(row) {
                 if (/dark theme/i.test(row.textContent || "") && !row.classList.contains("ugf-keep-darkopt")) {
                     row.classList.add("ugf-keep-darkopt");
@@ -19589,6 +19869,7 @@ function ugfHpFoot14() {
                     box = document.createElement("div");
                     box.id = "ugf-ma";
                     box.appendChild(frag(bar));
+                    keepMore(box);
                     document.body.insertBefore(box, document.body.firstChild);
                 }
                 html.setAttribute("gplex-kgbar", "");
@@ -19833,7 +20114,13 @@ function ugfHpFoot14() {
 // #4285f4 and capital buttons; 2018-2019 Google Sans, #1a73e8 and #dadce0; 2020-2021 the Workspace look. From 2006
 // (workspace.google.com was the home of Google Apps for Your Domain, Google Apps for Work and G Suite before it was
 // Workspace) up to 2021: from 2022 the pages are their own. The switch is "Gplex for the Workspace sites" on the settings page.
-const UGF_WS_FROM = { "workspace.google.com": 2006 };
+// (9.1.4) and the pages Gplex's own links open that it does not draw: Tasks (Gmail's Tasks links), Groups (the apps lists) and
+// Apps Script (Forms' Script editor), skinned for every layout before 2022, as there is no period page of theirs to send to
+const UGF_WS_FROM = { "workspace.google.com": 2006, "tasks.google.com": 1997, "groups.google.com": 1997, "script.google.com": 1997 };
+// (9.1.4) Gemini's own entry points in the One Google bar (buttons and links only, by how their label starts): a group's name
+// can contain "Gemini" or "Google AI", and Groups puts it in the labels of its search box, its navigation and its join button
+const UGF_WS_AI_SEL = ['header#gb :is(a, button, [role="button"]):is([aria-label^="Gemini" i], [aria-label^="Try Gemini" i], [aria-label^="Ask Gemini" i], [aria-label^="Google AI" i], [data-tooltip^="Gemini" i])',
+    'header#gb a[href*="gemini.google.com"]'];
 const UGF_WS_CSS = `html[gplex-ws="w06"] { --ws-font: Arial, sans-serif; --ws-bar: #c3d9ff; --ws-bar-text: #000; --ws-bar-border: 1px solid #a2bae0; --ws-bar-shadow: none; --ws-link: #0000cc; --ws-primary: #e0e0e0; --ws-primary-text: #000; --ws-radius: 3px; --ws-btn-case: none; --ws-btn-grad: linear-gradient(#fafafa, #d8d8d8); --ws-btn-shadow: 0 0 0 1px #999 inset; --ws-pop-shadow: 1px 1px 4px rgba(0,0,0,.4); }
 html[gplex-ws="w09"] { --ws-font: Arial, sans-serif; --ws-bar: #e8eefa; --ws-bar-text: #000; --ws-bar-border: 1px solid #c9d7f1; --ws-bar-shadow: none; --ws-link: #0000cc; --ws-primary: #eee; --ws-primary-text: #222; --ws-radius: 2px; --ws-btn-case: none; --ws-btn-grad: linear-gradient(#f5f5f5, #e1e1e1); --ws-btn-shadow: 0 0 0 1px #c6c6c6 inset; --ws-pop-shadow: 0 2px 4px rgba(0,0,0,.2); }
 html[gplex-ws="w11"] { --ws-font: Arial, sans-serif; --ws-bar: #2d2d2d; --ws-bar-text: #ddd; --ws-bar-border: none; --ws-bar-shadow: 0 1px 0 #000; --ws-link: #15c; --ws-primary: #4d90fe; --ws-primary-text: #fff; --ws-radius: 2px; --ws-btn-case: none; --ws-btn-grad: linear-gradient(#4d90fe, #4787ed); --ws-btn-shadow: 0 0 0 1px #3079ed inset; --ws-pop-shadow: 0 2px 4px rgba(0,0,0,.2); }
@@ -19841,7 +20128,8 @@ html[gplex-ws="w13"] { --ws-font: Arial, sans-serif; --ws-bar: #f1f1f1; --ws-bar
 html[gplex-ws="w15"] { --ws-font: Roboto, Arial, sans-serif; --ws-bar: #fff; --ws-bar-text: #212121; --ws-bar-border: none; --ws-bar-shadow: 0 1px 3px rgba(0,0,0,.3); --ws-link: #4285f4; --ws-primary: #4285f4; --ws-primary-text: #fff; --ws-radius: 2px; --ws-btn-case: uppercase; --ws-btn-grad: none; --ws-btn-shadow: 0 1px 2px rgba(0,0,0,.3); --ws-pop-shadow: 0 2px 6px rgba(0,0,0,.3); }
 html[gplex-ws="w18"] { --ws-font: "Google Sans", "Product Sans", Roboto, Arial, sans-serif; --ws-bar: #fff; --ws-bar-text: #5f6368; --ws-bar-border: 1px solid #dadce0; --ws-bar-shadow: none; --ws-link: #1a73e8; --ws-primary: #1a73e8; --ws-primary-text: #fff; --ws-radius: 4px; --ws-btn-case: none; --ws-btn-grad: none; --ws-btn-shadow: 0 1px 2px rgba(60,64,67,.3); --ws-pop-shadow: 0 1px 3px rgba(60,64,67,.3); }
 html[gplex-ws="w20"] { --ws-font: "Google Sans", Roboto, Arial, sans-serif; --ws-bar: #fff; --ws-bar-text: #3c4043; --ws-bar-border: none; --ws-bar-shadow: 0 1px 0 #dadce0; --ws-link: #1a73e8; --ws-primary: #1a73e8; --ws-primary-text: #fff; --ws-radius: 4px; --ws-btn-case: none; --ws-btn-grad: none; --ws-btn-shadow: none; --ws-pop-shadow: 0 2px 6px 2px rgba(60,64,67,.15); }
-html[gplex-ws] :is(h1, h2, h3, h4, h5, p, span, div, a, label, input, textarea, li, td, th, button):not([class*="icon" i]):not([class*="material" i]):not([class*="symbol" i]) { font-family: var(--ws-font) !important; }
+/* (9.1.4) not on Google's icon-font spans and buttons whose class does not say icon (Groups' and Tasks' DPvwYc) */
+html[gplex-ws] :is(h1, h2, h3, h4, h5, p, span, div, a, label, input, textarea, li, td, th, button):not([class*="icon" i]):not([class*="material" i]):not([class*="symbol" i]):not(.DPvwYc):not([class*="DropdownClose"]) { font-family: var(--ws-font) !important; }
 html[gplex-ws] :is(p, li, td, dd, dt) a:not([role="button"]):not([class*="button" i]) { color: var(--ws-link) !important; }
 html[gplex-ws] :is(header, [role="banner"]) { background: var(--ws-bar) !important; color: var(--ws-bar-text) !important; border-bottom: var(--ws-bar-border) !important; box-shadow: var(--ws-bar-shadow) !important; }
 html[gplex-ws] :is(header, [role="banner"]) :is(a, span, div, button, h1, h2) { color: var(--ws-bar-text) !important; }
@@ -19849,7 +20137,19 @@ html[gplex-ws] :is(button, [role="button"], a):is([class*="raised" i], [class*="
 html[gplex-ws="w06"] :is(button, [role="button"], a):is([class*="raised" i], [class*="filled" i], [class*="primary" i]), html[gplex-ws="w09"] :is(button, [role="button"], a):is([class*="raised" i], [class*="filled" i], [class*="primary" i]) { border: 1px solid #999 !important; }
 html[gplex-ws] :is(input[type="text"], input[type="search"], input[type="email"], input[type="url"], textarea) { border-radius: var(--ws-radius) !important; }
 html[gplex-ws] :is([role="menu"], [role="listbox"], [role="dialog"], [role="alertdialog"]) { border-radius: var(--ws-radius) !important; box-shadow: var(--ws-pop-shadow) !important; }
-html[gplex-ws="w06"] :is([role="menu"], [role="listbox"], [role="dialog"]), html[gplex-ws="w09"] :is([role="menu"], [role="listbox"], [role="dialog"]) { border: 1px solid #aaa !important; }`;
+html[gplex-ws="w06"] :is([role="menu"], [role="listbox"], [role="dialog"]), html[gplex-ws="w09"] :is([role="menu"], [role="listbox"], [role="dialog"]) { border: 1px solid #aaa !important; }
+/* (9.1.4) today's pills, rounded cards, chips, FABs and the search pill had the period's corners before Material (and 2015's
+   2px); pictures, icons, spinners and radio buttons keep their own */
+html:is([gplex-ws="w06"], [gplex-ws="w09"], [gplex-ws="w11"], [gplex-ws="w13"]) body *:not(img):not(svg):not(svg *):not(video):not([role="progressbar"]):not([role="progressbar"] *):not([role="radio"]):not([role="radio"] *):not([type="radio"]) { border-radius: var(--ws-radius) !important; }
+html[gplex-ws="w15"] body :is(form, [role="search"], [role="button"]:not([class*="Bz112c"]), button:not([class*="Bz112c"]), [role="tab"], [role="option"], [role="menuitem"], li, [aria-current], [aria-selected="true"], [class*="chip" i], [class*="card" i], [class*="fab" i]) { border-radius: var(--ws-radius) !important; }
+/* the font of the period on today's own font names too (custom elements, the bar's product name). (9.1.4, final) not on
+   the icons Google draws with an icon font under class names without "icon" in them (Groups' and Tasks' span.DPvwYc,
+   "Material Icons Extended"; workspace.google.com's menu close button): in a text font they were empty squares */
+html:is([gplex-ws="w06"], [gplex-ws="w09"], [gplex-ws="w11"], [gplex-ws="w13"], [gplex-ws="w15"]) body *:not([class*="icon" i]):not([class*="material" i]):not([class*="symbol" i]):not(i):not(mat-icon):not(svg):not(svg *):not(.DPvwYc):not([class*="DropdownClose"]) { font-family: var(--ws-font) !important; }
+/* code keeps a fixed-width font (Groups posts' pre and code blocks; the font rules above would make them Arial) */
+html[gplex-ws] :is(pre, code, kbd, samp, tt, :is(pre, code, kbd, samp, tt) *):not(#ugf-ws-mono) { font-family: monospace !important; }
+/* Gemini and the AI offers were not there: only Google's own entry points in the bar (labels elsewhere carry users' group names) */
+${UGF_WS_AI_SEL.map(function(q) { return "html[gplex-ws] " + q; }).join(", ")} { display: none !important; }`;
 function ugfWsValue(k, d) {
     try {
         const v = typeof GM_getValue === "function" ? GM_getValue(k, null) : null;
@@ -20368,6 +20668,301 @@ function ugfWorkspaceSite() {
         return UGF_PRODUCTS._icons[icon] || fill(icon);
     } });
 }
+// (9.1.4) the Marketplace's "Works with Gemini" shelf, by its own title (not by apps' names, which can say Gemini): hidden
+function ugfWsAiShelves() {
+    document.querySelectorAll("c-wiz :is(h1, h2)").forEach(function(hd) {
+        if (/^\s*Works with Gemini\s*$/i.test(hd.textContent || "")) {
+            const shelf = hd.closest("c-wiz");
+            if (shelf && shelf.style.display !== "none") {
+                shelf.style.setProperty("display", "none", "important");
+            }
+        }
+    });
+}
+// (9.1.4) on Tasks, Groups and Apps Script, the One Google bar's apps grid and account card are frames from ogs.google.com,
+// beyond Gplex's reach (today's grid with Gemini, the card with its AI plan offer): Gplex's period grid (ugfB13AppsOpen) and
+// account card open in their place, as on myaccount and Keep. Built node by node (these pages refuse innerHTML)
+function ugfWsNode(tag, attrs, kids) {
+    const e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function(k) {
+        e.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function(k) {
+        e.appendChild(typeof k === "string" ? document.createTextNode(k) : k);
+    });
+    return e;
+}
+// (9.1.4) the other accounts signed in (Google's own list, as its bar reads it), for the cards' rows that switch to them:
+// [{ name, email, photo }] without the one shown, [] when it could not be asked. Asked once per page
+function ugfWsAccounts(mail, done) {
+    const give = function() {
+        done(ugfWsAccounts.list.filter(function(a) {
+            return a.email.toLowerCase() !== String(mail || "").toLowerCase();
+        }));
+    };
+    if (ugfWsAccounts.list) {
+        give();
+        return;
+    }
+    try {
+        const x = new XMLHttpRequest();
+        x.open("POST", "https://accounts.google.com/ListAccounts?gpsia=1&source=ogb&mo=1&mn=1&hl=en");
+        x.withCredentials = true;
+        x.onload = function() {
+            let list = [];
+            try {
+                list = (JSON.parse(x.responseText)[1] || []).filter(function(a) {
+                    return a && /@/.test(String(a[3] || "")) && a[5];
+                }).map(function(a) {
+                    return { name: String(a[2] || ""), email: String(a[3]), photo: String(a[4] || "") };
+                });
+            } catch (e) {}
+            ugfWsAccounts.list = list;
+            give();
+        };
+        x.onerror = function() {
+            done([]);
+        };
+        x.send();
+    } catch (e) {
+        done([]);
+    }
+}
+// (9.1.4) this page as another signed-in account (authuser takes the address on Google's pages)
+function ugfWsSwitchLink(email) {
+    try {
+        const u = new URL(window.location.href);
+        u.pathname = u.pathname.replace(/^\/u\/\d+(?=\/)/, "");
+        u.searchParams.set("authuser", email);
+        return u.href;
+    } catch (e) {
+        return "https://accounts.google.com/AccountChooser?continue=" + encodeURIComponent(window.location.href);
+    }
+}
+function ugfWsMenus(L, y) {
+    const chrome = y >= 2019 ? "m2018" : "m2013";
+    const tier = y < 2015 ? "k" : y < 2019 ? "m" : y < 2022 ? "g" : "p";
+    const close = function() {
+        // (9.1.4) and the text menus of the bars before the apps grid
+        document.querySelectorAll("#ugf-gmail-accmenu, #ugf-ws-accfence, #ugf-ws-more").forEach(function(e) {
+            e.remove();
+        });
+    };
+    const css = function() {
+        if (document.getElementById("ugf-ws-acc-css")) {
+            return;
+        }
+        const st = document.createElement("style");
+        st.id = "ugf-ws-acc-css";
+        st.textContent = [
+            "#ugf-ws-accfence { position: fixed; inset: 0; z-index: 2147483600; }",
+            "#ugf-gmail-accmenu, #ugf-ws-more { position: absolute; z-index: 2147483601 !important; text-align: left; letter-spacing: normal; }",
+            "#ugf-gmail-accmenu a, #ugf-ws-more a { text-decoration: none; }",
+            "#ugf-gmail-accmenu.ws { width: 300px; background: #fff; color: #222; font: 13px arial, sans-serif; border: 1px solid #ccc; border-color: rgba(0,0,0,.2); border-radius: 2px; box-shadow: 0 2px 10px rgba(0,0,0,.2); }",
+            "#ugf-gmail-accmenu.ws * { font-family: inherit; box-sizing: border-box; }",
+            "#ugf-gmail-accmenu.ws .head { display: flex; gap: 12px; padding: 16px; align-items: flex-start; border-bottom: 1px solid #eee; }",
+            "#ugf-gmail-accmenu.ws .head img, #ugf-gmail-accmenu.ws .head .letter { width: 64px; height: 64px; flex: 0 0 64px; object-fit: cover; display: flex; align-items: center; justify-content: center; background: #c62828; color: #fff; font-size: 30px; text-transform: uppercase; }",
+            "#ugf-gmail-accmenu.ws .head img { background: none; }",
+            "#ugf-gmail-accmenu.ws .meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }",
+            "#ugf-gmail-accmenu.ws .meta b { font-size: 14px; color: #000; }",
+            "#ugf-gmail-accmenu.ws .meta span { color: #777; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }",
+            "#ugf-gmail-accmenu.ws .meta a { font-size: 12px; margin-top: 6px; color: #15c; }",
+            "#ugf-gmail-accmenu.ws .acts { display: flex; gap: 8px; padding: 12px 16px; background: #f5f5f5; border-bottom: 1px solid #eee; }",
+            "#ugf-gmail-accmenu.ws .acts a { flex: 1 1 auto; text-align: center; border: 1px solid #dcdcdc; border-radius: 2px; background: linear-gradient(#f5f5f5, #f1f1f1); color: #444; font: bold 11px/27px arial, sans-serif; }",
+            "#ugf-gmail-accmenu.ws .foot { display: flex; gap: 14px; justify-content: center; padding: 10px 16px; font-size: 11px; }",
+            "#ugf-gmail-accmenu.ws .foot a { color: #777; }",
+            // (9.1.4) the other signed-in accounts, one row each, between the card's head and its buttons (as Google's card had them)
+            "#ugf-gmail-accmenu .ugf-ws-accs { background: #f5f5f5; border-bottom: 1px solid #e5e5e5; }",
+            "#ugf-gmail-accmenu .ugf-ws-accs a { display: flex; gap: 10px; align-items: center; padding: 8px 16px; color: #222; font: 13px arial, sans-serif; }",
+            "#ugf-gmail-accmenu .ugf-ws-accs a:hover { background: #eee; }",
+            "#ugf-gmail-accmenu .ugf-ws-accs :is(img, .letter) { width: 32px; height: 32px; flex: 0 0 32px; object-fit: cover; display: flex; align-items: center; justify-content: center; background: #c62828; color: #fff; font-size: 16px; text-transform: uppercase; }",
+            "#ugf-gmail-accmenu .ugf-ws-accs img { background: none; }",
+            "#ugf-gmail-accmenu .ugf-ws-accs .t { display: flex; flex-direction: column; min-width: 0; }",
+            "#ugf-gmail-accmenu .ugf-ws-accs .t span { color: #777; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }",
+            "#ugf-gmail-accmenu.ws:not([t=k]) .ugf-ws-accs :is(img, .letter) { border-radius: 50%; }",
+            "#ugf-gmail-accmenu.ws:not([t=k]) .ugf-ws-accs a { font-family: Roboto, arial, sans-serif; }",
+            "#ugf-gmail-accmenu.ws:is([t=g], [t=p]) .ugf-ws-accs { background: #fff; border-color: #e8eaed; }",
+            "#ugf-gmail-accmenu.ws:is([t=g], [t=p]) .ugf-ws-accs a { font: 500 14px 'Google Sans', Roboto, arial, sans-serif; color: #3c4043; }",
+            "#ugf-gmail-accmenu.ws:is([t=g], [t=p]) .ugf-ws-accs a:hover { background: #f1f3f4; }",
+            "#ugf-gmail-accmenu.ws:is([t=g], [t=p]) .ugf-ws-accs .t span { font: 400 12px Roboto, arial, sans-serif; color: #5f6368; }",
+            "#ugf-gmail-accmenu.acc14 .ugf-ws-accs { border-top: 1px solid #ccc; border-bottom: 0; }",
+            // 2015-2018: Roboto, the round photo, the blue My Account button
+            "#ugf-gmail-accmenu.ws[t=m], #ugf-gmail-accmenu.ws[t=g], #ugf-gmail-accmenu.ws[t=p] { font-family: Roboto, arial, sans-serif; border: 0; box-shadow: 0 2px 10px rgba(0,0,0,.2); }",
+            "#ugf-gmail-accmenu.ws:not([t=k]) .head img, #ugf-gmail-accmenu.ws:not([t=k]) .head .letter { border-radius: 50%; }",
+            "#ugf-gmail-accmenu.ws[t=m] .meta a { align-self: flex-start; margin-top: 10px; padding: 0 12px; border-radius: 2px; background: #4285f4; color: #fff; font: 500 13px/32px Roboto, arial, sans-serif; text-transform: uppercase; }",
+            // 2019: the card of May 2018 to late 2019 (8px, the blue Google Account button, square-cornered outlined buttons)
+            "#ugf-gmail-accmenu.ws[t=g] { border-radius: 8px; width: 340px; box-shadow: 0 1px 2px 0 rgba(60,64,67,.3), 0 2px 6px 2px rgba(60,64,67,.15); }",
+            "#ugf-gmail-accmenu.ws[t=g] .meta b, #ugf-gmail-accmenu.ws[t=p] .meta b { font: 500 16px 'Google Sans', Roboto, arial, sans-serif; color: #202124; }",
+            "#ugf-gmail-accmenu.ws[t=g] .meta a { align-self: flex-start; margin-top: 12px; padding: 0 16px; border-radius: 4px; background: #1a73e8; color: #fff; font: 500 14px/36px 'Google Sans', Roboto, arial, sans-serif; }",
+            "#ugf-gmail-accmenu.ws[t=g] .acts, #ugf-gmail-accmenu.ws[t=p] .acts { justify-content: space-between; background: #f8f9fa; border-top: 1px solid #e8eaed; }",
+            "#ugf-gmail-accmenu.ws[t=g] .acts a, #ugf-gmail-accmenu.ws[t=p] .acts a { flex: 0 0 auto; padding: 0 16px; border: 1px solid #dadce0; border-radius: 4px; background: #fff; color: #3c4043; font: 500 14px/34px 'Google Sans', Roboto, arial, sans-serif; }",
+            // 2022: Gplex's card of today (the pill buttons), without the AI plan offer
+            "#ugf-gmail-accmenu.ws[t=p] { border-radius: 12px; }",
+            "#ugf-gmail-accmenu.ws[t=p] .meta a { align-self: flex-start; margin-top: 12px; padding: 0 16px; border: 1px solid #747775; border-radius: 18px; color: #0b57d0; font: 500 14px/34px 'Google Sans', Roboto, arial, sans-serif; }",
+            "#ugf-gmail-accmenu.ws[t=p] .acts a { border-radius: 18px; }",
+            // (9.1.4) before the apps grid (Late 2012) the bars had text menus: 2006-2010 the blue-edged "more" list and the plain
+            // address (no card, no photo), 2011-2012 the black bar's grey-edged "More" list
+            "#ugf-ws-more.wsc, #ugf-gmail-accmenu.wsc { min-width: 150px; max-width: 320px; background: #fff; color: #000; font: 13px arial, sans-serif; border: 1px solid; border-color: #c9d7f1 #36c #36c #a2bae0; padding: 2px 0 4px; box-sizing: border-box; }",
+            ":is(#ugf-ws-more, #ugf-gmail-accmenu).wsc * { font: inherit; box-sizing: border-box; letter-spacing: normal; }",
+            ":is(#ugf-ws-more, #ugf-gmail-accmenu).wsc :is(a, .who) { display: block; padding: 3px 10px; color: #00c; white-space: nowrap; }",
+            ":is(#ugf-ws-more, #ugf-gmail-accmenu).wsc a:hover { background: #eff3fb; }",
+            ":is(#ugf-ws-more, #ugf-gmail-accmenu).wsc .who { color: #000; font-weight: bold; }",
+            ":is(#ugf-ws-more, #ugf-gmail-accmenu).wsc .sep { margin: 3px 0; border-top: 1px solid #c9d7f1; }",
+            ":is(#ugf-ws-more, #ugf-gmail-accmenu).wsc.dark { border: 1px solid #bebebe; box-shadow: 0 2px 4px rgba(0,0,0,.2); padding: 5px 0; }",
+            ":is(#ugf-ws-more, #ugf-gmail-accmenu).wsc.dark :is(a, .who) { padding: 0 20px 0 12px; line-height: 27px; color: #36c; }",
+            ":is(#ugf-ws-more, #ugf-gmail-accmenu).wsc.dark a:hover { background: #eee; }",
+            ":is(#ugf-ws-more, #ugf-gmail-accmenu).wsc.dark .sep { margin: 5px 0; border-top-color: #ebebeb; }"
+        ].join("\n");
+        (document.head || document.documentElement).appendChild(st);
+    };
+    // (9.1.4) a text menu under its button, kept on screen
+    const below = function(menu, r, right) {
+        const w = menu.offsetWidth || 160;
+        const x = right ? r.right - w : r.left;
+        menu.style.left = Math.max(8, Math.min(x + window.scrollX, window.innerWidth + window.scrollX - w - 8)) + "px";
+        menu.style.top = (r.bottom + window.scrollY + 2) + "px";
+    };
+    // (9.1.4) 1997-2012: the "more" list of the period's bar in place of the apps grid (which came in Late 2012)
+    const openMore = function(a) {
+        const was = document.getElementById("ugf-ws-more");
+        close();
+        ugfB13AppsClose();
+        if (was) {
+            return;
+        }
+        css();
+        const dark = y >= 2011;
+        const list = dark ? [["Calendar", "https://calendar.google.com/"], ["Translate", "https://translate.google.com/"], ["Books", "https://books.google.com/"],
+            ["Shopping", "https://www.google.com/shopping"], ["Blogger", "https://www.blogger.com/"], ["Finance", "https://www.google.com/finance"],
+            ["Photos", "https://photos.google.com/"], ["Videos", "https://www.youtube.com/"], ["Groups", "https://groups.google.com/"], ["Sites", "https://sites.google.com/"], "",
+            ["Even more »", "https://www.google.com/intl/en/about/products/"]]
+            : [["Groups", "https://groups.google.com/"], ["Books", "https://books.google.com/"], ["Scholar", "https://scholar.google.com/"],
+                ["Finance", "https://www.google.com/finance"], ["Blogger", "https://www.blogger.com/"], "", ["YouTube", "https://www.youtube.com/"],
+                ["Calendar", "https://calendar.google.com/"], ["Photos", "https://photos.google.com/"], ["Documents", "https://docs.google.com/document/"],
+                ["Sites", "https://sites.google.com/"], "", ["even more »", "https://www.google.com/intl/en/options/"]];
+        const menu = ugfWsNode("div", { id: "ugf-ws-more", class: "wsc" + (dark ? " dark" : "") }, list.map(function(i) {
+            return i ? ugfWsNode("a", { href: i[1] }, [i[0]]) : ugfWsNode("div", { class: "sep" });
+        }));
+        const fence = ugfWsNode("div", { id: "ugf-ws-accfence" });
+        fence.addEventListener("click", close);
+        document.body.appendChild(fence);
+        document.body.appendChild(menu);
+        below(menu, a.getBoundingClientRect(), false);
+    };
+    const openAcc = function(a) {
+        if (document.getElementById("ugf-gmail-accmenu")) {
+            close();
+            return;
+        }
+        close();
+        ugfB13AppsClose();
+        css();
+        const label = a.getAttribute("aria-label") || "";
+        const mail = (label.match(/[\w.+-]+@[\w.-]+/) || [""])[0];
+        const name = (label.split(": ")[1] || "").split("\n")[0].split("(")[0].trim();
+        const pic = a.querySelector("img");
+        const src = pic ? pic.getAttribute("src") || "" : "";
+        const photo = function(big) {
+            return src ? ugfWsNode("img", { src: big ? src.replace(/=s\d+(-[a-z-]*)?$/, "=s96-c") : src, alt: "" })
+                : ugfWsNode("span", { class: "letter" }, [(name || mail || "?").charAt(0)]);
+        };
+        const fence = ugfWsNode("div", { id: "ugf-ws-accfence" });
+        let menu;
+        const r = a.getBoundingClientRect();
+        // (9.1.4) the other signed-in accounts, as Google's card listed them: rows put in when Google's list answers (classic:
+        // plain links), before the element `at` (or at the end)
+        const others = function(box, at, plain) {
+            ugfWsAccounts(mail, function(list) {
+                if (!list.length || !box.isConnected) {
+                    return;
+                }
+                const rows = list.map(function(o) {
+                    if (plain) {
+                        return ugfWsNode("a", { href: ugfWsSwitchLink(o.email) }, [o.email]);
+                    }
+                    const face = o.photo ? ugfWsNode("img", { src: o.photo, alt: "" }) : ugfWsNode("span", { class: "letter" }, [(o.name || o.email).charAt(0)]);
+                    return ugfWsNode("a", { href: ugfWsSwitchLink(o.email) }, [face, ugfWsNode("span", { class: "t" }, [ugfWsNode("b", {}, [o.name || o.email]), ugfWsNode("span", {}, [o.email])])]);
+                });
+                const wrap = plain ? ugfWsNode("div", {}, rows) : ugfWsNode("div", { class: "ugf-ws-accs" }, rows);
+                box.insertBefore(wrap, at || null);
+            });
+        };
+        if (y < 2011) {
+            // (9.1.4) 1997-2010: no card and no photo, the address in bold on the bar; its menu in the period's text list
+            menu = ugfWsNode("div", { id: "ugf-gmail-accmenu", class: "wsc" }, [ugfWsNode("div", { class: "who" }, [mail || name || "Account"])]);
+            const sign = ugfWsNode("a", { href: "https://accounts.google.com/AddSession" }, ["Sign in to another account"]);
+            menu.appendChild(sign);
+            menu.appendChild(ugfWsNode("div", { class: "sep" }));
+            menu.appendChild(ugfWsNode("a", { href: "https://myaccount.google.com/" }, ["Google Account settings"]));
+            menu.appendChild(ugfWsNode("a", { href: "https://accounts.google.com/Logout" }, ["Sign out"]));
+            document.body.appendChild(fence);
+            document.body.appendChild(menu);
+            below(menu, r, true);
+            others(menu, sign, true);
+        } else if (["2013", "2013L", "2014"].indexOf(L) > -1) {
+            // Late 2012 to Late 2014: the Google+ card (ugfAcc14Html's markup, built here node by node)
+            ugfAcc14Css();
+            const foot = ugfWsNode("div", { class: "a14-foot" }, [ugfWsNode("a", { class: "a14-btn", href: "https://accounts.google.com/AddSession" }, ["Add account"]),
+                ugfWsNode("a", { class: "a14-btn", href: "https://accounts.google.com/Logout" }, ["Sign out"])]);
+            menu = ugfWsNode("div", { id: "ugf-gmail-accmenu", class: "acc14", chrome: chrome }, [
+                ugfWsNode("div", { class: "a14-arrow" }), ugfWsNode("div", { class: "a14-arrow2" }),
+                ugfWsNode("div", { class: "a14-top" }, [
+                    ugfWsNode("a", { class: "a14-pic", href: "https://myaccount.google.com/" }, [photo(true), ugfWsNode("span", { class: "a14-change" }, ["Change photo"])]),
+                    ugfWsNode("div", { class: "a14-meta" }, [
+                        ugfWsNode("div", { class: "a14-name" }, [name || "Account"]), ugfWsNode("div", { class: "a14-mail" }, [mail]),
+                        ugfWsNode("div", { class: "a14-links" }, [ugfWsNode("a", { href: "https://myaccount.google.com/" }, ["Account"]), "–",
+                            ugfWsNode("a", { href: "https://myaccount.google.com/privacy" }, ["Privacy"])]),
+                        ugfWsNode("a", { class: "a14-btn a14-blue", href: ugfPlusProfileLink() }, ["View profile"])])]),
+                foot]);
+            document.body.appendChild(fence);
+            document.body.appendChild(menu);
+            ugfAcc14Place(menu, a);
+            others(menu, foot, false);
+        } else {
+            const acts = ugfWsNode("div", { class: "acts" }, [ugfWsNode("a", { href: "https://accounts.google.com/AddSession" }, ["Add account"]),
+                ugfWsNode("a", { href: "https://accounts.google.com/Logout" }, ["Sign out"])]);
+            menu = ugfWsNode("div", { id: "ugf-gmail-accmenu", class: "ws", t: tier, chrome: chrome }, [
+                ugfWsNode("div", { class: "head" }, [photo(false), ugfWsNode("div", { class: "meta" }, [ugfWsNode("b", {}, [name || "Account"]), ugfWsNode("span", {}, [mail]),
+                    ugfWsNode("a", { href: "https://myaccount.google.com/" }, [{ k: "Account settings", m: "My Account", g: "Google Account", p: "Manage your Google Account" }[tier]])])]),
+                acts,
+                ugfWsNode("div", { class: "foot" }, [ugfWsNode("a", { href: "https://policies.google.com/privacy" }, ["Privacy"]),
+                    ugfWsNode("a", { href: "https://policies.google.com/terms" }, ["Terms"])])]);
+            document.body.appendChild(fence);
+            document.body.appendChild(menu);
+            const w = menu.offsetWidth || 300;
+            menu.style.left = Math.max(8, Math.min(r.right + window.scrollX - w, window.innerWidth - w - 8)) + "px";
+            menu.style.top = (r.bottom + window.scrollY + 4) + "px";
+            others(menu, acts, false);
+        }
+        fence.addEventListener("click", close);
+    };
+    document.addEventListener("click", function(ev) {
+        if (ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || !ev.target || !ev.target.closest) {
+            return;
+        }
+        const acc = ev.target.closest('header#gb a[href*="SignOutOptions"], header#gb a[aria-label^="Google Account"]');
+        const apps = acc ? null : ev.target.closest('header#gb a[aria-label="Google apps"], header#gb #gbwa a, header#gb a[href*="/about/products"]');
+        if (!acc && !apps) {
+            return;
+        }
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        if (acc) {
+            openAcc(acc);
+        } else if (y < 2013) {
+            openMore(apps);
+        } else {
+            close();
+            ugfB13AppsOpen(apps, L, chrome, "");
+        }
+    }, true);
+    window.addEventListener("keydown", function(ev) {
+        if (ev.key === "Escape") {
+            close();
+            ugfB13AppsClose();
+        }
+    }, true);
+}
 function ugfWorkspaceYears() {
     const from = UGF_WS_FROM[window.location.host];
     if (!from || window.top !== window.self || ugfWsValue("UGF_WORKSPACE_ON", "true") === "false") {
@@ -20376,12 +20971,40 @@ function ugfWorkspaceYears() {
     const L = ugfSharedLayout(ugfWsValue);
     const m = L.match(/(19|20)\d\d/);
     const y = m ? parseInt(m[0], 10) : 0;
+    // (9.1.4) the One Google bar's apps grid and account card are Gplex's, and on 2022 (today's page) Gemini is hidden
+    const own = from === 1997 || /^\/marketplace/.test(window.location.pathname || "");
+    if (y >= from && own) {
+        ugfWsMenus(L, y);
+    }
+    // (9.1.4) the Marketplace's "Works with Gemini" shelf (today's AI offer) at every layout, 2022 too
+    if (y >= from && /^\/marketplace/.test(window.location.pathname || "")) {
+        setInterval(ugfWsAiShelves, 1000);
+    }
+    if (y >= 2022 && own) {
+        const ai = document.createElement("style");
+        ai.id = "ugf-ws-ai";
+        ai.textContent = UGF_WS_AI_SEL.join(", ") + " { display: none !important; }";
+        (document.head || document.documentElement).appendChild(ai);
+    }
     if (y < from || y >= 2022) {
         return;
     }
     const era = y <= 2008 ? "w06" : y <= 2010 ? "w09" : y <= 2012 ? "w11" : y <= 2014 ? "w13" : y <= 2017 ? "w15" : y <= 2019 ? "w18" : "w20";
     const h = document.documentElement;
     h.setAttribute("gplex-ws", era);
+    // (9.1.4) Apps Script: the dashboard only. The code editor (Monaco, which measures its own fixed-width font) and the web
+    // apps people publish keep Google's fonts; the editor opens in the same page, so the address is watched
+    if (window.location.host === "script.google.com") {
+        const gate = function() {
+            if (/^\/(home\/projects|d|macros)\//.test(window.location.pathname)) {
+                h.removeAttribute("gplex-ws");
+            } else if (h.getAttribute("gplex-ws") !== era) {
+                h.setAttribute("gplex-ws", era);
+            }
+        };
+        gate();
+        setInterval(gate, 700);
+    }
     const st = document.createElement("style");
     st.id = "ugf-ws-css";
     st.textContent = UGF_WS_CSS;
@@ -20390,6 +21013,69 @@ function ugfWorkspaceYears() {
 }
 if (UGF_WS_FROM[window.location.host] && !ugfWorkspaceSite()) {
     ugfWorkspaceYears();
+}
+// (9.1.4) a light skin of the layout's period (y, its year) for the parts of Google's page Gplex leaves showing: the pages it does
+// not draw (Contacts' editor, Merge & fix and Trash; Classroom's Settings, Calendar, To-do and Archived classes) and Google's
+// dialogs raised over a period page. The period's font (Arial to 2014, Roboto after), its corners (2px everywhere before
+// Material; 2px, from 2018 4px, on Material's controls and boxes, not today's pills and rounded cards) and no Gemini or AI offers.
+// Gplex's own parts (ids ugf-...) and icons keep theirs. S is the scope: the box (and what is in it) the skin is for.
+function ugfPeriodSkinCss(S, y) {
+    const font = y < 2015 ? "arial, sans-serif" : "Roboto, arial, sans-serif";
+    const r = y < 2018 ? "2px" : "4px";
+    const all = ":is(" + S + ", " + S + " *)";
+    const mine = ':not([id^="ugf-"]):not([id^="ugf-"] *)';
+    // (9.1.4, final) and not Google's icon-font spans whose class says nothing of icons (DPvwYc, "Material Icons Extended"):
+    // in a text font they are empty squares
+    const text = ':not(i):not(svg):not(svg *):not(mat-icon):not([class*="icon" i]):not([class*="material" i]):not([class*="symbol" i]):not(.DPvwYc)';
+    const out = [all + mine + text + " { font-family: " + font + " !important; letter-spacing: normal !important; }"];
+    // the corners of every box and its ::before/::after (today's pill buttons, rail highlights, rounded panes and round focus
+    // rings: in the 2015-2019 looks too, not only Material's buttons), except what keeps Google's own shape: pictures, icons and
+    // progress bars; radios and switches (their rings, dots, tracks and thumbs are boxes beside or round the input, and went
+    // square); the parts of an outlined field's notched border (given below, square only at its outer corners); from 2015
+    // Material's round icon buttons (Bz112c-LgbsSe; a button "with an icon", OWXEXe-Bz112c, is a pill like the rest) and a picture's round frame; from 2018 dialogs (8px, below). Selectors Google's
+    // browser may not know (:has) are inside :is(), which drops them alone.
+    let keep = 'img, svg, svg *, video, canvas, [role="progressbar"], [role="progressbar"] *, [role="radio"], [role="radio"] *, [type="radio"], ' +
+        '[type="radio"] ~ *, [type="radio"] ~ * *, :has(> [type="radio"]), [role="switch"], [role="switch"] *, [role="switch"] ~ *, ' +
+        '[role="switch"] ~ * *, :has(> [role="switch"]), :has(> [role="switch"]) > *, [class*="NSFCdd"]';
+    if (y >= 2015) {
+        keep += ', [class*="Bz112c-LgbsSe"], [class*="Bz112c-LgbsSe"] *, :has(> img:only-child)';
+    }
+    if (y >= 2018) {
+        keep += ', [role="dialog"], [role="alertdialog"]';
+    }
+    const box = all + mine + ":not(:is(" + keep + "))";
+    out.push(box + ", " + box + "::before, " + box + "::after { border-radius: " + r + " !important; }");
+    out.push(all + mine + '[class*="NSFCdd-Brv4Fb"] { border-radius: ' + r + " 0 0 " + r + " !important; }");
+    out.push(all + mine + '[class*="NSFCdd-MpmGFe"] { border-radius: 0 ' + r + " " + r + " 0 !important; }");
+    out.push(all + mine + '[class*="NSFCdd-Ra9xwd"] { border-radius: 0 !important; }');
+    if (y >= 2018) {
+        out.push(all + ':is([role="dialog"], [role="alertdialog"])' + mine + " { border-radius: 8px !important; }");
+    }
+    // a rounded pane's corner drawn as an svg arc over it (Classroom's, under the bar beside the rail): not drawn, so square
+    out.push(all + mine + ' path[d*="a 32, 32 0 0, 1 32,-32"] { display: none !important; }');
+    out.push(all + ':is([aria-label*="Gemini" i], [data-tooltip*="Gemini" i], a[href*="gemini.google.com"], [aria-label*="Google AI" i])' + mine + " { display: none !important; }");
+    return out.join("\n");
+}
+// (9.1.4) the skin on the whole of Google's page (html[gplex-pskin]; not gplex-skin, Meet and Chat's own skin's mark) for year y, or off (0): while Gplex's own page is not drawn
+function ugfPeriodSkin(y) {
+    const h = document.documentElement;
+    if (!y) {
+        if (h.hasAttribute("gplex-pskin")) {
+            h.removeAttribute("gplex-pskin");
+        }
+        return;
+    }
+    let st = document.getElementById("ugf-pskin-css");
+    if (h.getAttribute("gplex-pskin") === String(y) && st) {
+        return;
+    }
+    if (!st) {
+        st = document.createElement("style");
+        st.id = "ugf-pskin-css";
+        (document.head || h).appendChild(st);
+    }
+    st.textContent = ugfPeriodSkinCss('html[gplex-pskin="' + y + '"] body', y);
+    h.setAttribute("gplex-pskin", String(y));
 }
 // (6.1.2) Gplex matches every google.com page so that Google's error page can be given the
 // period's look anywhere; the rest of Gplex still runs only on the pages it always has
@@ -20401,6 +21087,706 @@ function ugfOwnPage() {
         return re.test(u) || re.test(u + window.location.hash);
     });
 }
+// (9.1.4) the pages Gplex's own links open but does not draw: Help Centers (support.google.com), Drive's settings, Calendar's
+// (9.1.4) settings, bin, search results and Tasks, Voice's settings. They were Google's pages of today inside a period layout (Google
+// Sans, 9999px pills, 16px cards, the pale blue-grey surfaces, illustrations, the side panel, "Upgrade"). There is no period
+// page of theirs to send to, so they get a light skin of the period: its font, corners, blue and white surfaces, without
+// what was not there. Google's own styles are read and marked element by element (ugf-up-* attributes) rather than guessed by
+// class names, which change. Layout 2022 keeps Google's page; there, and on 2022's Meet, Chat, Contacts, Classroom and Sites
+// (Google's own pages in that layout), only Gemini and the AI plan offers go.
+const UGF_UP_CSS = `html[gplex-up="c"] { --up-font: Arial, sans-serif; --up-hfont: Arial, sans-serif; --up-card: 0; --up-pill: 2px; --up-nav: 0; --up-link: #00c; --up-sel: #e8eefa; --up-sel-text: #000; --up-pri: linear-gradient(#fafafa, #d8d8d8); --up-pri-text: #000; --up-pri-border: 1px solid #999; --up-case: none; --up-field: 1px solid #999; }
+html[gplex-up="k"] { --up-font: Arial, sans-serif; --up-hfont: Arial, sans-serif; --up-card: 2px; --up-pill: 2px; --up-nav: 0; --up-link: #15c; --up-sel: #eee; --up-sel-text: #222; --up-pri: linear-gradient(#4d90fe, #4787ed); --up-pri-text: #fff; --up-pri-border: 1px solid #3079ed; --up-case: none; --up-field: 1px solid #d9d9d9; }
+html[gplex-up="m"] { --up-font: Roboto, Arial, sans-serif; --up-hfont: Roboto, Arial, sans-serif; --up-card: 2px; --up-pill: 2px; --up-nav: 0; --up-link: #4285f4; --up-sel: #eee; --up-sel-text: #212121; --up-pri: #4285f4; --up-pri-text: #fff; --up-pri-border: 0; --up-case: uppercase; --up-field: 1px solid #e0e0e0; }
+html[gplex-up="g"] { --up-font: Roboto, Arial, sans-serif; --up-hfont: "Google Sans", Roboto, Arial, sans-serif; --up-card: 8px; --up-pill: 4px; --up-nav: 0 16px 16px 0; --up-link: #1a73e8; --up-sel: #e8f0fe; --up-sel-text: #1967d2; --up-pri: #1a73e8; --up-pri-text: #fff; --up-pri-border: 0; --up-case: none; --up-field: 1px solid #dadce0; }
+html[gplex-up] [ugf-up-f] { font-family: var(--up-font) !important; letter-spacing: normal !important; font-variation-settings: normal !important; }
+html[gplex-up] [ugf-up-f="h"] { font-family: var(--up-hfont) !important; }
+html[gplex-up] [ugf-up-r="card"] { border-radius: var(--up-card) !important; }
+html[gplex-up] [ugf-up-r="pill"] { border-radius: var(--up-pill) !important; }
+html[gplex-up] [ugf-up-r="nav"] { border-radius: var(--up-nav) !important; }
+html[gplex-up] [ugf-up-bg="page"] { background-color: #fff !important; }
+html[gplex-up] [ugf-up-bg="field"] { background-color: #fff !important; box-shadow: none !important; border: var(--up-field) !important; }
+html[gplex-up] [ugf-up-bg="sel"] { background-color: var(--up-sel) !important; color: var(--up-sel-text) !important; }
+html[gplex-up] [ugf-up-bg="sel"] * { color: inherit !important; }
+html[gplex-up] [ugf-up-bg="pri"] { background: var(--up-pri) !important; color: var(--up-pri-text) !important; border: var(--up-pri-border) !important; text-transform: var(--up-case) !important; box-shadow: none !important; }
+html[gplex-up] [ugf-up-bg="pri"] * { color: inherit !important; }
+html[gplex-up] [ugf-up-c] { color: var(--up-link) !important; }
+html[gplex-up-on] [ugf-up-promo], html[gplex-up-ai] [ugf-up-ai] { display: none !important; }
+/* (9.1.4) before Late 2012 (layouts to 2012) the bar's grid button is its "more" list's: the words in place of the grid */
+html[gplex-up-more] #gb :is(#gbwa, #gbwa > div) { width: auto !important; }
+html[gplex-up-more] #gb a[aria-label="Google apps"] { display: inline-flex !important; align-items: center; width: auto !important; height: 40px; padding: 0 6px !important; background: none !important; text-decoration: none !important; }
+html[gplex-up-more] #gb a[aria-label="Google apps"] > *, html[gplex-up-more] #gb a[aria-label="Google apps"]::before { display: none !important; }
+html[gplex-up-more] #gb a[aria-label="Google apps"]::after { content: "more ▾"; position: static !important; width: auto !important; height: auto !important; border: 0 !important; background: none !important; opacity: 1 !important; font: 13px Arial, sans-serif; color: var(--up-link); white-space: nowrap; }
+html[gplex-up-more][gplex-up="k"] #gb a[aria-label="Google apps"]::after { content: "More ▾"; }
+/* (9.1.4) by label only in Google's own bar and menus (Drive's "Ask Gemini"): never the page's content, which may name it */
+html[gplex-up-ai] :is(#gb, [role="menu"], [role="menubar"]) :is([aria-label*="Gemini" i], [data-tooltip*="Gemini" i], a[href*="gemini.google"]) { display: none !important; }
+/* (9.1.4) the Help Centers' floating "Ask Google Help, Built with Gemini" assistant (an AI support chat, today's purple pill) */
+html[gplex-up-on] :is([class*="sgeDesktopFab"], [class*="sgeMobileFab"]) { display: none !important; }
+html[gplex-up="g"] [ugf-up-f]:is(h1, h2, h3, [role="heading"]) { font-family: var(--up-hfont) !important; }
+/* (9.1.4) the side panel (Calendar, Keep, Tasks, Contacts down the right) came with 2018's Material 2 */
+html:is([gplex-up="c"], [gplex-up="k"], [gplex-up="m"]) :is([role="complementary"][aria-label="Side panel"], [ugf-up-side]) { display: none !important; }
+/* (9.1.4) Help Centers: no illustrations and no product logo of today over "How can we help you?" */
+html[gplex-up][gplex-up-page="help"] .promoted-search-greeting__logo-container { display: none !important; }
+/* (9.1.4) the One Google bar's product logo is today's (Calendar's 2020 day square): the product's name stays */
+html[gplex-up] #gb :is(a, span)[aria-label] > :is(img, span)[role="presentation"] { display: none !important; }
+html[gplex-up][gplex-up-page="help"] :is(body, .promoted-search__container, .promoted-search__container::before, .promoted-search__container::after, .content-background) { background-image: none !important; }
+html[gplex-up][gplex-up-page="help"] [ugf-up-art] { display: none !important; }
+html[gplex-up][gplex-up-page="help"] .promoted-search__container { height: auto !important; min-height: 0 !important; padding-bottom: 24px !important; }
+/* (9.1.4) Drive's Appearance (Light / Dark / Device default): Drive had no dark theme then */
+html[gplex-up][gplex-up-page="dset"] [role="group"][aria-label="Appearance"], html[gplex-up][gplex-up-page="dset"] [role="group"][aria-label="Appearance"] + hr { display: none !important; }`;
+function ugfUpKind(host, path) {
+    const h = host || window.location.host, p = (host ? path : window.location.pathname) || "/";
+    // (9.1.4) Tasks as Calendar's Tasks page and the side panels show it: a frame of tasks.google.com
+    if (h === "tasks.google.com" && /^\/embed\//.test(p) && window.top !== window.self) {
+        return "tasks";
+    }
+    // (9.1.4) and the Help Center as a product's Help panel shows it (www.google.com/tools/feedback, in a frame)
+    if (h === "support.google.com" || h === "www.google.com" && /^\/tools\/feedback\//.test(p) && window.top !== window.self) {
+        return "help";
+    }
+    if (h === "drive.google.com" && /^\/drive\/(u\/\d+\/)?settings(\/|$)/.test(p)) {
+        return "dset";
+    }
+    // (9.1.4) eventedit: Google's event editor, where Gplex's Create and "Edit event" lead (the M3 editor of today)
+    if (h === "calendar.google.com" && /^\/calendar\/(u\/\d+\/)?r\/(settings|trash|search|tasks|eventedit)(\/|$)/.test(p)) {
+        return "cal";
+    }
+    if (h === "voice.google.com" && /^\/(u\/\d+\/)?settings(\/|$)/.test(p)) {
+        return "voice";
+    }
+    if (["meet.google.com", "chat.google.com", "contacts.google.com", "classroom.google.com", "sites.google.com"].indexOf(h) > -1) {
+        return "app";
+    }
+    return "";
+}
+// (9.1.4) the period of a layout for the skin: c to 2010, k 2011-2014 (Kennedy), m 2015-2018 (Material), g 2019-2021 (Material 2),
+// p 2022 (Google's own)
+function ugfUpEra(L) {
+    const m = String(L || "").match(/(19|20)\d\d/);
+    const y = m ? parseInt(m[0], 10) : 2015;
+    return y >= 2022 ? "p" : y >= 2019 ? "g" : y >= 2015 ? "m" : y >= 2011 ? "k" : "c";
+}
+function ugfUpNode(tag, attrs, kids) {
+    const e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function(k) {
+        e.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function(k) {
+        e.appendChild(typeof k === "string" ? document.createTextNode(k) : k);
+    });
+    return e;
+}
+// (9.1.4) the One Google bar's grid and account card are ogs.google.com frames (today's, with Gemini and the AI plan offer): Gplex's
+// period grid and a card of the layout's period open in their place, as on Tasks, myaccount and Keep
+function ugfUpMenus(L, era) {
+    const chrome = era === "g" || era === "p" ? "m2018" : "m2013";
+    // (9.1.4) only what this module opened (marked ugf-up): Gplex's own cards on the pages it draws keep their own closing,
+    // with their own fence
+    const close = function() {
+        document.querySelectorAll("#ugf-gmail-accmenu[ugf-up], #ugf-up-accfence, #ugf-up-more").forEach(function(e) {
+            e.remove();
+        });
+    };
+    // (9.1.4) before the apps grid (Late 2012): the Google bar's "more" list of the time, 2006-2010's blue links bar or 2011-2012's
+    // black bar (as on Tasks and Groups, identity's ugfWsMenus)
+    const moreKind = era === "c" ? "c" : /^201[12]/.test(L) ? "k" : "";
+    const openMore = function(a) {
+        if (document.getElementById("ugf-up-more")) {
+            close();
+            return;
+        }
+        close();
+        css();
+        const list = moreKind === "c" ? [["Books", "https://books.google.com/"], ["Finance", "https://www.google.com/finance"], ["Translate", "https://translate.google.com/"],
+            ["Scholar", "https://scholar.google.com/"], ["Blogger", "https://www.blogger.com/"], null, ["YouTube", "https://www.youtube.com/"],
+            ["Calendar", "https://calendar.google.com/"], ["Photos", "https://photos.google.com/"], ["Documents", "https://docs.google.com/document/u/0/"],
+            ["Sites", "https://sites.google.com/"], ["Groups", "https://groups.google.com/"], null, ["even more \u00bb", "https://www.google.com/intl/en/options/"]]
+            : [["Mobile", "https://www.google.com/mobile/"], ["Books", "https://books.google.com/"], ["Wallet", "https://wallet.google.com/"],
+                ["Shopping", "https://www.google.com/shopping"], ["Blogger", "https://www.blogger.com/"], ["Finance", "https://www.google.com/finance"],
+                ["Photos", "https://photos.google.com/"], ["Videos", "https://www.google.com/videohp"], null, ["Even more \u00bb", "https://www.google.com/intl/en/options/"]];
+        const menu = ugfUpNode("div", { id: "ugf-up-more", t: moreKind }, list.map(function(x) {
+            return x ? ugfUpNode("a", { href: x[1] }, [x[0]]) : ugfUpNode("div", { class: "sep" });
+        }));
+        const fence = ugfUpNode("div", { id: "ugf-up-accfence" });
+        fence.addEventListener("click", close);
+        document.body.appendChild(fence);
+        document.body.appendChild(menu);
+        const r = a.getBoundingClientRect();
+        const w = menu.offsetWidth || 160;
+        menu.style.left = Math.max(8, Math.min(r.right + window.scrollX - w, window.innerWidth - w - 8)) + "px";
+        menu.style.top = (r.bottom + window.scrollY + 2) + "px";
+    };
+    // (9.1.4) the other signed-in accounts, as the period cards listed them (one click to switch): Google's own account list,
+    // each opening this page as that account
+    let accounts = null;
+    const others = function(menu, before, mail, plain) {
+        const add = function(list) {
+            if (!menu.isConnected || !list) {
+                return;
+            }
+            const rows = list.filter(function(x) {
+                return x.email && x.email !== mail;
+            });
+            if (!rows.length) {
+                return;
+            }
+            const box = ugfUpNode("div", { class: plain ? "" : "up-others" }, rows.map(function(x) {
+                // (9.1.4) by address (authuser takes one), without the /u/N/ of the account now in the path
+                let href = "";
+                try {
+                    const u = new URL(window.location.href);
+                    u.pathname = u.pathname.replace(/\/u\/\d+(?=\/|$)/, "") || "/";
+                    u.searchParams.set("authuser", x.email);
+                    href = u.href;
+                } catch (e) {
+                    href = "https://accounts.google.com/AccountChooser";
+                }
+                if (plain) {
+                    return ugfUpNode("a", { href: href }, [x.email]);
+                }
+                return ugfUpNode("a", { href: href }, [x.photo ? ugfUpNode("img", { src: x.photo, alt: "" }) : ugfUpNode("span", { class: "letter" }, [(x.name || x.email).charAt(0)]),
+                    ugfUpNode("span", { class: "who" }, [ugfUpNode("b", {}, [x.name || x.email]), ugfUpNode("span", {}, [x.email])])]);
+            }));
+            menu.insertBefore(box, typeof before === "string" ? menu.querySelector(before) : before);
+        };
+        if (accounts) {
+            add(accounts);
+            return;
+        }
+        try {
+            const x = new XMLHttpRequest();
+            x.open("POST", "https://accounts.google.com/ListAccounts?gpsia=1&source=ogb&mo=1&mn=1&hl=en");
+            x.withCredentials = true;
+            x.onload = function() {
+                try {
+                    accounts = (JSON.parse(x.responseText)[1] || []).filter(function(a) {
+                        return a && a[5] === 1;
+                    }).map(function(a) {
+                        return { name: String(a[2] || ""), email: String(a[3] || ""), photo: String(a[4] || "")};
+                    });
+                } catch (e) {
+                    accounts = [];
+                }
+                add(accounts);
+            };
+            x.send();
+        } catch (e) {}
+    };
+    const css = function() {
+        if (document.getElementById("ugf-up-acc-css")) {
+            return;
+        }
+        const st = document.createElement("style");
+        st.id = "ugf-up-acc-css";
+        st.textContent = [
+            "#ugf-up-accfence { position: fixed; inset: 0; z-index: 2147483600; }",
+            "#ugf-gmail-accmenu.up { position: absolute; z-index: 2147483601 !important; width: 300px; text-align: left; letter-spacing: normal; background: #fff; color: #222; font: 13px arial, sans-serif; border: 1px solid #ccc; border-color: rgba(0,0,0,.2); border-radius: 2px; box-shadow: 0 2px 10px rgba(0,0,0,.2); }",
+            "#ugf-gmail-accmenu.up * { font-family: inherit; box-sizing: border-box; }",
+            "#ugf-gmail-accmenu.up a { text-decoration: none; }",
+            "#ugf-gmail-accmenu.up .head { display: flex; gap: 12px; padding: 16px; align-items: flex-start; border-bottom: 1px solid #eee; }",
+            "#ugf-gmail-accmenu.up .head img, #ugf-gmail-accmenu.up .head .letter { width: 64px; height: 64px; flex: 0 0 64px; object-fit: cover; display: flex; align-items: center; justify-content: center; background: #c62828; color: #fff; font-size: 30px; text-transform: uppercase; }",
+            "#ugf-gmail-accmenu.up .head img { background: none; }",
+            "#ugf-gmail-accmenu.up .meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }",
+            "#ugf-gmail-accmenu.up .meta b { font-size: 14px; color: #000; }",
+            "#ugf-gmail-accmenu.up .meta span { color: #777; font-size: 12px; overflow: hidden; text-overflow: ellipsis; }",
+            "#ugf-gmail-accmenu.up .meta a { font-size: 12px; margin-top: 6px; color: #15c; }",
+            "#ugf-gmail-accmenu.up .acts { display: flex; gap: 8px; padding: 12px 16px; background: #f5f5f5; border-bottom: 1px solid #eee; }",
+            "#ugf-gmail-accmenu.up .acts a { flex: 1 1 auto; text-align: center; border: 1px solid #dcdcdc; border-radius: 2px; background: linear-gradient(#f5f5f5, #f1f1f1); color: #444; font: bold 11px/27px arial, sans-serif; }",
+            "#ugf-gmail-accmenu.up .foot { display: flex; gap: 14px; justify-content: center; padding: 10px 16px; font-size: 11px; }",
+            "#ugf-gmail-accmenu.up .foot a { color: #777; }",
+            "#ugf-gmail-accmenu.up:is([t=m], [t=g], [t=p]) { font-family: Roboto, arial, sans-serif; border: 0; }",
+            "#ugf-gmail-accmenu.up:not([t=c]) .head img, #ugf-gmail-accmenu.up:not([t=c]) .head .letter { border-radius: 50%; }",
+            "#ugf-gmail-accmenu.up[t=m] .meta a { align-self: flex-start; margin-top: 10px; padding: 0 12px; border-radius: 2px; background: #4285f4; color: #fff; font: 500 13px/32px Roboto, arial, sans-serif; text-transform: uppercase; }",
+            "#ugf-gmail-accmenu.up[t=g] { border-radius: 8px; width: 340px; box-shadow: 0 1px 2px 0 rgba(60,64,67,.3), 0 2px 6px 2px rgba(60,64,67,.15); }",
+            "#ugf-gmail-accmenu.up:is([t=g], [t=p]) .meta b { font: 500 16px 'Google Sans', Roboto, arial, sans-serif; color: #202124; }",
+            "#ugf-gmail-accmenu.up[t=g] .meta a { align-self: flex-start; margin-top: 12px; padding: 0 16px; border-radius: 4px; background: #1a73e8; color: #fff; font: 500 14px/36px 'Google Sans', Roboto, arial, sans-serif; }",
+            "#ugf-gmail-accmenu.up:is([t=g], [t=p]) .acts { justify-content: space-between; background: #f8f9fa; border-top: 1px solid #e8eaed; }",
+            "#ugf-gmail-accmenu.up:is([t=g], [t=p]) .acts a { flex: 0 0 auto; padding: 0 16px; border: 1px solid #dadce0; border-radius: 4px; background: #fff; color: #3c4043; font: 500 14px/34px 'Google Sans', Roboto, arial, sans-serif; }",
+            // (9.1.4) 2022: today's card (its pill buttons), less the AI plan offer
+            "#ugf-gmail-accmenu.up[t=p] { border-radius: 12px; width: 340px; box-shadow: 0 1px 2px 0 rgba(60,64,67,.3), 0 2px 6px 2px rgba(60,64,67,.15); }",
+            "#ugf-gmail-accmenu.up[t=p] .meta a { align-self: flex-start; margin-top: 12px; padding: 0 16px; border: 1px solid #747775; border-radius: 18px; color: #0b57d0; font: 500 14px/34px 'Google Sans', Roboto, arial, sans-serif; }",
+            "#ugf-gmail-accmenu.up[t=p] .acts a { border-radius: 18px; }",
+            // (9.1.4) the other accounts' rows, and the Google bar's "more" list of 2006-2012
+            "#ugf-gmail-accmenu .up-others { border-bottom: 1px solid #eee; } #ugf-gmail-accmenu.acc14 .up-others { background: #fff; }",
+            "#ugf-gmail-accmenu .up-others a { display: flex; gap: 10px; align-items: center; padding: 8px 16px; color: #222; text-decoration: none; }",
+            "#ugf-gmail-accmenu .up-others a:hover { background: #f5f5f5; }",
+            "#ugf-gmail-accmenu .up-others img, #ugf-gmail-accmenu .up-others .letter { width: 32px; height: 32px; flex: 0 0 32px; object-fit: cover; display: flex; align-items: center; justify-content: center; background: #c62828; color: #fff; text-transform: uppercase; }",
+            "#ugf-gmail-accmenu:not([t=c]) .up-others :is(img, .letter) { border-radius: 50%; }",
+            "#ugf-gmail-accmenu .up-others .who { display: flex; flex-direction: column; min-width: 0; font-size: 12px; } #ugf-gmail-accmenu .up-others .who span { color: #777; overflow: hidden; text-overflow: ellipsis; }",
+            "#ugf-up-more { position: absolute; z-index: 2147483601; min-width: 120px; padding: 2px 0; text-align: left; letter-spacing: normal; background: #fff; font: 13px arial, sans-serif; }",
+            "#ugf-up-more a { display: block; padding: 3px 12px 3px 8px; white-space: nowrap; text-decoration: none; }",
+            "#ugf-up-more .sep { margin: 4px 0; border-top: 1px solid #c9d7f1; }",
+            "#ugf-up-more[t=c] { border: 1px solid; border-color: #c9d7f1 #36c #36c #a2bae7; } #ugf-up-more[t=c] a { color: #00c; padding: 3px 10px; } #ugf-up-more[t=c] a:hover { background: #eff3fb; }",
+            "#ugf-up-more[t=k] { border: 1px solid #bebebe; box-shadow: 0 2px 4px rgba(0,0,0,.2); padding: 4px 0; } #ugf-up-more[t=k] a { color: #36c; padding: 0 20px 0 12px; line-height: 27px; }",
+            "#ugf-up-more[t=k] a:hover { background: #eee; } #ugf-up-more[t=k] .sep { border-top-color: #ebebeb; }",
+            "#ugf-gmail-accmenu.upc { position: absolute; z-index: 2147483601 !important; min-width: 150px; max-width: 320px; padding: 2px 0; text-align: left; letter-spacing: normal; background: #fff; color: #000; font: 13px arial, sans-serif; border: 1px solid; border-color: #c9d7f1 #36c #36c #a2bae7; }",
+            "#ugf-gmail-accmenu.upc :is(a, .who) { display: block; padding: 3px 10px; color: #00c; white-space: nowrap; text-decoration: none; }",
+            "#ugf-gmail-accmenu.upc a:hover { background: #eff3fb; } #ugf-gmail-accmenu.upc .who { color: #000; font-weight: bold; }",
+            "#ugf-gmail-accmenu.upc .sep { margin: 3px 0; border-top: 1px solid #c9d7f1; }"
+        ].join("\n");
+        (document.head || document.documentElement).appendChild(st);
+    };
+    const openAcc = function(a) {
+        if (document.querySelector("#ugf-gmail-accmenu[ugf-up]")) {
+            close();
+            return;
+        }
+        ugfB13AppsClose();
+        css();
+        const label = a.getAttribute("aria-label") || "";
+        const who = ugfAccountFromLabel(label);
+        const name = who.name, mail = who.email;
+        const pic = a.querySelector("img");
+        const src = pic ? pic.getAttribute("src") || "" : "";
+        const photo = function(big) {
+            return src ? ugfUpNode("img", { src: big ? src.replace(/=s\d+(-[a-z-]*)?$/, "=s96-c") : src, alt: "" })
+                : ugfUpNode("span", { class: "letter" }, [(name || mail || "?").charAt(0)]);
+        };
+        const fence = ugfUpNode("div", { id: "ugf-up-accfence" });
+        fence.addEventListener("click", close);
+        let menu;
+        if (["2013", "2013L", "2014"].indexOf(L) > -1) {
+            // (9.1.4) Late 2012 to Late 2014: the Google+ card (ugfAcc14Html's markup, built node by node: these pages refuse innerHTML)
+            ugfAcc14Css();
+            menu = ugfUpNode("div", { id: "ugf-gmail-accmenu", class: "acc14", chrome: chrome }, [
+                ugfUpNode("div", { class: "a14-arrow" }), ugfUpNode("div", { class: "a14-arrow2" }),
+                ugfUpNode("div", { class: "a14-top" }, [
+                    ugfUpNode("a", { class: "a14-pic", href: "https://myaccount.google.com/" }, [photo(true), ugfUpNode("span", { class: "a14-change" }, ["Change photo"])]),
+                    ugfUpNode("div", { class: "a14-meta" }, [
+                        ugfUpNode("div", { class: "a14-name" }, [name || "Account"]), ugfUpNode("div", { class: "a14-mail" }, [mail]),
+                        ugfUpNode("div", { class: "a14-links" }, [ugfUpNode("a", { href: "https://myaccount.google.com/" }, ["Account"]), "\u2013",
+                            ugfUpNode("a", { href: "https://myaccount.google.com/privacy" }, ["Privacy"])]),
+                        ugfUpNode("a", { class: "a14-btn a14-blue", href: ugfPlusProfileLink() }, ["View profile"])])]),
+                ugfUpNode("div", { class: "a14-foot" }, [ugfUpNode("a", { class: "a14-btn", href: "https://accounts.google.com/AddSession" }, ["Add account"]),
+                    ugfUpNode("a", { class: "a14-btn", href: "https://accounts.google.com/Logout" }, ["Sign out"])])]);
+            menu.setAttribute("ugf-up", "");
+            document.body.appendChild(fence);
+            document.body.appendChild(menu);
+            ugfAcc14Place(menu, a);
+            others(menu, ".a14-foot", mail);
+            return;
+        }
+        if (era === "c") {
+            // (9.1.4) 2006-2010: no card and no photo (the address was bold text on the bar): its menu in the period's text list,
+            // as identity's ugfWsMenus draws it on Tasks and Groups
+            const sign = ugfUpNode("a", { href: "https://accounts.google.com/AddSession" }, ["Sign in to another account"]);
+            menu = ugfUpNode("div", { id: "ugf-gmail-accmenu", class: "upc", "ugf-up": "" }, [ugfUpNode("div", { class: "who" }, [mail || name || "Account"]), sign,
+                ugfUpNode("div", { class: "sep" }), ugfUpNode("a", { href: "https://myaccount.google.com/" }, ["Google Account settings"]),
+                ugfUpNode("a", { href: "https://accounts.google.com/Logout" }, ["Sign out"])]);
+            document.body.appendChild(fence);
+            document.body.appendChild(menu);
+            const rc = a.getBoundingClientRect();
+            const wc = menu.offsetWidth || 200;
+            menu.style.left = Math.max(8, Math.min(rc.right + window.scrollX - wc, window.innerWidth - wc - 8)) + "px";
+            menu.style.top = (rc.bottom + window.scrollY + 2) + "px";
+            others(menu, sign, mail, true);
+            return;
+        }
+        const t = era === "k" ? "c" : era;
+        menu = ugfUpNode("div", { id: "ugf-gmail-accmenu", class: "up", t: t, chrome: chrome }, [
+            ugfUpNode("div", { class: "head" }, [photo(false), ugfUpNode("div", { class: "meta" }, [ugfUpNode("b", {}, [name || "Account"]), ugfUpNode("span", {}, [mail]),
+                ugfUpNode("a", { href: "https://myaccount.google.com/" }, [{ c: "Account settings", m: "My Account", g: "Google Account", p: "Manage your Google Account" }[t]])])]),
+            ugfUpNode("div", { class: "acts" }, [ugfUpNode("a", { href: "https://accounts.google.com/AddSession" }, ["Add account"]),
+                ugfUpNode("a", { href: "https://accounts.google.com/Logout" }, ["Sign out"])]),
+            ugfUpNode("div", { class: "foot" }, [ugfUpNode("a", { href: "https://policies.google.com/privacy" }, ["Privacy"]),
+                ugfUpNode("a", { href: "https://policies.google.com/terms" }, ["Terms"])])]);
+        menu.setAttribute("ugf-up", "");
+        document.body.appendChild(fence);
+        document.body.appendChild(menu);
+        others(menu, ".acts", mail);
+        const r = a.getBoundingClientRect();
+        const w = menu.offsetWidth || 300;
+        menu.style.left = Math.max(8, Math.min(r.right + window.scrollX - w, window.innerWidth - w - 8)) + "px";
+        menu.style.top = (r.bottom + window.scrollY + 4) + "px";
+    };
+    document.addEventListener("click", function(ev) {
+        if (ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || !ev.target || !ev.target.closest ||
+            !document.documentElement.hasAttribute("gplex-up-on")) {
+            return;
+        }
+        const acc = ev.target.closest('#gb a[href*="SignOutOptions"], #gb a[aria-label^="Google Account"]');
+        const apps = acc ? null : ev.target.closest('#gb a[aria-label="Google apps"], #gb #gbwa a');
+        if (!acc && !apps) {
+            return;
+        }
+        ev.preventDefault();
+        ev.stopImmediatePropagation();
+        if (acc) {
+            openAcc(acc);
+        } else if (moreKind) {
+            openMore(apps);
+        } else {
+            close();
+            ugfB13AppsOpen(apps, L, chrome, "");
+            const g = document.getElementById("ugf-gmail-appsmenu");
+            if (g) {
+                g.setAttribute("ugf-up", "");
+            }
+        }
+    }, true);
+    window.addEventListener("keydown", function(ev) {
+        // (9.1.4) only on the pages this module dresses and for its own menus: Gplex's cards on the pages it draws itself (Calendar,
+        // Drive, Voice) close by their own handlers, which also take away their fence
+        if (ev.key === "Escape" && document.documentElement.hasAttribute("gplex-up-on") &&
+            document.querySelector("#ugf-gmail-accmenu[ugf-up], #ugf-gmail-appsmenu[ugf-up], #ugf-up-more")) {
+            // (9.1.4) closing the card is all the key does: Calendar's and Voice's settings take Escape for leaving the page
+            ev.preventDefault();
+            ev.stopImmediatePropagation();
+            close();
+            ugfB13AppsClose();
+        }
+    }, true);
+}
+(function ugfUnthemedPages() {
+    try {
+        // (9.1.4) by host, not by page: Drive, Calendar and Voice reach their settings inside the page as well
+        const first = ugfUpKind() || { "drive.google.com": "dset", "calendar.google.com": "cal", "voice.google.com": "voice" }[window.location.host];
+        // (9.1.4) (frames: Tasks, and the Help Center's own panel inside a product's page)
+        if (!first || (window.top !== window.self && first !== "tasks" && first !== "help") || /[?&]gplex=false\b/.test(window.location.search || "")) {
+            return;
+        }
+        // (9.1.4) Tasks in a frame goes with the product it is shown in (its origin=)
+        const from = (/[?&]origin=https?%3A%2F%2F([a-z.]+)/i.exec(window.location.search || "") || [])[1] || "";
+        const on = { help: "UGF_WORKSPACE_ON", dset: "UGF_DRIVE_ON", cal: "UGF_CAL_ON", voice: "UGF_WORKSPACE_ON", app: "UGF_WORKSPACE_ON",
+            tasks: { "calendar.google.com": "UGF_CAL_ON", "mail.google.com": "UGF_GMAIL_ON", "drive.google.com": "UGF_DRIVE_ON", "docs.google.com": "UGF_DOCS_ON" }[from] || "UGF_WORKSPACE_ON" };
+        const L = ugfSharedLayout(ugfWsValue);
+        const era = ugfUpEra(L);
+        // (9.1.4) Meet, Chat, Contacts, Classroom and Sites are drawn by Gplex before 2022: only 2022 is theirs here
+        if (first === "app" && era !== "p") {
+            return;
+        }
+        if (ugfWsValue(on[first], "true") === "false") {
+            return;
+        }
+        const html = document.documentElement;
+        ugfEarlyStyle("ugf-up-css", UGF_UP_CSS);
+        if (window.top === window.self) {
+            ugfUpMenus(L, era);
+        }
+        // (9.1.4) Gplex's own links to these pages (Calendar's Settings, Drive's Settings) were taken by the page's own router, which
+        // changed the address and left Gplex's drawing up, reading Google's settings as calendars: they load the page
+        if (first === "cal" || first === "dset" || first === "voice") {
+            window.addEventListener("click", function(ev) {
+                if (ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey || !ev.target || !ev.target.closest) {
+                    return;
+                }
+                const a = ev.target.closest("a[href]");
+                if (!a || a.target === "_blank" || !a.closest('[id^="ugf"], [class^="ugf"], [class*=" ugf"]')) {
+                    return;
+                }
+                let u = null;
+                try {
+                    u = new URL(a.href, window.location.href);
+                } catch (e) {
+                    return;
+                }
+                if (u.host === window.location.host && ugfUpKind(u.host, u.pathname)) {
+                    ev.preventDefault();
+                    ev.stopImmediatePropagation();
+                    window.location.assign(u.href);
+                }
+            }, true);
+        }
+        let told = false;
+        const tell = function() {
+            if (!told) {
+                told = true;
+                console.log("[Gplex] " + window.location.host + ": a page Gplex does not draw, " + (era === "p" ? "Google's own without its AI" : "in the period's skin (" + era + ")"));
+            }
+        };
+        const FONT = era === "g" ? /Google Sans Text|Google Sans Flex|Google Sans Display|Roboto Flex|Product Sans/i
+            : era === "m" ? /Google Sans|Product Sans|Roboto Flex/i : /Google Sans|Product Sans|Roboto/i;
+        const AI = /\bGemini\b|\bGoogle AI (Plus|Pro|Ultra|plans?)\b|\bAI (plans?|Plus|Pro|Ultra)\b/;
+        const PROMO = /^(Upgrade|Get offer|Start trial|Try it free|\d+\s?% off)$/i;
+        // (9.1.4) where Gemini is hidden by its name: Google's own bar and menus, and a Help Center's tabs and topic lists. Never
+        // what the page shows of yours or of others (a Site's links, a message, a contact, an event, an article)
+        const CHROME = '#gb, [role="menu"], [role="menubar"]';
+        const HELP_CHROME = CHROME + ', .appbar, nav.accordion-homepage';
+        // (9.1.4) and the AI plan offers (Meet's "1-month trial of a Google AI Plus" banner) in a banner of the page's own
+        const OFFER = /\b(Google AI (Plus|Pro|Ultra)|AI plans?)\b/;
+        const OFFER_WORDS = /\b(trial|offer|upgrade|subscribe|get|try|month|free|save)\b|% off/i;
+        const BANNERS = '#gb, header, [role="banner"], [role="region"], [role="alert"], [role="status"], [role="dialog"], [role="complementary"]';
+        // (9.1.4) (a Help Center's own topic lists are rows in its main part too: there only the article's words count)
+        const HELP_CONTENT = '.cc, .article-content-container, [itemprop="articleBody"], [contenteditable="true"], input, textarea';
+        const CONTENT = HELP_CONTENT + ', ' +
+            '[role="main"] :is([role="listitem"], [role="row"], [role="gridcell"], [role="article"], [role="treeitem"], [role="option"])';
+        // (9.1.4) a Help Center about an AI product (Gemini Apps Help, reached from a search) is all about it: its pages stay whole
+        const AI_HELP = /^\/(gemini|bard|notebooklm|aistudio|labs)(\/|$)/i;
+        const rgb = function(c, faint) {
+            const m = /rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/.exec(c || "");
+            const a = m ? (m[4] === undefined ? 1 : parseFloat(m[4])) : 0;
+            return m && (faint ? a > 0 && a <= 0.5 : a > 0.5) ? [+m[1], +m[2], +m[3]] : null;
+        };
+        const sig = function(e) {
+            return (e.getAttribute("class") || "") + "|" + ["aria-selected", "aria-current", "aria-checked", "aria-pressed", "aria-expanded", "disabled"].map(function(a) {
+                return e.getAttribute(a) || "";
+            }).join(",");
+        };
+        const MARKS = ["ugf-up-f", "ugf-up-r", "ugf-up-bg", "ugf-up-c", "ugf-up-s"];
+        // (9.1.4) one element: what Google's style of today it has that the period had not
+        const look = function(e, vw, vh) {
+            const s = (e.ownerDocument.defaultView || window).getComputedStyle(e);
+            if (s.display === "none") {
+                return;
+            }
+            const out = [];
+            if (FONT.test(s.fontFamily)) {
+                out.push(["ugf-up-f", /^H[1-6]$/.test(e.tagName) || e.getAttribute("role") === "heading" || parseFloat(s.fontSize) >= 20 ? "h" : "b"]);
+            }
+            const rad = Math.max(parseFloat(s.borderTopLeftRadius) || 0, parseFloat(s.borderTopRightRadius) || 0, parseFloat(s.borderBottomRightRadius) || 0);
+            const pct = /%/.test(s.borderTopLeftRadius + s.borderTopRightRadius);
+            let box = null;
+            const bg = rgb(s.backgroundColor);
+            const tint = rgb(s.backgroundColor, true);
+            if ((rad >= 6 || pct) || bg || tint) {
+                box = e.getBoundingClientRect();
+            }
+            // (9.1.4) (not while it opens from nothing: a card read at 0px tall looked like a pill)
+            if ((rad >= 6 || pct) && box && box.width > 2 && box.height > 2) {
+                const round = pct ? rad >= 50 : rad >= Math.min(box.width, box.height) / 2 - 1;
+                // (9.1.4) circles (radio buttons, photos, icon buttons, colour dots) keep their shape
+                if (!(round && Math.abs(box.width - box.height) <= 2)) {
+                    // (9.1.4, final) a side list's rounded highlight is "nav" in every era: 2019's shape (0 16px 16px 0) there, square
+                    // before (--up-nav 0; as "pill" it kept 2px corners, Calendar settings' "General" at 2012)
+                    const nav = box.left < vw * 0.3 && e.closest('nav, [role="navigation"], [role="tablist"], [role="list"], ul');
+                    out.push(["ugf-up-r", nav && round ? "nav" : round ? "pill" : "card"]);
+                }
+            }
+            const big = box && (box.height >= 120 || box.width >= vw * 0.5);
+            if (tint && big && Math.max(tint[0], tint[1], tint[2]) - Math.min(tint[0], tint[1], tint[2]) >= 40 && s.position !== "fixed") {
+                // (9.1.4) a see-through wash of the product's colour over a whole part (a Help Center's open topic)
+                out.push(["ugf-up-bg", "page"]);
+            }
+            if (bg && box && box.width > 0) {
+                const r = bg[0], g = bg[1], b = bg[2];
+                const round = rad >= box.height / 2 - 1 || pct;
+                const lo = Math.min(r, g, b), hi = Math.max(r, g, b);
+                if (big && lo >= 215 && hi - lo >= 3 && s.position !== "fixed") {
+                    // (9.1.4) today's tinted surfaces under the page and its cards (blue-grey, or the product's colour)
+                    out.push(["ugf-up-bg", "page"]);
+                } else if (r >= 228 && g >= 228 && b >= 236 && b - r >= 3 && b - r <= 16) {
+                    // (9.1.4) a filled field
+                    out.push(["ugf-up-bg", "field"]);
+                } else if (b >= 235 && b - r >= 17 && r >= 150 && g >= 200 && box.height < 80) {
+                    // (9.1.4) the light blue of a selected item or a tonal button
+                    out.push(["ugf-up-bg", "sel"]);
+                } else if (b >= 150 && r <= 70 && g >= 60 && g <= 140 && box.width >= 40 && box.height >= 24 && box.height < 64 && !e.closest('[role="checkbox"], [role="switch"], [role="radio"]')) {
+                    out.push(["ugf-up-bg", "pri"]);
+                }
+                if (round && r >= 228 && g >= 228 && b >= 236 && b - r >= 3 && b - r <= 16 && box.height < 60) {
+                    out.push(["ugf-up-r", "pill"]);
+                }
+            }
+            const c = rgb(s.color);
+            if (c && c[2] >= 150 && c[0] <= 60 && c[1] >= 60 && c[1] <= 140) {
+                out.push(["ugf-up-c", "1"]);
+            }
+            return out;
+        };
+        const hide = function(e, mark) {
+            if (!e || e === e.ownerDocument.body || e.hasAttribute(mark)) {
+                return;
+            }
+            const area = function(x) {
+                const r = x.getBoundingClientRect();
+                return r.width * r.height;
+            };
+            const w = e.ownerDocument.defaultView || window;
+            const most = w.innerWidth * w.innerHeight * 0.5;
+            if (area(e) > most) {
+                return;
+            }
+            // (9.1.4) and the frame around it when it holds nothing else (Meet's bordered trial banner)
+            const words = (e.innerText || "").trim();
+            for (let p = e.parentElement; p && p !== e.ownerDocument.body && words && (p.innerText || "").trim() === words && area(p) <= most; p = p.parentElement) {
+                e = p;
+            }
+            e.setAttribute(mark, "");
+        };
+        let busy = false;
+        const scan = function() {
+            if (busy || !document.body) {
+                return;
+            }
+            busy = true;
+            try {
+                const kind = ugfUpKind();
+                const skin = !!kind && kind !== "app" && era !== "p";
+                // (9.1.4) gplex-up-on: a page this module dresses (its menus, the Help assistant); gplex-up-ai: its Gemini goes
+                const ai = !!kind && !(kind === "help" && AI_HELP.test(window.location.pathname));
+                html.toggleAttribute("gplex-up-on", !!kind);
+                html.toggleAttribute("gplex-up-ai", ai);
+                // (9.1.4) before Late 2012 the grid button opens the bar's "more" list (the grid came with the bar of Late 2012)
+                html.toggleAttribute("gplex-up-more", skin && (era === "c" || /^201[12]/.test(L)));
+                if (skin) {
+                    html.setAttribute("gplex-up", era);
+                    html.setAttribute("gplex-up-page", kind);
+                } else {
+                    html.removeAttribute("gplex-up");
+                    html.removeAttribute("gplex-up-page");
+                }
+                if (!kind) {
+                    return;
+                }
+                tell();
+                walk(document, skin, ai);
+                // (9.1.4) the panels a page writes into a frame of its own (Voice's Help): same page, same skin
+                document.querySelectorAll("iframe").forEach(function(f) {
+                    let d = null;
+                    try {
+                        d = (!f.getAttribute("src") || /^about:/.test(f.getAttribute("src"))) && f.contentDocument;
+                    } catch (e) {}
+                    if (!d || !d.body || !d.documentElement) {
+                        return;
+                    }
+                    if (!d.getElementById("ugf-up-css")) {
+                        const st = d.createElement("style");
+                        st.id = "ugf-up-css";
+                        st.textContent = UGF_UP_CSS;
+                        (d.head || d.documentElement).appendChild(st);
+                        new MutationObserver(soon).observe(d.body, { childList: true, subtree: true, attributes: true,
+                            attributeFilter: ["class", "aria-selected", "aria-current", "aria-checked", "style"] });
+                    }
+                    d.documentElement.toggleAttribute("gplex-up-on", true);
+                    d.documentElement.toggleAttribute("gplex-up-ai", ai);
+                    if (skin) {
+                        d.documentElement.setAttribute("gplex-up", era);
+                        d.documentElement.setAttribute("gplex-up-page", "panel");
+                    } else {
+                        d.documentElement.removeAttribute("gplex-up");
+                    }
+                    walk(d, skin, ai);
+                });
+            } catch (e) {
+                console.log("[Gplex] skin: " + e);
+            } finally {
+                busy = false;
+            }
+        };
+        // (9.1.4) one document's marks (the page's, or a panel's frame)
+        const walk = function(doc, skin, ai) {
+            const win = doc.defaultView || window;
+            const kind = doc === document ? ugfUpKind() : "panel";
+            const chromeSel = kind === "help" || kind === "panel" ? HELP_CHROME : CHROME;
+            const contentSel = kind === "help" || kind === "panel" ? HELP_CONTENT : CONTENT;
+            const offers = window.location.host !== "sites.google.com";
+            const vw = win.innerWidth, vh = win.innerHeight;
+            const all = doc.body.getElementsByTagName("*");
+            const sets = [];
+            for (let i = 0; i < all.length; i++) {
+                const e = all[i];
+                if (e.namespaceURI !== "http://www.w3.org/1999/xhtml" || /^(SCRIPT|STYLE|NOSCRIPT|LINK|META|BR)$/.test(e.tagName) ||
+                    /^(ugf|gplex|gp-)/i.test(e.id || "")) {
+                    continue;
+                }
+                // (9.1.4) Gemini and the AI plan offers: the item, tab, topic, banner or card that names them (not an article's own words)
+                let own = "";
+                for (let n = e.firstChild; n; n = n.nextSibling) {
+                    if (n.nodeType === 3) {
+                        own += n.nodeValue;
+                    }
+                }
+                if (own && ai && (AI.test(own) && e.closest(chromeSel) || offers && OFFER.test(own) && OFFER_WORDS.test(own) && e.closest(BANNERS)) &&
+                    !e.closest(contentSel)) {
+                    // (9.1.4) a Help Center topic goes whole when its own heading names them; one article link in it goes alone
+                    const topic = e.closest("section.parent");
+                    const head = topic && e.closest('h2, h3, [role="button"]');
+                    hide((head && head.closest("section.parent") === topic ? topic : null) || e.closest("li.appbar-helpcenter-list__item") ||
+                        e.closest('[role="region"], [role="alert"], [role="status"], [role="tab"], [role="listitem"], [role="menuitem"], [role="option"], li, a, button, [role="button"]'), "ugf-up-ai");
+                }
+                // (9.1.4) the "Upgrade" and "50% off" pills: in the page's top bar only (in 2022 too: they lead to the AI plans)
+                if (own && PROMO.test(own.trim()) && (e.closest('#gb, header, [role="banner"]') || e.getBoundingClientRect().bottom + win.scrollY <= 64)) {
+                    hide(e.closest('a, button, [role="button"], [role="link"]'), "ugf-up-promo");
+                }
+                if (!skin) {
+                    continue;
+                }
+                // (9.1.4) what changed state (a newly selected item) is read again without its marks
+                if (e.hasAttribute("ugf-up-s")) {
+                    if (e.getAttribute("ugf-up-s") === sig(e)) {
+                        continue;
+                    }
+                    MARKS.forEach(function(m) {
+                        e.removeAttribute(m);
+                    });
+                }
+                const got = look(e, vw, vh);
+                if (got && got.length) {
+                    sets.push([e, got]);
+                }
+            }
+            sets.forEach(function(x) {
+                x[1].forEach(function(m) {
+                    if (!x[0].hasAttribute(m[0])) {
+                        x[0].setAttribute(m[0], m[1]);
+                    }
+                });
+                x[0].setAttribute("ugf-up-s", sig(x[0]));
+            });
+            if (skin && era !== "g") {
+                // (9.1.4) the side panel's own narrow column goes with it (not a parent that holds the page as well)
+                doc.querySelectorAll('[role="complementary"][aria-label="Side panel"]').forEach(function(p) {
+                    const col = p.parentElement;
+                    if (col && col !== doc.body && !col.hasAttribute("ugf-up-side") && col.getBoundingClientRect().width <= 80) {
+                        col.setAttribute("ugf-up-side", "");
+                    }
+                });
+            }
+            if (kind === "help" && skin) {
+                // (9.1.4) the illustrations around "How can we help you?"
+                doc.querySelectorAll(".promoted-search__container img, .promoted-search__container [style*='background-image'], .promoted-search__container picture").forEach(function(im) {
+                    if (!im.closest("form")) {
+                        im.setAttribute("ugf-up-art", "");
+                    }
+                });
+            }
+        };
+        let timer = 0, lastRun = 0;
+        const soon = function() {
+            if (timer) {
+                return;
+            }
+            timer = setTimeout(function() {
+                timer = 0;
+                lastRun = Date.now();
+                scan();
+            }, Math.max(150, 600 - (Date.now() - lastRun)));
+        };
+        const start = function() {
+            scan();
+            new MutationObserver(function() {
+                if (html.hasAttribute("gplex-up-on")) {
+                    soon();
+                }
+            }).observe(document.body, { childList: true, subtree: true, attributes: true,
+                attributeFilter: ["class", "aria-selected", "aria-current", "aria-checked", "aria-pressed", "aria-expanded", "style"] });
+            // (9.1.4) these are one-page apps: the address changes without a new page
+            let was = !!ugfUpKind();
+            setInterval(function() {
+                const k = ugfUpKind();
+                // (9.1.4) and back from them (Google's own arrow, inside the page): loaded again, so Gplex draws the product
+                if (was && !k && (first === "cal" || first === "dset" || first === "voice" && era !== "p")) {
+                    window.location.reload();
+                    return;
+                }
+                was = was || !!k;
+                if (!!k !== html.hasAttribute("gplex-up-on") || (html.getAttribute("gplex-up-page") || "") !== (k && k !== "app" && era !== "p" ? k : "")) {
+                    soon();
+                }
+            }, 500);
+        };
+        if (document.body) {
+            start();
+        } else {
+            const mo = new MutationObserver(function() {
+                if (document.body) {
+                    mo.disconnect();
+                    start();
+                }
+            });
+            mo.observe(document.documentElement || document, { childList: true, subtree: true });
+        }
+    } catch (e) {}
+})();
 function ugfWhenBody(fn) {
     if (document.body) {
         fn();
@@ -46652,6 +48038,93 @@ html[layout="2022"] #ugf-gmail[chrome="m2018"] .ugf-gmail-searchfield {
   left: 14px;
   background: #1a73e8;
 }
+/* (9.1.4) Gmail had no switches before Material: a checkbox for 2004-2017 (the plain one, then Kennedy's), the 2018 Material
+   switch (its blue at half strength for the track, not today's pale #a8c7fa); and the layout list drawn as each period's */
+#ugf-gmail-notice:not([chrome="m2018"]) .ugf-gmail-switch {
+  flex: 0 0 13px;
+  width: 13px;
+  height: 13px;
+  border-radius: 0;
+  background: #fff;
+  border: 1px solid #7f9db9;
+  box-sizing: border-box;
+  transition: none;
+}
+#ugf-gmail-notice[chrome="kennedy"] .ugf-gmail-switch,
+#ugf-gmail-notice[chrome="m2013"] .ugf-gmail-switch {
+  border: 1px solid #c6c6c6;
+  border-radius: 1px;
+  background: #fff;
+}
+#ugf-gmail-notice[chrome="kennedy"] .ugf-gmail-switch:hover,
+#ugf-gmail-notice[chrome="m2013"] .ugf-gmail-switch:hover {
+  border-color: #b2b2b2;
+  box-shadow: inset 0 1px 1px rgba(0,0,0,.1);
+}
+#ugf-gmail-notice:not([chrome="m2018"]) .ugf-gmail-switch i {
+  display: none;
+  top: 0;
+  left: 3px;
+  width: 4px;
+  height: 8px;
+  border: solid #222;
+  border-width: 0 2px 2px 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: rotate(45deg);
+  transition: none;
+}
+#ugf-gmail-notice:not([chrome="m2018"]) .ugf-gmail-switch.on {
+  background: #fff;
+}
+#ugf-gmail-notice:not([chrome="m2018"]) .ugf-gmail-switch.on i {
+  display: block;
+  left: 3px;
+  background: transparent;
+}
+#ugf-gmail-notice[chrome="m2018"] .ugf-gmail-switch {
+  background: rgba(0,0,0,.38);
+}
+#ugf-gmail-notice[chrome="m2018"] .ugf-gmail-switch i {
+  background: #fafafa;
+  box-shadow: 0 1px 3px rgba(0,0,0,.4);
+}
+#ugf-gmail-notice[chrome="m2018"] .ugf-gmail-switch.on {
+  background: rgba(26,115,232,.5);
+}
+#ugf-gmail-notice[chrome="m2018"] .ugf-gmail-switch.on i {
+  background: #1a73e8;
+}
+#ugf-gmail-notice select {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 22px;
+  padding: 0 20px 0 4px;
+  border: 1px solid #7f9db9;
+  border-radius: 0;
+  color: #000;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7L3.5 4z' fill='%23000'/%3E%3C/svg%3E") no-repeat right 6px center;
+}
+#ugf-gmail-notice[chrome="kennedy"] select,
+#ugf-gmail-notice[chrome="m2013"] select {
+  height: 27px;
+  padding: 0 24px 0 8px;
+  border: 1px solid #dcdcdc;
+  border-radius: 2px;
+  color: #444;
+  font: bold 11px arial, sans-serif;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7L3.5 4z' fill='%23777'/%3E%3C/svg%3E") no-repeat right 8px center, linear-gradient(#f5f5f5, #f1f1f1);
+}
+#ugf-gmail-notice[chrome="m2018"] select {
+  height: 32px;
+  padding: 0 28px 0 8px;
+  border: 1px solid #dadce0;
+  border-radius: 4px;
+  color: #3c4043;
+  font: 14px Roboto, arial, sans-serif;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='5'%3E%3Cpath d='M0 0h10L5 5z' fill='%235f6368'/%3E%3C/svg%3E") no-repeat right 10px center;
+}
 
 /* text buttons in the viewer toolbar (Delete forever / Not spam) */
 #ugf-gmail[chrome="m2013"] #ugf-gmail-thread-bar button.txt,
@@ -48066,6 +49539,60 @@ html[layout="2014"][gplex2013n] #ugf-gmail[chrome="m2013"] .ugf-b13-share:not(.e
 #ugf-gmail-accmenu .foot a {
   color: #777;
 }
+/* (9.1.4) 2019: the card of May 2018 to late 2019 */
+#ugf-gmail-accmenu[chrome="m2018"][era="2019"] {
+  border-radius: 8px;
+}
+#ugf-gmail-accmenu[chrome="m2018"][era="2019"] .head {
+  padding: 20px 16px;
+  gap: 16px;
+  border-bottom: 0;
+}
+#ugf-gmail-accmenu[chrome="m2018"][era="2019"] .head img,
+#ugf-gmail-accmenu[chrome="m2018"][era="2019"] .head .letter {
+  width: 80px;
+  height: 80px;
+  flex: 0 0 80px;
+}
+#ugf-gmail-accmenu[chrome="m2018"][era="2019"] .meta b {
+  font: 500 16px "Google Sans", Roboto, arial, sans-serif;
+  color: #202124;
+}
+#ugf-gmail-accmenu[chrome="m2018"][era="2019"] .meta span {
+  font: 14px Roboto, arial, sans-serif;
+  color: #5f6368;
+}
+#ugf-gmail-accmenu[chrome="m2018"][era="2019"] .meta a {
+  align-self: flex-start;
+  margin-top: 12px;
+  padding: 0 16px;
+  border-radius: 4px;
+  background: #1a73e8;
+  color: #fff;
+  font: 500 14px/36px "Google Sans", Roboto, arial, sans-serif;
+  text-decoration: none;
+}
+#ugf-gmail-accmenu[chrome="m2018"][era="2019"] .acts {
+  justify-content: space-between;
+  background: #f8f9fa;
+  border-top: 1px solid #e8eaed;
+  border-bottom: 1px solid #e8eaed;
+  padding: 12px 16px;
+}
+#ugf-gmail-accmenu[chrome="m2018"][era="2019"] .acts a {
+  flex: 0 0 auto;
+  padding: 0 16px;
+  border: 1px solid #dadce0;
+  border-radius: 4px;
+  background: #fff;
+  color: #3c4043;
+  font: 500 14px/34px "Google Sans", Roboto, arial, sans-serif;
+}
+#ugf-gmail-accmenu[chrome="m2018"][era="2019"] .foot a {
+  color: #5f6368;
+  font: 12px Roboto, arial, sans-serif;
+  text-decoration: none;
+}
 #ugf-gmail[skin="g2004"] ~ #ugf-gmail-accmenu,
 #ugf-gmail-accmenu[chrome="classic"] {
   border-radius: 0;
@@ -48233,6 +49760,48 @@ html[layout="2014"][gplex2013n] #ugf-gmail[chrome="m2013"] .ugf-b13-share:not(.e
 #ugf-gmail-movemenu.g91 .note { padding: 6px 44px 6px 30px; color: #777; white-space: nowrap; }
 #ugf-gmail-movemenu.g91 a .ic { position: absolute; left: 8px; top: 5px; line-height: 0; }
 #ugf-gmail-movemenu.g91 a .ic svg { fill: #666; }
+/* (9.1.4) 2019's Support menu: the Material card of the time (4px corners, Roboto 14px, the light grey hover) */
+#ugf-gmail-movemenu.up914 { border: 0; border-radius: 4px; box-shadow: 0 2px 10px rgba(0,0,0,.25); padding: 6px 0; min-width: 160px;
+  font: 14px Roboto, arial, sans-serif; }
+#ugf-gmail-movemenu.up914 a { padding: 6px 32px 6px 24px; color: #202124; }
+#ugf-gmail-movemenu.up914 a:hover { background: #f1f3f4; }
+/* (9.1.4) the More and Labels menus of the other looks: 2004-2010 in the classic blue frame of Gplex's Move to (13px items,
+   the pale blue hover), 2011-2012 as 2013 (Google's white menus of the time), 2018-2022 the Material card (4px corners,
+   Roboto 14px, the light grey hover) */
+#ugf-gmail-movemenu.g914 .head914 { padding: 4px 44px 6px 30px; color: #222; white-space: nowrap; }
+#ugf-gmail-movemenu.g914[data-kind="labels"] { max-height: 360px; overflow-y: auto; }
+/* (9.1.4) the Label-as menu's search box and tick boxes (Gmail's of 2009 on: a small square, a tick when on, a dash when
+   some of the conversations carry the label) */
+#ugf-gmail-movemenu.g914 .flt914 { padding: 2px 8px 6px; }
+#ugf-gmail-movemenu.g914 .flt914 input { width: 100%; box-sizing: border-box; height: 22px; padding: 1px 4px; border: 1px solid #bbb; border-top-color: #999; font: 13px arial, sans-serif; outline: none; }
+#ugf-gmail-movemenu.g914[chrome="m2018"] .flt914 input { height: 30px; border: 0; border-bottom: 1px solid #dadce0; font: 14px Roboto, arial, sans-serif; }
+#ugf-gmail-movemenu.g914[chrome="m2018"] .flt914 input:focus { border-bottom: 2px solid #1a73e8; }
+#ugf-gmail-movemenu.g914[chrome][data-kind="labels"] a { padding-left: 30px; }
+#ugf-gmail-movemenu.g914[chrome="m2018"][data-kind="labels"] a { padding-left: 44px; }
+#ugf-gmail-movemenu.g914[chrome="m2018"][data-kind="labels"] a .ic { left: 16px; top: 7px; }
+#ugf-gmail-movemenu.g914 .cb914 { display: inline-block; width: 11px; height: 11px; border: 1px solid #888; background: #fff; position: relative; top: 2px; }
+#ugf-gmail-movemenu.g914[chrome="m2018"] .cb914 { width: 14px; height: 14px; border: 2px solid #5f6368; border-radius: 2px; top: 1px; }
+#ugf-gmail-movemenu.g914 .cb914.on::after { content: "✓"; position: absolute; left: 0; top: -3px; font: bold 12px arial, sans-serif; color: #222; }
+#ugf-gmail-movemenu.g914 .cb914.some::after { content: ""; position: absolute; left: 2px; right: 2px; top: 5px; border-top: 2px solid #444; }
+#ugf-gmail-movemenu.g914[chrome="m2018"] .cb914.on { background: #5f6368; }
+#ugf-gmail-movemenu.g914[chrome="m2018"] .cb914.on::after { color: #fff; left: 1px; top: -2px; }
+#ugf-gmail-movemenu.g914[chrome="m2018"] .cb914.some::after { top: 6px; border-top-color: #5f6368; }
+#ugf-gmail-movemenu.g914[chrome="classic"] { border: 1px solid #a2bdf0; box-shadow: none; padding: 2px 0; min-width: 150px; }
+#ugf-gmail-movemenu.g914[chrome="classic"] a,
+#ugf-gmail-movemenu.g914[chrome="classic"] .note,
+#ugf-gmail-movemenu.g914[chrome="classic"] .head914 { padding: 3px 16px 3px 20px; }
+#ugf-gmail-movemenu.g914[chrome="classic"] .head914 { color: #666; }
+#ugf-gmail-movemenu.g914[chrome="classic"] a:hover { background: #c3d9ff; }
+#ugf-gmail-movemenu.g914[chrome="classic"] .sep { border-top-color: #c3d9ff; margin: 2px 0; }
+#ugf-gmail-movemenu.g914[chrome="m2018"] { border: 0; border-radius: 4px; box-shadow: 0 2px 10px rgba(0,0,0,.25); padding: 6px 0;
+  font: 14px Roboto, arial, sans-serif; }
+#ugf-gmail-movemenu.g914[chrome="m2018"] a,
+#ugf-gmail-movemenu.g914[chrome="m2018"] .note,
+#ugf-gmail-movemenu.g914[chrome="m2018"] .head914 { padding: 6px 32px 6px 32px; }
+#ugf-gmail-movemenu.g914[chrome="m2018"] a { color: #202124; }
+#ugf-gmail-movemenu.g914[chrome="m2018"] .head914 { color: #5f6368; }
+#ugf-gmail-movemenu.g914[chrome="m2018"] a:hover { background: #f1f3f4; }
+#ugf-gmail-movemenu.g914[chrome="m2018"] .sep { border-top-color: #e0e0e0; margin: 6px 0; }
 #ugf-gmail-movemenu.g91[data-kind="searchopts"] { padding: 14px 18px 16px; box-sizing: border-box; }
 #ugf-gmail-movemenu.g91 .so label { display: flex; align-items: center; margin: 0 0 10px; color: #222; }
 #ugf-gmail-movemenu.g91 .so label > span { flex: 0 0 110px; }
@@ -48267,6 +49836,27 @@ html[layout="2014"][gplex2013n] #ugf-gmail[chrome="m2013"] .ugf-b13-share:not(.e
 #ugf-gmail[chrome="m2013"] #ugf-gmail-compose-form,
 #ugf-gmail[chrome="m2018"] #ugf-gmail-compose-form {
   margin-bottom: 0;
+}
+/* (9.1.4) 2019's compose (the redesign of April 2018 as it stood in 2019): Send a blue rectangle with 4px corners, not
+   today's 18px pill (Material 3, 2022's, keeps it), and Discard the bin at the right end, not a word */
+html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-compose-actions button.send {
+  border-radius: 4px;
+  padding: 0 24px;
+}
+html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-compose-actions button[data-c="discard"] {
+  order: 9;
+  margin-left: auto;
+  width: 36px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  font-size: 0;
+  color: transparent;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%235f6368' d='M15 4V3H9v1H4v2h1v13c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V6h1V4h-5zm2 15H7V6h10v13zM9 8h2v9H9zm4 0h2v9h-2z'/%3E%3C/svg%3E") center / 20px 20px no-repeat;
+}
+html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-compose-actions button[data-c="discard"]:hover {
+  background-color: rgba(32,33,36,.06);
 }
 /* (9.1) Late 2014's compose box (Wikipedia, 23 Oct 2014; Google OS, 16 Dec 2014): square, a faint frame and shadow,
    a 36px head with drawn icons, 41px fields, a body that makes the box about 470px tall, no resize grip */
@@ -51483,6 +53073,10 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         if (/^#(search|category|advanced-search)\/[^/]+$/.test(h)) {
             return false;
         }
+        // (9.1.4) #settings/general, #settings/labels...: Gmail's settings, not a conversation (it waited for one for ever)
+        if (/^#settings(\/|$)/.test(h)) {
+            return false;
+        }
         return /#[^/]+\/[^/]+/.test(h);
     }
     function ugfGmailState() {
@@ -51492,7 +53086,8 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         return ugfGmailState.s;
     }
     function ugfGmailSettingsOpen() {
-        return /^#ugfsettings/.test(window.location.hash || "") || ugfGmailState().settings;
+        // (9.1.4) and Gmail's own settings addresses, which its links, bookmarks and Gplex's Contacts page use
+        return /^#(ugf)?settings(\/|$)/.test(window.location.hash || "") || ugfGmailState().settings;
     }
     function ugfGmailClickReal(sel) {
         const el = ugfGmailPick(sel);
@@ -52499,6 +54094,11 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                     window.print();
                     return;
                 }
+                // (9.1.4) Move to, Labels and More open Gplex's menus (Gmail's open out of sight)
+                if (act === "move" || act === "labels" || act === "more") {
+                    ugfGmail914ThreadMenu(b, act, chrome, feat, t);
+                    return;
+                }
                 if (act === "delete") {
                     const inBin = /^#trash|^#spam/.test(window.location.hash || "");
                     const disarm = ugfGmailArm();
@@ -52796,6 +54396,25 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         // (9.1) "Filters" until Gmail could block senders (Sept 2015): Aug 2014 and Jul 2015 (Google OS) both say "Filters"
         const l91 = String(layout || "");
         const pre91 = l91 === "2013" || l91 === "2013L" || l91 === "2014" || l91 === "2015L" || (l91 === "2015" && !UGF_LATE2015);
+        // (9.1.4) Gmail's own address names the tab (#settings/labels, #settings/filters, #settings/fwdandpop...): opened at
+        // that tab once per address, the look's own name for it, else General
+        const h914 = window.location.hash || "";
+        if (/^#settings(\/|$)/.test(h914)) {
+            if (ugfGmailRenderSettings.h914 !== h914) {
+                ugfGmailRenderSettings.h914 = h914;
+                const want = { general: "General", labels: "Labels", inbox: "Inbox", accounts: "Accounts", filters: "Filters",
+                    fwdandpop: "Forwarding", addons: "Add-ons", chat: "Chat", webclips: "Web Clips", labs: "Labs", offline: "Offline",
+                    themes: "Themes", oldthemes: "Themes", advanced: "Advanced", buzz: "Buzz", priority: "Priority Inbox"
+                }[(h914.split("/")[1] || "general").split(/[?&]/)[0].toLowerCase()] || "General";
+                ugfGmailState().tab = feat.settings.map(function(name) {
+                    return pre91 && name === "Filters and Blocked Addresses" ? "Filters" : name;
+                }).filter(function(name) {
+                    return name.indexOf(want) === 0;
+                })[0] || "General";
+            }
+        } else {
+            ugfGmailRenderSettings.h914 = "";
+        }
         feat.settings.map(function(name) {
             return pre91 && name === "Filters and Blocked Addresses" ? "Filters" : name;
         }).forEach(function(name) {
@@ -52891,7 +54510,7 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         const back = function() {
             ugfGmailState().settings = false;
             ugfGmailState().tab = "General";
-            if (/^#ugfsettings/.test(window.location.hash || "")) {
+            if (/^#(ugf)?settings(\/|$)/.test(window.location.hash || "")) {   // (9.1.4) Gmail's #settings/... too
                 window.location.hash = "#inbox";
             }
             ugfGmailRender();
@@ -53044,6 +54663,79 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         } catch (e) {}
         return "";
     }
+    // (9.1.4) the signed-in address (and name) from the page's HTML before Google's bar is drawn: the og-profile-acct meta,
+    // the One Google bar's markup kept in an inline script ("Google Account: Name &#10;(address)"), and Docs' own flag
+    // ("docs-offline-ue"). Read at most once a second, and each inline script only once: signed out, nothing is ever found,
+    // and the pages ask every second or so (the editors' scripts are megabytes)
+    function ugfPageIdentity() {
+        let out = ugfPageIdentity.c;
+        if (out && ((out.email && out.done) || Date.now() - out.at < 1000)) {
+            return out;
+        }
+        if (!out) {
+            out = ugfPageIdentity.c = { name: "", email: "", photo: "", at: 0, done: false, seen: typeof WeakSet === "function" ? new WeakSet() : null };
+        }
+        out.at = Date.now();
+        out.done = document.readyState !== "loading";
+        try {
+            const re = /^[\w.+-]+@[\w-]+(\.[\w-]+)+$/;
+            const meta = document.querySelector('meta[name="og-profile-acct"]');
+            const mc = meta ? String(meta.getAttribute("content") || "").trim() : "";
+            if (!out.email && re.test(mc)) {
+                out.email = mc;
+            }
+            const scripts = document.scripts || [];
+            for (let i = 0; i < scripts.length && !(out.email && out.name && out.photo); i++) {
+                const sc = scripts[i];
+                if (sc.src || (out.seen && out.seen.has(sc))) {
+                    continue;
+                }
+                // read again later only while the parser may still be filling it in (the last one, as the page loads)
+                if (out.seen && (out.done || sc.nextSibling)) {
+                    out.seen.add(sc);
+                }
+                const t = sc.textContent || "";
+                let at = t.indexOf("Google Account: ");
+                if (at > -1) {
+                    const m = t.slice(at, at + 400).match(/^Google Account: ([^\\"<>&(]{1,80}?)\s*(?:\\x26#10;|\\u0026#10;|&#10;|\\n)?\s*\(([\w.+-]+@[\w-]+(?:\.[\w-]+)+)\)/);
+                    if (m && (!out.email || out.email === m[2])) {
+                        out.name = m[1].trim();
+                        out.email = m[2];
+                    }
+                }
+                // the editors: the commenter's own name and photo ("docosKeyData": [..., ["Name", null, "//lh3.../photo"]])
+                at = out.photo ? -1 : t.indexOf('"docosKeyData":');
+                if (at > -1) {
+                    const m = t.slice(at, at + 800).match(/\["([^"\\]{1,80})",null,"((?:https:)?\/\/lh\d\.googleusercontent\.com\/[^"\\]+)"/);
+                    if (m) {
+                        out.name = out.name || m[1];
+                        out.photo = (/^\/\//.test(m[2]) ? "https:" : "") + m[2];
+                    }
+                }
+                at = out.email ? -1 : t.indexOf('"docs-offline-ue":"');
+                if (at > -1) {
+                    const v = t.slice(at + 19, at + 120).split('"')[0];
+                    if (re.test(v)) {
+                        out.email = v;
+                    }
+                }
+            }
+        } catch (e) {}
+        return out;
+    }
+    // (9.1.4) the corners drawn while no identity was known say Sign in (a[href*=ServiceLogin]): true when such a corner can
+    // now be drawn signed in, or drawn with the letter for a photo that is now known, for the pages that redraw it
+    function ugfWhoArrived(el) {
+        if (!el) {
+            return false;
+        }
+        const out = !!el.querySelector('a[href*="accounts.google.com/ServiceLogin"]');
+        if (!out && !el.querySelector(".pfp.letter")) {
+            return false;
+        }
+        const id = ugfGmailIdentity();
+        return out ? !!(id.name || id.email) : !!id.photo;
+    }
     function ugfGmailIdentity() {
         if (ugfGmailIdentity.c) {
             return ugfGmailIdentity.c;
@@ -53061,13 +54753,25 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         if (parts.length > 1) {
             name = parts[1].split("\n")[0].split("(")[0].trim();
         }
+        // (9.1.4) Google's account button comes seconds after Gplex draws on Docs, Sheets, Slides, Forms, Drawings and Drive,
+        // which then said "Sign in" while signed in: what the page's HTML already carries is read too
+        const pg = mail ? null : ugfPageIdentity();
+        if (pg) {
+            mail = pg.email;
+            name = name || pg.name;
+        }
         const img = document.querySelector("[aria-label*='Google Account'] img, a[aria-label*='@'] img, img.gb_p, img[alt*='Profile']");
         if (img && img.getAttribute("src")) {
             photo = img.getAttribute("src");
         }
+        // (9.1.4) the photo the editors' own data carries, until Google's bar has one
+        if (!photo && pg && pg.photo) {
+            photo = pg.photo;
+        }
         // (6.5.5) keep what Gmail's own account button says, for Google pages that have none to read
         // (the lightweight pages old browsers get)
-        if (name && mail) {
+        // (9.1.4) only what Google's own account button says is kept for other pages, not what was read from the page's HTML
+        if (name && mail && !pg) {
             try {
                 if (typeof GM_setValue === "function") {
                     GM_setValue("UGF_USERNAME", name);
@@ -53078,12 +54782,16 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                 }
             } catch (e) {}
         }
+        // (9.1.4) the photo this page gave (Google's bar, or the editors' data), before the stored one fills in
+        const shot = photo;
         // whatever Gmail did not give us, take from what google.com parsed
         name = name || ugfGmailShared("UGF_USERNAME");
         mail = mail || ugfGmailShared("UGF_EMAIL");
         photo = photo || ugfGmailShared("UGF_PFP");
         const out = { name: name, first: name.split(" ")[0] || "", email: mail, photo: photo };
-        if (name || mail) {
+        // (9.1.4) kept for good only once Google's bar said who it is, or a photo is known: what the page's HTML alone gives
+        // (name and address, no photo) comes before Google's bar, whose photo must still replace the letter drawn meanwhile
+        if ((name || mail) && (!pg || shot)) {
             ugfGmailIdentity.c = out;
         }
         return out;
@@ -53371,13 +55079,22 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                     clearInterval(go);
                     ugfGmailRealClick(btn);
                     if (plan.menuItem) {
+                        // (9.1.4) a plan may go on into a submenu (More > Label as > the label), with the tick wanted there
                         ugfGmailMenuPick(plan.menuItem, function(ok) {
-                            if (ok) {
+                            if (ok && plan.subItem) {
+                                ugfGmailMenuPick(plan.subItem, function(ok2) {
+                                    if (ok2) {
+                                        settle();
+                                    } else {
+                                        attempt(i + 1);
+                                    }
+                                }, plan.want);
+                            } else if (ok) {
                                 settle();
                             } else {
                                 attempt(i + 1);
                             }
-                        });
+                        }, plan.subItem ? undefined : plan.want);
                     } else {
                         settle();
                     }
@@ -53431,7 +55148,10 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
     }
     // After Gmail's "Move to" opens, pick the destination out of its menu.
     // text is a name or a list of names, likeliest first
-    function ugfGmailMenuPick(text, done) {
+    function ugfGmail914Txt(el) {
+        return JSON.stringify((el.getAttribute("title") || el.textContent || "").trim().slice(0, 40));
+    }
+    function ugfGmailMenuPick(text, done, want) {   // (9.1.4) want: the tick wanted on a tick-box item (Label as)
         let n = 0;
         const wants = (Array.isArray(text) ? text : [text]).map(function(w) {
             return String(w).toLowerCase();
@@ -53440,12 +55160,17 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             n++;
             let hit = null;
             let rank = Infinity;
-            document.querySelectorAll('[role="menuitem"], .J-N, .J-LC .J-N').forEach(function(el) {
+            // (9.1.4) and the Label-as tick boxes (.J-LC), by their words or their title (the full name); a submenu's arrow is
+            // not part of its name ("Label as►")
+            document.querySelectorAll('[role="menuitem"], [role="menuitemcheckbox"], .J-N, .J-LC').forEach(function(el) {
                 if (ugfGmailOurs(el)) {
                     return;
                 }
-                const t = (el.textContent || "").replace(/\s+/g, " ").trim().toLowerCase();
-                const r = wants.indexOf(t);
+                const t = (el.textContent || "").replace(/\s+/g, " ").replace(/\s*[\u25b6\u25b8\u25ba]$/, "").trim().toLowerCase();
+                let r = wants.indexOf(t);
+                if (r === -1 && el.getAttribute("title")) {
+                    r = wants.indexOf(el.getAttribute("title").trim().toLowerCase());
+                }
                 if (r > -1 && r < rank && ugfGmailShown(el)) {
                     hit = el;
                     rank = r;
@@ -53453,8 +55178,38 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             });
             if (hit) {
                 clearInterval(iv);
+                // (9.1.4) a tick box already as wanted is left alone (a click would turn it the other way), and Gmail's menu shut
+                const box914 = want === undefined ? null : (hit.closest("[aria-checked]") || hit.querySelector("[aria-checked]"));
+                const st914 = box914 ? box914.getAttribute("aria-checked") : "";
+                if (box914 && ((want && st914 === "true") || (!want && st914 === "false"))) {
+                    hit.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", keyCode: 27, bubbles: true }));
+                    console.log("[Gplex] Gmail: " + ugfGmail914Txt(hit) + " was already " + (want ? "on" : "off"));
+                    done(true);
+                    return;
+                }
                 ugfGmailRealClick(hit);
-                done(true);
+                if (want === undefined) {
+                    done(true);
+                    return;
+                }
+                // (9.1.4) where Gmail asks for Apply after changing a tick, give it
+                let k914 = 0;
+                const ap914 = setInterval(function() {
+                    k914++;
+                    const words = ugfGmailAlt(["Apply"]).map(function(w) {
+                        return String(w).toLowerCase();
+                    });
+                    const apply = [].filter.call(document.querySelectorAll('[role="menuitem"], .J-N, [role="button"]'), function(el) {
+                        return !ugfGmailOurs(el) && ugfGmailShown(el) && words.indexOf((el.textContent || "").trim().toLowerCase()) > -1;
+                    })[0];
+                    if (apply || k914 > 6) {
+                        clearInterval(ap914);
+                        if (apply) {
+                            ugfGmailRealClick(apply);
+                        }
+                        done(true);
+                    }
+                }, 150);
                 return;
             }
             if (n > 16) {
@@ -53549,6 +55304,20 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             document.addEventListener("keydown", esckey);
         }, 0);
     }
+    // (9.1.4) Escape closes the account card and its fence on every page that opens one (Drive, Chat, Contacts, Classroom...),
+    // as Google's did: taken on the window first, so neither a page's own key handling nor the focus left in Google's
+    // covered page keeps it open
+    function ugfAccEsc() {
+        if (ugfAccEsc.on) {
+            return;
+        }
+        ugfAccEsc.on = true;
+        window.addEventListener("keydown", function(ev) {
+            if (ev.key === "Escape" && document.getElementById("ugf-gmail-accmenu")) {
+                ugfGmailCloseMenus();
+            }
+        }, true);
+    }
     function ugfGmailCloseMenus() {
         ugfB13AppsClose();
         document.querySelectorAll("#ugf-gmail-accmenu, #ugf-gmail-accfence, #ugf-gmail-movemenu").forEach(function(el) {
@@ -53573,13 +55342,15 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         document.body.appendChild(menu);
         ugfAcc14Place(menu, anchor);
         fence.addEventListener("click", ugfGmailCloseMenus);
+        ugfAccEsc();   // (9.1.4)
     }
     function ugfGmailAccountMenu(anchor, chrome) {
         if (document.querySelector("#ugf-gmail-accmenu")) {
             ugfGmailCloseMenus();
             return;
         }
-        if (chrome === "m2013" && String(layout || "") === "2014") {
+        // (9.1.4) and Late 2012-2013 (2013, 2013L): the same Google+ card (the search pages' card says View profile there too)
+        if (chrome === "m2013" && ["2013", "2013L", "2014"].indexOf(String(layout || "")) > -1) {
             ugfGmailAccountMenu14(anchor, chrome);
             return;
         }
@@ -53593,11 +55364,17 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         const menu = document.createElement("div");
         menu.id = "ugf-gmail-accmenu";
         menu.setAttribute("chrome", chrome);
+        // (9.1.4) 2019: the card of Google's bar of May 2018 to late 2019 (an 8px card, a blue "Google Account" button, Add
+        // account and Sign out as square-cornered outlined buttons on a grey band); the pills came with late 2019's centred card
+        const y19 = chrome === "m2018" && String(layout || "") === "2019";
+        if (y19) {
+            menu.setAttribute("era", "2019");
+        }
         menu.innerHTML = trusted_policy.createHTML(
             '<div class="head">' + photo +
                 '<div class="meta"><b>' + esc(id.name || id.first || "Account") + "</b>" +
                 '<span>' + esc(id.email) + "</span>" +
-                '<a href="https://myaccount.google.com/">Google Account settings</a></div></div>' +
+                '<a href="https://myaccount.google.com/">' + (y19 ? "Google Account" : "Google Account settings") + "</a></div></div>" +
             '<div class="acts">' +
                 '<a href="https://accounts.google.com/AddSession">Add account</a>' +
                 '<a href="https://accounts.google.com/Logout">Sign out</a>' +
@@ -53618,6 +55395,7 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         menu.style.left = left + "px";
         menu.style.top = (r.bottom + window.scrollY + 4) + "px";
         fence.addEventListener("click", ugfGmailCloseMenus);
+        ugfAccEsc();   // (9.1.4)
     }
     function ugfGmailWireAccount(shell, chrome) {
         const apps = shell.querySelector("#ugf-gmail-apps");
@@ -53626,6 +55404,29 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                 ev.preventDefault();
                 ev.stopPropagation();
                 ugfB13AppsOpen(apps, String(layout || ""), chrome, "");
+            });
+        }
+        // (9.1.4) 2019's "?" Support button (April 2019) opened a small menu, Help and Training (Google's own still does,
+        // with Send feedback), not the Help Center straight away; both open in a new tab, as the button's link did
+        const help914 = shell.querySelector("a.ic.help");
+        if (help914) {
+            help914.addEventListener("click", function(ev) {
+                if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button !== 0) {
+                    return;
+                }
+                ev.preventDefault();
+                ev.stopPropagation();
+                const go = function(url) {
+                    return function() {
+                        window.open(url, "_blank");
+                    };
+                };
+                const m = ugfGmail91Menu(help914, "support914", [{ t: "Help", fn: go("https://support.google.com/mail") },
+                    { t: "Training", fn: go("https://support.google.com/a/users/answer/9259748") }], { right: true });
+                if (m) {
+                    m.setAttribute("chrome", chrome);
+                    m.classList.add("up914");
+                }
             });
         }
         // The name on the Google bar (late 2011-2012 and earlier, and the legacy layouts
@@ -53727,6 +55528,175 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
     // layer Gplex hides). In the move menu's place (#ugf-gmail-movemenu), so closing it, the repaint guard and the hiding
     // rules already know it. items: { t: words, fn, on: ticked, ic: icon, g: a name, sep: a rule, note: grey words,
     // html: markup of its own }; at: { x, y } (a right-click), { right: true } (under the anchor's right end), { up: true }
+    // (9.1.4) The full name of one of the person's labels as Gmail's Label-as menu writes it ("Work/Clients"): the sidebar
+    // shows a nested label by its last part only, its address has it whole
+    function ugfGmail914LabelName(l, addr) {
+        const h = String(l.hash || "");
+        if (h.indexOf("#label/") !== 0) {
+            return l.name;
+        }
+        // a nested label's "/" may stand unencoded ("#label/[Gmail]/Starred"); in the page's address (addr) an open
+        // conversation's id ends it
+        try {
+            return decodeURIComponent((addr ? h.slice(7).replace(/\/[0-9A-Za-z_-]{16,}$/, "") : h.slice(7)).replace(/\+/g, " "));
+        } catch (e) {
+            return l.name;
+        }
+    }
+    // (9.1.4) the labels a conversation carries (lower case): the chips Gmail writes in its row (or beside the open
+    // conversation's subject), and the label being looked at
+    function ugfGmail914Has(row, chips) {
+        const out = [];
+        const push = function(v) {
+            v = String(v || "").trim().toLowerCase();
+            if (v && out.indexOf(v) === -1) {
+                out.push(v);
+            }
+        };
+        (chips || []).forEach(push);
+        const live = row ? ugfGmailLiveRow(row) : null;
+        if (live) {
+            live.querySelectorAll(".ar.as .at[title], .ar.as .av").forEach(function(c) {
+                push(c.getAttribute("title") || c.textContent);
+            });
+        }
+        const h = window.location.hash || "";
+        if (/^#label\//.test(h)) {
+            push(ugfGmail914LabelName({ hash: h, name: "" }, true));
+        }
+        return out;
+    }
+    // (9.1.4) Gplex's Label-as menu, for the ticked rows or (picked empty, thread given) the open conversation. As Gmail's
+    // of 2009 on (the Labels button, Gmail blog, Aug 2009): "Label as:", a box to find a label by its first letters, each
+    // label with a tick box showing whether the conversations carry it (a dash when only some do), then Manage labels.
+    // Picking one puts it on (or, when every one carries it, takes it off) through Gmail's own Label-as menu
+    function ugfGmail914LabelMenu(b, chrome, picked, thread) {
+        const own = ugfGmailLabels().filter(function(l) {
+            return String(l.hash).indexOf("#label/") === 0;
+        });
+        const sets = thread ? [ugfGmail914Has(null, thread.chips)] : picked.map(function(r) {
+            return ugfGmail914Has(r, null);
+        });
+        const items = [{ html: '<div class="head914">Label as:</div>' }];
+        if (own.length) {
+            items.push({ html: '<div class="flt914"><input type="text" class="flt" aria-label="Find a label" autocomplete="off" spellcheck="false"></div>' });
+        }
+        own.forEach(function(l) {
+            const full = ugfGmail914LabelName(l);
+            const keys = [full.toLowerCase(), String(l.name).toLowerCase()];
+            const n = sets.filter(function(set) {
+                return keys.some(function(k) {
+                    return set.indexOf(k) > -1;
+                });
+            }).length;
+            const all = sets.length > 0 && n === sets.length;
+            const want = !all;
+            items.push({ t: full, lab: full.toLowerCase(), ic: '<span class="cb914' + (all ? " on" : n ? " some" : "") + '"></span>', fn: function() {
+                ugfGmailSay((want ? "Applying " : "Removing ") + full + "…");
+                ugfGmailRunAction(picked, [{ buttons: ["Labels"], menuItem: [full], want: want },
+                    { buttons: ["More", "More options", "More actions"], menuItem: ugfGmailAlt(["Label as"]), subItem: [full], want: want }]);
+            } });
+        });
+        if (!own.length) {
+            items.push({ note: "No labels yet" });
+        }
+        items.push({ sep: true }, { t: "Manage labels", fn: function() {
+            ugfGmailState().settings = true;
+            ugfGmailState().tab = "Labels";
+            ugfGmailRender();
+        } });
+        const m = ugfGmail914Frame(ugfGmail91Menu(b, "labels", items), chrome);
+        const box = m && m.querySelector(".flt914 input");
+        if (box) {
+            // the box finds labels as it is typed into; the keys stay in it (Gmail's own shortcuts never see them)
+            box.addEventListener("input", function() {
+                const q = box.value.trim().toLowerCase();
+                m.querySelectorAll("a[data-k]").forEach(function(a) {
+                    const it = items[parseInt(a.getAttribute("data-k"), 10)];
+                    if (it && it.lab !== undefined) {
+                        a.style.display = !q || it.lab.indexOf(q) > -1 ? "" : "none";
+                    }
+                });
+            });
+            ["keydown", "keypress", "keyup"].forEach(function(type) {
+                box.addEventListener(type, function(ev) {
+                    if (ev.key !== "Escape") {
+                        ev.stopPropagation();
+                    }
+                    if (type === "keydown" && ev.key === "Enter") {
+                        ev.preventDefault();
+                        const first = [].filter.call(m.querySelectorAll("a[data-k]"), function(a) {
+                            const it = items[parseInt(a.getAttribute("data-k"), 10)];
+                            return it && it.lab !== undefined && a.style.display !== "none";
+                        })[0];
+                        if (first && box.value.trim()) {
+                            first.click();
+                        }
+                    }
+                });
+            });
+            box.focus();
+        }
+        return m;
+    }
+    // (9.1.4) a menu of Gplex's in the look's frame (the classes of 9.1.4's list menus), kept inside the window
+    function ugfGmail914Frame(m, chrome) {
+        if (m) {
+            m.setAttribute("chrome", chrome);
+            m.classList.add("g914");
+            const r = m.getBoundingClientRect();
+            if (r.right > window.innerWidth - 8) {
+                m.style.left = Math.max(8, Math.round(window.innerWidth - r.width - 8)) + "px";
+            }
+        }
+        return m;
+    }
+    // (9.1.4) The open conversation's Move to, Labels and More (and a message's own ▾): they pressed Gmail's buttons, whose
+    // menus open in the layer Gplex hides, so nothing came up. Gplex's menus, acting through Gmail's toolbar on the open
+    // conversation as the list's do on the ticked rows
+    function ugfGmail914ThreadMenu(b, act, chrome, feat, t) {
+        const go = function(word, plans) {
+            return function() {
+                ugfGmailSay(word + "…");
+                ugfGmailRunAction([], plans || [{ buttons: [word] }, { buttons: ["More", "More options", "More actions"], menuItem: ugfGmailAlt([word]) }]);
+            };
+        };
+        if (act === "move") {
+            ugfGmailMoveMenu(b, chrome, function(dest) {
+                ugfGmailRunAction([], ugfGmailMovePlans(dest));
+            });
+            return;
+        }
+        if (act === "labels") {
+            ugfGmail914LabelMenu(b, chrome, [], t);
+            return;
+        }
+        const main = document.querySelector("#ugf-gmail-main");
+        const press = function(sel) {
+            return function() {
+                const el = main && main.querySelector(sel);
+                if (el) {
+                    el.click();
+                }
+            };
+        };
+        if (!b.closest("#ugf-gmail-thread-bar")) {
+            // a message's own menu: Reply, Forward, Print (Gmail's of 2011 on, the ones Gplex can carry out)
+            ugfGmail914Frame(ugfGmail91Menu(b, "msgmore", [{ t: "Reply", fn: press('[data-msg="reply"]') },
+                { t: "Forward", fn: press('[data-msg="forward"]') }, { sep: true }, { t: "Print", fn: function() {
+                    window.print();
+                } }]), chrome);
+            return;
+        }
+        const items = [{ t: "Mark as unread", fn: go("Mark as unread") }];
+        if (feat.priority || chrome === "m2018") {
+            items.push(t.important ? { t: "Mark as not important", fn: go("Mark as not important") } : { t: "Mark as important", fn: go("Mark as important") });
+        }
+        items.push({ sep: true }, { t: "Mute", fn: go("Mute") }, { t: "Print all", fn: function() {
+            window.print();
+        } });
+        ugfGmail914Frame(ugfGmail91Menu(b, "threadmore", items), chrome);
+    }
     function ugfGmail91Menu(anchor, kind, items, at) {
         const old = document.querySelector("#ugf-gmail-movemenu");
         const same = old && old.getAttribute("data-kind") === kind;
@@ -54748,11 +56718,8 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         // More ▾: with nothing ticked 2014 offered "Mark all as read"; with mail ticked, its own actions
         const more91 = function(b) {
             if (b.closest(".idle-only")) {
-                ugfGmail91Menu(b, "idlemore", [{ t: "Mark all as read", fn: function() {
-                    if (rows.length) {
-                        run91(rows.slice(), "Mark as read")();
-                    }
-                } }, { sep: true }, { note: "Select messages to see more actions" }]);
+                // (9.1.4) Gmail's own "Mark all as read" (the whole view), not the rows on screen
+                ugfGmail91Menu(b, "idlemore", [{ t: "Mark all as read", fn: markAll914 }, { sep: true }, { note: "Select messages to see more actions" }]);
                 return;
             }
             const picked = pickedRows();
@@ -54779,6 +56746,78 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             }
             items.push({ sep: true }, { t: "Mute", fn: run91(picked, "Mute") });
             ugfGmail91Menu(b, "selmore", items);
+        };
+        // (9.1.4) the other looks' More / More actions and every look's Labels: Gmail's own menus open in the layer Gplex hides,
+        // so the buttons did nothing the person could see (a click test on 9.1.3). Gplex's menus, in each look's frame
+        // (9.1.4) "Mark all as read" with nothing ticked is Gmail's own item of that name (its More menu with nothing selected),
+        // which marks the whole view read as the period's did; Gplex ran "Mark as read" on the rows on screen only (up to 50).
+        // Rows still ticked in Gmail's hidden list are let go first, or Gmail greys the item out
+        const markAll914 = function() {
+            const disarm = ugfGmailArm();
+            try {
+                document.querySelectorAll('tr.zA div[role="checkbox"][aria-checked="true"]').forEach(function(cb) {
+                    if (!ugfGmailOurs(cb)) {
+                        ugfGmailRealClick(cb);
+                    }
+                });
+            } catch (e) {}
+            disarm();
+            ugfGmailSay("Mark all as read…");
+            ugfGmailRunAction([], [{ buttons: ["More", "More options", "More actions"], menuItem: ugfGmailAlt(["Mark all as read"]) }]);
+        };
+        const menu914 = function(b, kind, items) {
+            const m = ugfGmail91Menu(b, kind, items);
+            if (m) {
+                m.setAttribute("chrome", chrome);
+                m.classList.add("g914");
+                const r = m.getBoundingClientRect();
+                if (r.right > window.innerWidth - 8) {
+                    m.style.left = Math.max(8, Math.round(window.innerWidth - r.width - 8)) + "px";
+                }
+            }
+            return m;
+        };
+        // (9.1.4) 2009's More actions (Gmail blog, Aug 2009): read / unread, the star, Mute; marking importance from Priority
+        // Inbox (Aug 2010) on; with nothing ticked (2011 on) "Mark all as read", as the 2013 look has it
+        const more914 = function(b) {
+            if (b.closest(".idle-only")) {
+                menu914(b, "idlemore", [{ t: "Mark all as read", fn: markAll914 }, { sep: true }, { note: "Select messages to see more actions" }]);
+                return;
+            }
+            const picked = pickedRows();
+            if (!picked) {
+                return;
+            }
+            const items = [];
+            const some = function(f) {
+                return picked.some(f);
+            };
+            if (some(function(r) { return r.unread; })) {
+                items.push({ t: "Mark as read", fn: run91(picked, "Mark as read") });
+            }
+            if (some(function(r) { return !r.unread; })) {
+                items.push({ t: "Mark as unread", fn: run91(picked, "Mark as unread") });
+            }
+            if (feat.priority || chrome === "m2018") {
+                items.push({ t: "Mark as important", fn: run91(picked, "Mark as important") },
+                    { t: "Mark as not important", fn: run91(picked, "Mark as not important") });
+            }
+            if (some(function(r) { return !r.starred; })) {
+                items.push({ t: "Add star", fn: run91(picked, "Add star") });
+            }
+            if (some(function(r) { return r.starred; })) {
+                items.push({ t: "Remove star", fn: run91(picked, "Remove star") });
+            }
+            items.push({ sep: true }, { t: "Mute", fn: run91(picked, "Mute") });
+            menu914(b, "selmore", items);
+        };
+        // (9.1.4) Labels: Gplex's period Label-as menu (ticks, the search box, Manage labels), shared with the open
+        // conversation's toolbar
+        const labels914 = function(b) {
+            const picked = pickedRows();
+            if (picked) {
+                ugfGmail914LabelMenu(b, chrome, picked, null);
+            }
         };
         if (chrome === "m2013") {
             // Gmail ▾: Gmail, Contacts and Tasks
@@ -54925,6 +56964,15 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                     }
                     ugfGmailState().settings = true;
                     ugfGmailRender();
+                    return;
+                }
+                // (9.1.4) the other looks' More and every look's Labels open Gplex's menus too (Gmail's are out of sight)
+                if (act === "more" && chrome !== "m2013") {
+                    more914(b);
+                    return;
+                }
+                if (act === "labels") {
+                    labels914(b);
                     return;
                 }
                 // (9.1) the 2013 look's More ▾ opens Gplex's menu (Gmail's own is in the layer Gplex hides)
@@ -55187,11 +57235,196 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             return b.checked;
         });
     }
+    // (9.1.4) ?view=cm&fs=1 is Gmail's own full-window compose: Gplex's pop-out (and Late 2014's "Open in Gmail's own compose
+    // window") and the Contacts pages' Compose Mail and Email links open it. Gplex drew its mailbox there, empty ("0 Messages"),
+    // over the compose window, so there was no compose at all. The window stays Gmail's, with each look's fonts, square
+    // corners and Send button (2004-2010 grey, Nov 2011 the red SEND, Oct 2012 the blue Send, 2018 the 4px blue one), the
+    // dark head of the 2012-2019 box, and nothing that came later: Help me write (in no layout), and the schedule-send
+    // arrow before 2019 (April 2019)
+    function ugfGmailCmSkin() {
+        const era = ugfGmailEra();
+        const chrome = ugfGmailChrome(era);
+        const l = String(layout || "");
+        const css = ['.wG[command="sdt"], [data-rp-placement-id="sdt"], [aria-label^="Help me write"], [data-tooltip^="Help me write"] { display: none !important; }'];
+        if (l !== "2022") {
+            const font = chrome === "m2018" ? '"Google Sans", Roboto, arial, sans-serif' : "arial, sans-serif";
+            css.push("body, .nH, .M9, .aoI, .aoI :not([contenteditable]):not([contenteditable] *) { font-family: " + font + " !important; }");
+            css.push("body { background: #fff !important; }");
+            css.push(".aoI .agP, .aoI .aoT { font-size: 13px !important; }");
+            const send = {
+                classic: "background: linear-gradient(#fdfdfd, #e3e3e3) !important; border: 1px solid #999 !important; border-radius: 2px !important; color: #000 !important; font: bold 13px arial, sans-serif !important; height: 24px !important; line-height: 22px !important; padding: 0 14px !important;",
+                kennedy: "background: linear-gradient(#dd4b39, #d14836) !important; border: 1px solid #b0281a !important; border-radius: 2px !important; color: #fff !important; font: bold 11px arial, sans-serif !important; text-transform: uppercase; height: 29px !important; line-height: 27px !important; padding: 0 16px !important;",
+                m2013: "background: linear-gradient(#4d90fe, #4787ed) !important; border: 1px solid #3079ed !important; border-radius: 2px !important; color: #fff !important; font: bold 11px arial, sans-serif !important; height: 29px !important; line-height: 27px !important; padding: 0 16px !important;",
+                m2018: "background: #1a73e8 !important; border-radius: 4px 0 0 4px !important; color: #fff !important; font: 500 14px \"Google Sans\", Roboto, arial, sans-serif !important; height: 36px !important; padding: 0 20px !important;"
+            }[chrome];
+            css.push(".aoI .T-I.aoO { " + send + " box-shadow: none !important; }");
+            if (chrome === "m2018") {
+                css.push(".aoI .T-I.aoO + .T-I.hG { background: #1a73e8 !important; border-radius: 0 4px 4px 0 !important; }");
+            } else {
+                css.push(".aoI .T-I.aoO + .T-I.hG { display: none !important; }");
+            }
+            if (chrome === "m2013" || chrome === "m2018") {
+                css.push(".aoI .Io { background: #404040 !important; } .aoI .aDk { color: #fff !important; font-weight: bold !important; }");
+            } else {
+                css.push(".aoI .Io { background: #fff !important; } .aoI .aDk { color: #222 !important; font-weight: bold !important; }");
+            }
+            css.push(".aoI [role=\"button\"], .aoI .aB { border-radius: 2px; }");
+            // (9.1.4, review) before the compose box of October 2012 (classic, kennedy) composing was a page, not a window: no
+            // "New Message" head, Send and Discard at the top, a blue "Attach a file" link, the formatting behind "Rich
+            // formatting »", and none of the later icons (link, emoji, Drive, photo, confidential mode, signature, the dots).
+            // Gmail's own window is laid out so: its footer bar moved to the top, the bin made the Discard button
+            if (chrome === "m2013") {
+                // (9.1.4, review) confidential mode and the signature button came with the compose of April 2018
+                css.push('.aoI .wG[command="locker"], .aoI .wG[command="signature"] { display: none !important; }');
+            }
+            if (chrome === "classic" || chrome === "kennedy") {
+                const btn = chrome === "classic"
+                    ? "background: linear-gradient(#fdfdfd, #e3e3e3) !important; border: 1px solid #999 !important; color: #000 !important; font: bold 13px arial, sans-serif !important; height: 24px !important;"
+                    : "background: linear-gradient(#f5f5f5, #f1f1f1) !important; border: 1px solid #dcdcdc !important; color: #444 !important; font: bold 11px arial, sans-serif !important; height: 29px !important;";
+                const link = chrome === "classic" ? "#0000cc" : "#1155cc";
+                css.push(".aoI { box-shadow: none !important; border-color: transparent !important; } .aoI .Io { display: none !important; }");
+                css.push("*:has(.aoI) { background-color: #fff !important; background-image: none !important; }");   // the page, not today's tinted margins
+                css.push(".aoI .aDj { top: 0 !important; bottom: auto !important; box-shadow: none !important; border-bottom: 1px solid " + (chrome === "classic" ? "#c3d9ff" : "#ebebeb") + " !important; }");
+                css.push(".aoI .aoP { margin-top: 58px !important; }");
+                css.push(".aoI tr.btC { display: flex !important; align-items: center; } .aoI tr.btC > td { order: 3; margin: 0 !important; flex: none !important; } .aoI tr.btC > td.Up { order: 0; } .aoI tr.btC > td.a0z { order: 1; padding: 0 0 0 8px !important; } .aoI tr.btC > td.oc { order: 2; }");
+                css.push(".aoI tr.btC > td.aYL, .aoI tr.btC > td.btB { display: none !important; }");
+                css.push('.aoI .wG[command="+link"], .aoI .wG[command="+emoticon"], .aoI .wG[command="docs"], .aoI .wG[command="image"], .aoI .wG[command="locker"], .aoI .wG[command="signature"] { display: none !important; }');
+                css.push(".aoI td.a0z .oh { width: auto !important; padding: 0 12px !important; display: inline-flex !important; align-items: center; border-radius: 2px !important; opacity: 1 !important; " + btn + " }");
+                css.push(".aoI td.a0z .oh > * { display: none !important; } .aoI td.a0z .oh::after { content: \"Discard\"; }");
+                css.push(".aoI td.oc > div { width: auto !important; background: none !important; display: inline-flex !important; align-items: center; } .aoI td.oc > div > * { display: none !important; }");
+                css.push(".aoI td.oc > div::after { content: \"Rich formatting \\00bb\"; font: 13px arial, sans-serif; color: " + link + "; text-decoration: underline; cursor: pointer; margin: 0 12px; }");
+                css.push('.aoI .wG[command="Files"] { width: auto !important; display: inline-flex !important; align-items: center; background-position: left center !important; padding-left: 20px !important; } .aoI .wG[command="Files"]::after { content: \"Attach a file\"; font: 13px arial, sans-serif; color: ' + link + "; text-decoration: underline; }");
+            }
+        }
+        const st = document.createElement("style");
+        st.id = "ugf-gmail-cm-styles";
+        st.textContent = css.join("\n");
+        (document.head || document.documentElement).appendChild(st);
+        console.log("[Gplex] Gmail: Gmail's own compose window (view=cm), in the " + era + " look's fonts and buttons");
+    }
+    // (9.1.4) Gmail's "Temporary Error" page (the account briefly unavailable): Gmail's long-standing plain page, but with
+    // today's multicolour M lockup, and Gplex's spinner over it until the 20 s give-up. The spinner goes at once and the
+    // look's Gmail logo takes the lockup's place (2022 keeps today's: the present look)
+    function ugfGmailErrWatch() {
+        let n = 0;
+        const iv = setInterval(function() {
+            n++;
+            const t = String(document.title || "");
+            if (/^(temporary error|server error)\b/i.test(t) && !document.querySelector('div[role="main"]')) {
+                clearInterval(iv);
+                ugfGmailErrSkin();
+            } else if (n > 60) {
+                clearInterval(iv);
+            }
+        }, 250);
+    }
+    function ugfGmailErrSkin() {
+        const era = ugfGmailEra();
+        ugfGmailHide();
+        document.documentElement.setAttribute("ugf-gmail-err", era);
+        console.log("[Gplex] Gmail: Gmail's error page (" + document.title + "), with the " + era + " logo");
+        if (String(layout || "") === "2022") {
+            return;
+        }
+        const a = ugfGmailAssets();
+        const logo = era === "g2018" ? a.m2018 : (era === "g2013" || era === "g2011") ? ugf839GmailArt().logo2011 : a.byGoogle;
+        const h = era === "g2018" ? 30 : (era === "g2013" || era === "g2011") ? 33 : 45;
+        const st = document.createElement("style");
+        st.id = "ugf-gmail-err-styles";
+        st.textContent = "html[ugf-gmail-err] body, html[ugf-gmail-err] body * { font-family: arial, sans-serif !important; }";
+        (document.head || document.documentElement).appendChild(st);
+        // (9.1.4, review) the page's markup was seen only in a screenshot (the lockup at the top left of its first table), so
+        // the logo is looked for in every form it could take: an image, an inline svg, or a background (inline or from a style
+        // sheet), in the top 140px; by its name (logo, gmail, branding, lockup), else the first such picture at the left. A
+        // separate "Gmail" word beside it goes, since the era's logo carries the word
+        const named = function(el) {
+            const what = (el.getAttribute("src") || "") + " " + (el.getAttribute("alt") || "") + " " + (el.getAttribute("aria-label") || "") +
+                " " + (el.getAttribute("style") || "") + " " + (el.getAttribute("class") || "") + " " + (el.id || "") + " " +
+                (el.tagName === "IMG" ? "" : getComputedStyle(el).backgroundImage);
+            return /logo|gmail|branding|lockup/i.test(what);
+        };
+        const pictures = function() {
+            return [].filter.call(document.querySelectorAll("body *"), function(el) {
+                if (el.getAttribute("data-ugf914") || el.closest("svg") !== null && el.tagName !== "svg") {
+                    return false;
+                }
+                const r = el.getBoundingClientRect();
+                if (r.top > 140 || r.width < 20 || r.height < 12 || r.left > 600) {
+                    return false;
+                }
+                if (el.tagName === "IMG" || el.tagName === "svg") {
+                    return true;
+                }
+                return el.children.length === 0 && /url\(/.test(getComputedStyle(el).backgroundImage);
+            });
+        };
+        const word = function(near) {
+            // the word "Gmail" written next to the logo, within the logo's cell (or two levels up)
+            let box = near.parentElement;
+            for (let up = 0; box && up < 2 && !/^(TD|BODY)$/.test(box.tagName); up++) {
+                box = box.parentElement;
+            }
+            (box || document.body).querySelectorAll("span, div, a, b, font, td, h1, p").forEach(function(el) {
+                if (el.contains(near) || el.querySelector("img, svg")) {
+                    return;
+                }
+                if (/^gmail$/i.test((el.textContent || "").trim()) && el.getBoundingClientRect().top < 140) {
+                    el.style.display = "none";
+                    el.setAttribute("data-ugf914", "1");
+                }
+            });
+        };
+        const swap = function() {
+            const all = pictures();
+            let hits = all.filter(named);
+            if (!hits.length && all.length && !document.querySelector("[data-ugf914]")) {
+                hits = [all.sort(function(x, y) {
+                    return x.getBoundingClientRect().left - y.getBoundingClientRect().left;
+                })[0]];
+            }
+            hits.forEach(function(el) {
+                let put = el;
+                if (el.tagName === "IMG") {
+                    el.removeAttribute("srcset");
+                    el.removeAttribute("width");
+                    el.removeAttribute("height");
+                    el.src = logo;
+                    el.style.height = h + "px";
+                    el.style.width = "auto";
+                } else {
+                    // an svg or a background: the era's logo as an image in its place
+                    put = document.createElement("img");
+                    put.src = logo;
+                    put.alt = "Gmail";
+                    put.style.height = h + "px";
+                    put.style.verticalAlign = "middle";
+                    put.setAttribute("data-ugf914", "1");
+                    el.replaceWith(put);
+                }
+                put.setAttribute("data-ugf914", "1");
+                word(put);
+            });
+        };
+        swap();
+        setTimeout(swap, 800);
+    }
     function ugfGmailMain() {
         if (!ugfGmailEnabled()) {
             console.log("[Gplex] Gmail theming is switched off in Gplex settings");
             return;
         }
+        // (9.1.4) Gmail's own compose window: no mailbox drawn over it, the look's skin on it. Gmail's server sends ?view=cm on to
+        // ?fs=1&tf=cm, and its page then takes that out of the address too, so the address the page was loaded at is asked
+        let cm914 = /[?&](view|tf)=cm(&|$)/.test(window.location.search || "");
+        try {
+            const nav914 = performance.getEntriesByType("navigation")[0];
+            cm914 = cm914 || (!!nav914 && /[?&](view|tf)=cm(&|$)/.test(String(nav914.name).split("#")[0]));
+        } catch (e) {}
+        if (cm914) {
+            ugfGmailCmSkin();
+            return;
+        }
+        ugfGmailErrWatch();   // (9.1.4) Gmail's Temporary Error page
         const styles = document.createElement("style");
         styles.id = "ugf-gmail-styles";
         styles.textContent = ugfGmailCss() + "\n" + ugfGmailFixCss() + "\n" + ugfGmailThemeCss();
@@ -55385,7 +57618,7 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         const p = window.location.pathname || "/";
         // Forms: the list, the form being made, and the form as the people filling it in see it
         if (/^\/forms(\/|$)/.test(p)) {
-            if (/^\/forms(\/u\/\d+)?\/d\/(e\/)?[\w-]{20,}\/(viewform|formResponse|closedform)\b/.test(p)) {
+            if (/^\/forms(\/u\/\d+)?\/d\/(e\/)?[\w-]{20,}\/(viewform|formResponse|closedform|preview)\b/.test(p)) {
                 return "viewform";
             }
             if (/^\/forms(\/u\/\d+)?\/d\/[\w-]{20,}\/edit\b/.test(p) || /^\/forms(\/u\/\d+)?\/create\b/.test(p)) {
@@ -55710,7 +57943,10 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
     function ugfSlidesToolbarKeep(era) {
         const base = ["newSlide", "undo", "redo", "select", "textbox", "image", "insertImage", "shape", "line", "bold", "italic", "underline", "textColor",
             "fillColor", "lineColor", "lineWidth", "lineDashing", "align", "numberedListPreset", "bulletedListPreset", "indent", "outdent", "font", "size",
-            "insertLink", "zoom", "more"];
+            "insertLink", "zoom", "more",
+            // (9.1.4) the bulleted and numbered list buttons (the left half of the split button): with only the arrow kept,
+            // Google placed the list-style menu under the hidden half, at the window's top-left corner
+            "addBullet", "addNumberedBullet"];
         if (era === "d2007" || era === "d2009") {
             // (8.39) 2007's row of links ended with "Change theme"
             return era === "d2007" ? base.concat(["slideTheme"]) : base;
@@ -55720,11 +57956,13 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             return base.concat(["print", "lineSpacing"]);
         }
         const kennedy = base.concat(["print", "paintFormat", "insertComment", "lineSpacing", "clearFormatting", "bgColor", "slideLayout", "slideTheme", "slideTransition"]);
+        // (9.1.4) "Background..." is Google's slideBackgroundButton today ("bgColor" became the highlight colour): kept with the others
+        kennedy.splice(kennedy.indexOf("slideLayout"), 0, "slideBackground");
         // (8.39) Background, Layout, Theme and Transition joined the toolbar in 2013
         const l = String(layout || "");
         if (era === "d2011" && (l === "2011" || l === "2012")) {
             return kennedy.filter(function(k) {
-                return ["bgColor", "slideLayout", "slideTheme", "slideTransition"].concat(l === "2011" ? ["insertComment"] : []).indexOf(k) < 0;
+                return ["bgColor", "slideBackground", "slideLayout", "slideTheme", "slideTransition"].concat(l === "2011" ? ["insertComment"] : []).indexOf(k) < 0;
             });
         }
         if (era === "d2011" || era === "d2014") {
@@ -55821,7 +58059,7 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         }
         const style = document.createElement("style");
         style.id = "ugf-docs-styles";
-        style.textContent = ugfDocsEditorCss(era, A).concat(sheets ? ugfSheetsEditorCss(era, A) : []).concat(punch ? ugfSlidesEditorCss(era, A, ugfDocsApp()) : []).join("\n") + "\n" +
+        style.textContent = ugfDocsEditorCss(era, A).concat(sheets ? ugfSheetsEditorCss(era, A) : []).concat(punch ? ugfSlidesEditorCss(era, A, ugfDocsApp()) : []).concat(ugfDocsPanelsCss914(era)).join("\n") + "\n" +
             // the account menu (the same one as Gmail's), above the editor
             ugfMapsMenuCss() + "\n" +
             "html[gplex-docs] #ugf-gmail-accfence { position: fixed; inset: 0; z-index: 2147483600 !important; }\n" +
@@ -55923,6 +58161,8 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             return "";
         };
         const account = function() {
+            // (9.1.4) read again each time: place() draws the corner anew when the identity comes after the first drawing
+            const who = ugfDocsWho();
             const signedIn = !!(who.email || who.name);
             if (era === "d2007" || era === "d2009") {
                 return '<div id="ugf-docs-acct" class="links">' + (signedIn ? "<b>" + esc(who.email || who.name) + "</b> | " : "") +
@@ -55962,6 +58202,11 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             if ((sheets || slides) && (l === "2012" || l === "2013" || l === "2013L")) {
                 return ugfNtGbar("dark", ugfDocsHere(), "2011");
             }
+            // (9.1.4) Drawings before 2007 run as April 2010's (d2010), which hides the corner for the bar: the bar of 2010, with
+            // the account and Sign out, as on 2010N (else the page had no account anywhere)
+            if (drawings && era === "d2010") {
+                return ugfNtGbar("classic", ugfDocsLabel(), "2010");
+            }
             return "";
         };
         const place = function() {
@@ -55985,6 +58230,13 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                 wrap.innerHTML = trusted_policy.createHTML(logo());
                 header.insertBefore(wrap.firstChild, header.firstChild);
             }
+            // (9.1.4) drawn as "Sign in" before Google's page said who is signed in: drawn again, signed in
+            ["ugf-docs-acct", "ugf-docs-gbar"].forEach(function(id) {
+                const old = document.getElementById(id);
+                if (old && ugfWhoArrived(old)) {
+                    old.remove();
+                }
+            });
             if (!document.getElementById("ugf-docs-acct")) {
                 const wrap = document.createElement("div");
                 wrap.innerHTML = trusted_policy.createHTML(account());
@@ -56091,6 +58343,11 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                 const key = punch ? ugfSlidesKey(btn) : ugfSheetsKey(btn);
                 btn.setAttribute("ugf-seen", "");
                 btn.setAttribute("ugf-icon", key);
+                // (9.1.4) the toolbar's own overflow button (⋮): Google shows it only when the window is too narrow for the
+                // toolbar, and the period had it too; hidden, a narrow window lost every tool past the cut
+                if (btn.id === "moreButton") {
+                    return;
+                }
                 // (a Drawings control Gplex cannot name is left alone unless it is Google's AI)
                 const unnamed = !key && (!drawings || /gemini|help me|\bAI\b/i.test((btn.getAttribute("aria-label") || "") + " " + (btn.getAttribute("data-tooltip") || "")));
                 if (unnamed || (key && (keep ? keep.indexOf(key) < 0 : drawingsLater.indexOf(key) > -1))) {
@@ -56143,15 +58400,20 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                 }
                 btn.setAttribute("ugf-seen", "");
                 btn.setAttribute("ugf-icon", name);
+                // (9.1.4) the toolbar's overflow button (⋮) stays, as in Sheets and Slides
+                if (id === "moreButton") {
+                    return;
+                }
                 // (8.39) the styles box came in 2011
                 const always = era === "d2010" ? ["font", "size"] : ["styles", "font", "size"];
                 const zoomOk = era === "d2014" || era === "d2017" || era === "d2019";
                 if (!name) {
                     // unknown controls (the Gemini ones, modes, new features) were never there
-                    if (!/fontSize/.test(id)) {
+                    // (9.1.4) not the overflow button: in a narrow window it holds the buttons that do not fit (the period had one)
+                    if (!/fontSize/.test(id) && id !== "moreButton") {
                         btn.setAttribute("ugf-hide", "");
                     }
-                } else if (always.indexOf(name) < 0 && keep.indexOf(name) < 0 && !(name === "zoom" && zoomOk)) {
+                } else if (always.indexOf(name) < 0 && keep.indexOf(name) < 0 && !(name === "zoom" && zoomOk) && id !== "moreButton") {   // (9.1.4) the overflow button
                     btn.setAttribute("ugf-hide", "");
                 }
             });
@@ -56291,6 +58553,10 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             if (extra) {
                 const before = document.getElementById(era === "d2010" ? "docs-tools-menu" : "docs-help-menu");
                 menuBtn(bar, "ugf-sheets-menu", extra[0], function(b) {
+                    // (9.1.4) late 2008-2010's Form menu began with "Create a form"
+                    if (extra[0] === "Form") {
+                        b.setAttribute("ugf-only-label", "Create a form");
+                    }
                     openUnder(b, extra[1], extra[2]);
                 }, before && before.parentNode === bar ? before : null);
             }
@@ -56337,11 +58603,9 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         const extrasSel = "[class*='WorkspaceRecommendationBanner'], [class*='ContentLibraryRailWizEntry']";
         let extrasRelaid = 0;
         const noExtras = function() {
-            if (l === "2022") {
-                return;
-            }
             let hid = false;
-            document.querySelectorAll(extrasSel).forEach(function(e) {
+            // (9.1.4) 2022 keeps Google's page, but not its Gemini offer: there only the banner goes, the content rail stays
+            document.querySelectorAll(l === "2022" ? "[class*='WorkspaceRecommendationBanner']" : extrasSel).forEach(function(e) {
                 let box = e.closest("[role='toolbar'], [class*='Floating-toolbar']") || e;
                 if (!box.isConnected || box.closest("[ugf-hide]")) {
                     return;
@@ -56356,6 +58620,110 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                 extrasRelaid++;
                 relaid = 0;
                 relayout();
+            }
+        };
+        // (9.1.4) Google's Share dialog is a page of its own (docs.google.com/drivesharing) in a frame over the editor, in today's
+        // Material 3. Gplex dresses it from here (the same address) in the period's type, corners and buttons: its filled button
+        // (Done, Send) is the period's blue one, its outlined ones (Copy link) the period's grey ones; 2022 keeps Google's.
+        const shareCss914 = function() {
+            const pre = era !== "d2019";
+            const m18 = era === "d2017";
+            const old = era === "d2007" || era === "d2009" || era === "d2010";
+            const font = era === "d2017" || era === "d2019" ? "Roboto, Arial, sans-serif" : "Arial, sans-serif";
+            const blue = old ? "background: linear-gradient(#5b8ae8, #3e6fd8) !important; border: 1px solid #2f5bb7 !important; color: #fff !important; font: bold 13px Arial, sans-serif !important;" :
+                m18 ? "background: #4285f4 !important; border: 0 !important; color: #fff !important; font: 500 14px Roboto, Arial, sans-serif !important; text-transform: uppercase !important;" :
+                    pre ? "background: linear-gradient(#4d90fe, #4787ed) !important; border: 1px solid #3079ed !important; color: #fff !important; font: bold 11px Arial, sans-serif !important;" :
+                        "background: #1a73e8 !important; border: 0 !important; color: #fff !important; font: 500 14px 'Google Sans', Roboto, Arial, sans-serif !important;";
+            const grey = old ? "background: linear-gradient(#fff, #ddd) !important; border: 1px solid #aaa !important; color: #000 !important; font: 13px Arial, sans-serif !important;" :
+                m18 ? "background: transparent !important; border: 0 !important; color: #4285f4 !important; font: 500 14px Roboto, Arial, sans-serif !important; text-transform: uppercase !important;" :
+                    pre ? "background: linear-gradient(#f5f5f5, #f1f1f1) !important; border: 1px solid rgba(0,0,0,.1) !important; color: #444 !important; font: bold 11px Arial, sans-serif !important;" :
+                        "background: #fff !important; border: 1px solid #dadce0 !important; color: #1a73e8 !important; font: 500 14px 'Google Sans', Roboto, Arial, sans-serif !important;";
+            const r = pre ? (m18 ? "2px" : old ? "0" : "2px") : "4px";
+            return "body *:not(i):not([class*='icons']):not([class*='symbols']) { font-family: " + font + " !important; letter-spacing: normal !important; }\n" +
+                (pre ? "body *:not(img) { border-radius: 0 !important; }\n" : "") +
+                "h2 { font: " + (old ? "bold 16px Arial" : pre ? "16px Arial" : "400 22px 'Google Sans', Roboto, Arial") + ", sans-serif !important; color: #222 !important; }\n" +
+                "h3 { font-weight: bold !important; font-size: 13px !important; }\n" +
+                "button[ugf-pb], [role=button][ugf-pb] { " + blue + " border-radius: " + r + " !important; box-shadow: none !important; height: " + (pre && !m18 ? "29px" : "36px") + " !important; padding: 0 " + (pre && !m18 ? "12px" : "16px") + " !important; }\n" +
+                "button[ugf-sb], [role=button][ugf-sb] { " + grey + " border-radius: " + r + " !important; box-shadow: none !important; height: " + (pre && !m18 ? "29px" : "36px") + " !important; padding: 0 " + (pre && !m18 ? "12px" : "16px") + " !important; }\n" +
+                "button[ugf-pb] *, button[ugf-sb] * { color: inherit !important; font: inherit !important; text-transform: inherit !important; }\n" +
+                "button[ugf-pb] > span:empty, button[ugf-sb] > span:empty, button[ugf-pb] [class*='ripple' i], button[ugf-sb] [class*='ripple' i] { display: none !important; }\n" +
+                "input[type=text] { font: 13px " + font + " !important; }\n" +
+                (pre ? "[class*='outline'], [class*='Outline'], [class*='notch'] { border-radius: 0 !important; }\n" : "");
+        };
+        const shareSkin914 = function() {
+            if (l === "2022") {
+                return;
+            }
+            const f = document.querySelector("iframe.share-client-content-iframe");
+            let d = null;
+            try {
+                d = f && f.contentDocument;
+            } catch (e) {
+                d = null;
+            }
+            if (!d || !d.body) {
+                return;
+            }
+            if (!d.getElementById("ugf-share914")) {
+                const st = d.createElement("style");
+                st.id = "ugf-share914";
+                st.textContent = shareCss914();
+                (d.head || d.documentElement).appendChild(st);
+            }
+            // the dialog's buttons with words: filled (blue) or not (grey)
+            d.querySelectorAll("button:not([ugf-pb]):not([ugf-sb]), [role=button]:not([ugf-pb]):not([ugf-sb])").forEach(function(b) {
+                if (!b.offsetWidth) {
+                    return;
+                }
+                let words = (b.textContent || "").trim();
+                b.querySelectorAll("i, [class*='icons'], [class*='symbols']").forEach(function(i) {
+                    words = words.replace((i.textContent || "").trim(), "").trim();
+                });
+                if (!words || b.closest("ul, [role=menu], [role=listbox]")) {
+                    return;
+                }
+                const bg = getComputedStyle(b).backgroundColor;
+                const m = /rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/.exec(bg) || [];
+                const filled = m.length && (m[4] === undefined || +m[4] > 0.5) && (+m[1] + +m[2] + +m[3]) < 600;
+                b.setAttribute(filled ? "ugf-pb" : "ugf-sb", "");
+            });
+        };
+        // (9.1.4) the words of today's menus that the period's menus had in their own words (Slides' View and Insert), and the
+        // items that came later (Building blocks, Templates, Live pointers); 2022 keeps today's
+        const menuWords914 = [[/^Slideshow\b/, "Present"], [/^Motion$/, "Animations"], [/^Theme builder$/, "Master"]];
+        const menuLater914 = /^(Building blocks|Templates|Live pointers)\b/;
+        const menuWordsIn914 = function(root) {
+            if (!punch || l === "2022" || !root || !root.querySelectorAll) {
+                return;
+            }
+            root.querySelectorAll(".goog-menuitem:not([ugf-w914]) .goog-menuitem-label").forEach(function(lab) {
+                const it = lab.closest(".goog-menuitem");
+                // (without the hidden "(P)" key hint Google adds when the word has no such letter)
+                const text = (lab.textContent || "").replace(/\s+/g, " ").replace(/\s*\([A-Z0-9]\)$/, "").trim();
+                if (!text) {
+                    return;
+                }
+                it.setAttribute("ugf-w914", "");
+                if (menuLater914.test(text)) {
+                    it.setAttribute("ugf-hide", "");
+                    return;
+                }
+                menuWords914.forEach(function(w) {
+                    if (w[0].test(text)) {
+                        lab.textContent = text.replace(w[0], w[1]);
+                    }
+                });
+            });
+        };
+        const panels914 = function() {
+            shareSkin914();
+            menuWordsIn914(document);
+            // (9.1.4) the version history side sheet starts at the top of the window: below the old looks' Google bar instead
+            // (the CSS reads the bar's height from here)
+            const gb914 = document.getElementById("ugf-docs-gbar");
+            const gh914 = gb914 ? Math.max(0, Math.round(gb914.getBoundingClientRect().bottom)) + "px" : "";
+            if (document.documentElement.style.getPropertyValue("--ugf-gbar914") !== gh914) {
+                document.documentElement.style.setProperty("--ugf-gbar914", gh914);
             }
         };
         // Google's Gemini welcome ("Hello ..., Ready to create with Gemini?") and other AI
@@ -56444,7 +58812,51 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         // "Create a slide", "Help me...", Gemini. Taken out as the menu is built.
         const aiMenuWords = /Turn into video|Create a slide|Help me (create|write|organi[sz]e|visuali[sz]e|analy[sz]e|design)|Gemini|Beautify|Smart fill|Smart summar|Summari[sz]e|Generate (an? )?(image|slide|video|table)|Ask AI|Nano Banana/i;
         const aiMenuIcon = /docs-icon-(ai-|image-generation|video-generation|smart-summary|sparkle|magic|wand|gemini|generative)|generative|sparkle|gemini/i;
+        // (9.1.4) what the menus list today that no period before 2022 had: promotions and the features of 2021 on that
+        // stand alone (no period item goes with them), hidden like the AI items; the 2017-2019 ones before 2017
+        // Matched against the whole label (menuLabel: without its mnemonic, shortcut and pill), and hidden only in the menus of
+        // the menu bar and the right-click menus (.shell-menu, in the CSS; and two of Google's own small menus): not "Tab
+        // Separated Values (.tsv)", nor a sheet the user named "Variables" in the All sheets list
+        const lateMenuWords = l === "2022" ? null : new RegExp("^(?:Building blocks|Smart chips|Placeholder chips|eSignature|Dropdown|Emoji|" +
+            "Pre-built tables|Convert to table|Data extraction|Record this screen|Record video|Security limitations|Variables|Code block|" +
+            "Copy as Markdown|Paste from Markdown|Switch to Pages? format|Switch to Pageless format|Email draft|Meeting notes|" +
+            "Reply to email with file|GIFs and stickers|Live pointers|Approvals|Add shortcut to Drive|Presentation display options|" +
+            "Simple decision log|Create group by view|Named functions|Tab|Show outline|Hide outline" +
+            (era === "d2017" || era === "d2019" ? "" : "|Expand tabs & outlines(?: sidebar)?|Collapse tabs & outlines(?: sidebar)?|Add a slicer|Column stats|Activity dashboard") +
+            ")(?: ?(?:New|Premium|Updated))?$", "i");
+        // (9.1.4) a menu item's own words: its label without the mnemonic "(K)", the shortcut, the submenu arrow and the pill
+        const menuLabel = function(it) {
+            const lab = it.querySelector(".goog-menuitem-label") || it.querySelector(".goog-menuitem-content") || it;
+            const c = lab.cloneNode(true);
+            c.querySelectorAll(".goog-menuitem-mnemonic-separator, .goog-menuitem-accel, .goog-menuitem-icon, .goog-submenu-arrow, " +
+                ".docs-new-badge, .docs-premium-badge, .docs-default-badge, .docs-action-updated-dot, [class*='-badge']:not(.docs-action-badge):not(.docs-action-badge-submenu)").forEach(function(x) {
+                x.remove();
+            });
+            return (c.textContent || "").replace(/\s+/g, " ").trim();
+        };
+        // (9.1.4) Slides' Present menu in the period's words (before 2022)
+        const presentWords = l === "2022" ? null : { "Start from beginning": "Present from beginning", "Present using Chromecast": "Present on another screen" };
+        // (9.1.4) Sheets' Functions menu lists Google's AI functions as rows that are not menu items
+        const noAiFunctions = function(root) {
+            if (!sheets || !root.querySelectorAll) {
+                return;
+            }
+            const rows = [].slice.call(root.querySelectorAll(".waffle-function-category-row"));
+            if (root.matches && root.matches(".waffle-function-category-row")) {
+                rows.push(root);
+            }
+            rows.forEach(function(r) {
+                const nm = r.querySelector(".waffle-function-category-row-name");
+                const t = ((nm ? nm.textContent : (r.getAttribute("aria-label") || "").split(".")[0]) || "").trim();
+                if (/^(AI|GEMINI)$/i.test(t)) {
+                    r.setAttribute("ugf-hide", "");
+                } else if (r.hasAttribute("ugf-hide")) {
+                    r.removeAttribute("ugf-hide");
+                }
+            });
+        };
         const tidyMenus = function(root) {
+            menuWordsIn914(root);   // (9.1.4) as the menu is built
             const items = [];
             if (root.matches && root.matches(".goog-menuitem, .goog-submenu")) {
                 items.push(root);
@@ -56469,6 +58881,20 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                 it.querySelectorAll("[class*='docs-icon'], [class*='icon' i]").forEach(function(x) {
                     iconCls += " " + String(x.className && x.className.baseVal !== undefined ? x.className.baseVal : x.className);
                 });
+                // (9.1.4) the period's words for Slides' Present menu
+                if (presentWords) {
+                    const lab = it.querySelector(".goog-menuitem-label");
+                    if (lab && presentWords[(lab.textContent || "").trim()]) {
+                        lab.textContent = presentWords[(lab.textContent || "").trim()];
+                    }
+                }
+                if (lateMenuWords && lateMenuWords.test(menuLabel(it))) {
+                    it.setAttribute("ugf-late", "");
+                    const lm = it.closest(".goog-menu");
+                    if (lm) {
+                        menus.add(lm);
+                    }
+                }
                 const nameless = !text.replace(/[\u25b6\u25ba\u203a>]/g, "").trim();
                 if (aiMenuWords.test(text + " " + label) || aiMenuIcon.test(iconCls) || (nameless && /docs-icon/.test(iconCls) && !/separator/.test(it.className))) {
                     it.setAttribute("ugf-hide", "");
@@ -56519,6 +58945,8 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             });
             if (added.length) {
                 noAiDialogs(added);
+                // (9.1.4) the AI rows of Sheets' function lists
+                added.forEach(noAiFunctions);
                 if (added.some(function(n) {
                     return n.matches(extrasSel) || !!n.querySelector(extrasSel);
                 })) {
@@ -56587,8 +59015,58 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                     }
                     return;
                 }
-                const r = btn.getBoundingClientRect();
                 const menu = it.closest(".goog-menu");
+                // (9.1.4) the period's Table / Revisions / Form menu is the one item it stands for (and its submenu), not
+                // Google's whole Insert / File / Tools menu: the others are hidden while it is open, and come back when
+                // Google hides the menu (it is the same menu its own title opens)
+                if (item && menu && !menu.hasAttribute("ugf-only")) {
+                    menu.setAttribute("ugf-only", "");
+                    it.setAttribute("ugf-only-item", "");
+                    // the item's words in the period's menu (on its label, which the CSS reads)
+                    const lab = it.querySelector(".goog-menuitem-label");
+                    if (lab && btn.getAttribute("ugf-only-label")) {
+                        lab.setAttribute("ugf-only-label", btn.getAttribute("ugf-only-label"));
+                    }
+                    const bar = document.getElementById("docs-menubar");
+                    const undo = function() {
+                        menu.removeAttribute("ugf-only");
+                        it.removeAttribute("ugf-only-item");
+                        if (lab) {
+                            lab.removeAttribute("ugf-only-label");
+                        }
+                        watch.disconnect();
+                        if (bar) {
+                            bar.removeEventListener("mouseover", onTitle, true);
+                        }
+                    };
+                    const watch = new MutationObserver(function() {
+                        if (menu.style.visibility === "hidden" || menu.style.display === "none" || !menu.isConnected) {
+                            undo();
+                        }
+                    });
+                    watch.observe(menu, { attributes: true, attributeFilter: ["style"] });
+                    // (9.1.4) the pointer onto another title of the menu bar: Google moves to that title's menu by itself, but
+                    // onto the title of this very menu (Insert / File / Tools) it does nothing, as that menu is already open:
+                    // there the menu is shut and opened again by its own title (whole, under it, its submenus with it), and
+                    // this one is no longer open
+                    const onTitle = function(ev) {
+                        const t = ev.target && ev.target.closest ? ev.target.closest(".menu-button") : null;
+                        if (!t || t === btn || btn.contains(t) || t.classList.contains("ugf-menu")) {
+                            return;
+                        }
+                        undo();
+                        btn.classList.remove("goog-control-open");
+                        if (t === src && src.offsetWidth) {
+                            ["mousedown", "mouseup", "mousedown", "mouseup"].forEach(function(ty) {
+                                src.dispatchEvent(new MouseEvent(ty, { bubbles: true, cancelable: true, view: window }));
+                            });
+                        }
+                    };
+                    if (bar) {
+                        bar.addEventListener("mouseover", onTitle, true);
+                    }
+                }
+                const r = btn.getBoundingClientRect();
                 menu.style.left = Math.round(r.left + window.scrollX) + "px";
                 if (!src.offsetWidth) {
                     // Google opens a hidden button's menu in the page's corner
@@ -56601,14 +59079,37 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             look();
         };
         // (8.39) a menu of the period in the bar, Gplex's own, before next (at the end without it); open(b) runs on a click
+        // (9.1.4) 2007's Revisions tab was the list of revisions: Google's "See version history" is pressed for it as soon as the
+        // Version history submenu shows it, and the File menu goes (Escape)
+        const seeHistory914 = function() {
+            let tries = 0;
+            const look = function() {
+                const it = [].filter.call(document.querySelectorAll(".goog-menu .goog-menuitem"), function(x) {
+                    return x.offsetWidth > 0 && /^See version history/i.test((x.textContent || "").replace(/\s+/g, " ").trim());
+                })[0];
+                if (!it) {
+                    if (++tries < 30) {
+                        setTimeout(look, 60);
+                    }
+                    return;
+                }
+                ["mouseover", "mousedown", "mouseup", "click"].forEach(function(t) {
+                    it.dispatchEvent(new MouseEvent(t, { bubbles: true, cancelable: true, view: window }));
+                });
+            };
+            setTimeout(look, 60);
+        };
         const menuBtn = function(bar, id, word, open, next) {
             if (document.getElementById(id) || (next && next.parentNode !== bar)) {
                 return;
             }
             const b = document.createElement("div");
             b.id = id;
-            b.className = "menu-button goog-inline-block ugf-menu";
+            // (9.1.4) with goog-control, as Google's titles have: their edge and height (it sat lower and 2px shorter in 2009)
+            b.className = "menu-button goog-control goog-inline-block ugf-menu";
             b.setAttribute("role", "menuitem");
+            // (9.1.4) it opens a menu, as Google's titles beside it say they do
+            b.setAttribute("aria-haspopup", "true");
             b.textContent = word;
             b.addEventListener("click", function() {
                 open(b);
@@ -56631,10 +59132,13 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             if (era === "d2007" && insert) {
                 menuBtn(bar, "ugf-docs-revisions", "Revisions", function(b) {
                     openUnder(b, "docs-file-menu", /^Version history/i);
+                    seeHistory914();
                 }, insert.nextElementSibling);
             } else if (era !== "d2007" && era !== "d2017" && era !== "d2019" && tools) {
                 // before Tools in 2009, after it from 2010
                 menuBtn(bar, "ugf-docs-table-menu", "Table", function(b) {
+                    // (9.1.4) "Insert table" was the first item of the period's Table menu
+                    b.setAttribute("ugf-only-label", "Insert table");
                     openUnder(b, "docs-insert-menu", /^Table\b/);
                 }, era === "d2009" ? tools : tools.nextElementSibling);
             }
@@ -56643,7 +59147,9 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         // but what is in them stays one click away: "More" at the end of the bar lists them by their own names and opens
         // Google's own menu under it. (Add-ons, hidden before they came, are left out.)
         const hiddenMenus = function(bar) {
-            const ids = ["docs-view-menu", "docs-insert-menu", "docs-format-menu", "docs-slide-menu", "docs-arrange-menu", "docs-tools-menu", "docs-help-menu"];
+            const ids = ["docs-view-menu", "docs-insert-menu", "docs-format-menu", "docs-slide-menu", "docs-arrange-menu", "docs-tools-menu", "docs-help-menu",
+                // (9.1.4) Drawings' Arrange menu has its own id
+                "sketchy-arrange-menu"];
             return [].filter.call(bar.children, function(m) {
                 return (ids.indexOf(m.id) > -1 || m.hasAttribute("ugf-data")) && !m.offsetWidth;
             });
@@ -57151,6 +59657,7 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             slideBits();
             noAi();
             noExtras();
+            panels914();   // (9.1.4) the Share dialog's inside, the menus' words
             noAiDialogs();
             tidyMenus(document);
             if (place()) {
@@ -57302,6 +59809,33 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         window.addEventListener("mousedown", onAcct, true);
         window.addEventListener("click", onAcct, true);
         tick();
+        // (9.1.4) Drawings lays its canvas out once, as the page loads, for the height left under the header, and does not
+        // measure again on a resize event that leaves the window's size alone (relayout): Gplex's Google bar, put in by the
+        // tick after that, left the page the bar's height taller than the window, its bottom reachable only by scrolling the
+        // whole page, and a text box taking focus scrolled the bar and the header out of sight. So in Drawings the bar goes
+        // into #docs-chrome as soon as the page has it, before the editor's scripts measure (an observer's records are
+        // handed over before each of the page's scripts runs); place() finds it there and leaves it.
+        if (drawings && gbar() && !document.getElementById("ugf-docs-gbar")) {
+            const barEarly = new MutationObserver(function() {
+                const chrome = document.getElementById("docs-chrome");
+                if (!chrome || document.getElementById("ugf-docs-gbar")) {
+                    if (chrome) {
+                        barEarly.disconnect();
+                    }
+                    return;
+                }
+                const g = document.createElement("div");
+                g.id = "ugf-docs-gbar";
+                g.innerHTML = trusted_policy.createHTML(gbar());
+                chrome.insertBefore(g, chrome.firstChild);
+                html.setAttribute("gplex-docs-gbar", "");
+                barEarly.disconnect();
+            });
+            barEarly.observe(document.documentElement, { childList: true, subtree: true });
+            window.addEventListener("load", function() {
+                barEarly.disconnect();
+            });
+        }
         var mo = new MutationObserver(function() {
             if (mo.busy) {
                 return;
@@ -57604,6 +60138,35 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         });
         return out;
     }
+    // (9.1.4) the whole template gallery (?ftv=1) from Google's page, in its sections
+    function ugfDocsGallery() {
+        const secs = [];
+        const byBox = new Map();
+        document.querySelectorAll(".docs-homescreen-templates-templateview").forEach(function(el) {
+            if (el.closest("#ugf-docs-home")) {
+                return;
+            }
+            const box = el.closest(".docs-homescreen-grid-container") || el.parentElement;
+            let sc = byBox.get(box);
+            if (!sc) {
+                const hd = box.querySelector("[class*='grid-header-title'], [class*='section-title'], [class*='category-title'], [role=heading]");
+                sc = { title: hd ? (hd.textContent || "").replace(/\s+/g, " ").trim() : "", items: [] };
+                byBox.set(box, sc);
+                secs.push(sc);
+            }
+            const img = el.querySelector("img");
+            const title = ((el.querySelector("[class*='templateview-title']") || {}).textContent || "").trim();
+            const style = ((el.querySelector("[class*='templateview-style']") || {}).textContent || "").trim();
+            if (title && !sc.items.some(function(t) {
+                return t.title === title && t.style === style;
+            })) {
+                sc.items.push({ el: el, title: title, style: style, img: img ? img.src : "" });
+            }
+        });
+        return secs.filter(function(sc) {
+            return sc.items.length;
+        });
+    }
     // open a document or template the way a click on Google's own entry does
     function ugfDocsPress(el, title) {
         if ((!el || !el.isConnected) && title) {
@@ -57677,8 +60240,9 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         const X = ugfDocsListArt();
         const base = ugfDocsBase();
         const q = new URLSearchParams(window.location.search).get("q") || "";
-        const who = ugfDocsWho();
-        const signedIn = !!(who.email || who.name);
+        // (9.1.4) let: the home is drawn again, signed in, when the identity comes after the first drawing (harvest)
+        let who = ugfDocsWho();
+        let signedIn = !!(who.email || who.name);
         const html = document.documentElement;
         html.setAttribute("gplex-nt", era);
         html.setAttribute("gplex-docs-home", era);
@@ -57802,6 +60366,12 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         };
         const sorted = function() {
             let list = state.items.slice();
+            // (9.1.4) what the "▾" menus narrow the list to: yours, others', starred
+            if (state.filter) {
+                list = list.filter(function(it) {
+                    return state.filter === "me" ? mine(it) : state.filter === "notme" ? !mine(it) : !!state.starred[it.id];
+                });
+            }
             if (q) {
                 const qq = q.toLowerCase();
                 list = list.filter(function(it) {
@@ -58064,17 +60634,7 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                     window.location.href = "https://www.google.com/search?q=" + encodeURIComponent(v);
                 });
             });
-            shell.querySelectorAll(".cbm").forEach(function(b) {
-                b.addEventListener("click", function() {
-                    const all = !sorted().every(function(it) {
-                        return state.checked[it.id];
-                    });
-                    sorted().forEach(function(it) {
-                        state.checked[it.id] = all;
-                    });
-                    draw();
-                });
-            });
+            ddWire(); // (9.1.4) the "▾" buttons and the cards' ⋮ open their menus (the select box's too)
             shell.querySelectorAll(".foot .all, .foot .none").forEach(function(a) {
                 a.addEventListener("click", function(ev) {
                     ev.preventDefault();
@@ -58086,6 +60646,320 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                 });
             });
         };
+        // (9.1.4) The period's "▾" buttons opened menus: New, Share, Add to folder / Move to / Folders, More actions,
+        // Items by type, More searches (2007-2010), Actions, Narrow by, Sort (2012), "Owned by anyone" and the cards' ⋮
+        // (2016 on). Drawn but dead until now. What they do here writes nothing: the list's own sorting, choosing, starring
+        // and narrowing; each kind's list; the file opened or downloaded; folders and sharing in Gplex's Drive; and new files
+        // only from the New menu's own items, as the period's did.
+        const galleryMode = material && /(^|&)ftv=1(&|$)/.test((window.location.search || "").slice(1));
+        let ddMenu = null;
+        let ddAnchor = null;
+        const ddClose = function() {
+            if (ddMenu) {
+                ddMenu.remove();
+                ddMenu = null;
+            }
+            if (ddAnchor) {
+                ddAnchor.classList.remove("ddon");
+                ddAnchor = null;
+            }
+        };
+        const ddKinds = [["document", "Document", "Documents"], ["presentation", "Presentation", "Presentations"], ["spreadsheets", "Spreadsheet", "Spreadsheets"],
+            ["forms", "Form", "Forms"], ["drawings", "Drawing", "Drawings"]];
+        // what the period could make: Docs & Spreadsheets until September 2007, presentations from then, forms from
+        // February 2008, drawings from April 2010
+        const ddHas = function(k) {
+            return k === "presentation" ? !ds : k === "forms" ? era !== "d2007" : k === "drawings" ? era !== "d2007" && era !== "d2009" : true;
+        };
+        // (9.1.4) the account the list is in (/u/N/), kept on every link, so a second account is not sent to the first
+        const ddUser = ((window.location.pathname || "").match(/\/u\/(\d+)(\/|$)/) || ["", "0"])[1];
+        const ddDrive = function(qq) {
+            return "https://drive.google.com/drive/" + (ddUser !== "0" ? "u/" + ddUser + "/" : "") + (qq ? "search?q=" + encodeURIComponent(qq) : "my-drive");
+        };
+        const ddItems = function(kind, card) {
+            const picked = card ? [card] : sorted().filter(function(it) {
+                return state.checked[it.id];
+            });
+            const first = picked.length === 1 ? picked[0] : null;
+            // (a row Google's list gives no id for opens the way a click on it does)
+            const one = first && first.id ? first : null;
+            const kenn = era === "d2011";
+            const radio = function(label, on, fn) {
+                return { label: label, on: on, fn: fn };
+            };
+            const filt = function(f) {
+                return function() {
+                    state.filter = f;
+                    draw();
+                };
+            };
+            const types = function() {
+                return ddKinds.filter(function(k) {
+                    return ddHas(k[0]);
+                }).map(function(k) {
+                    return { label: k[2], on: k[0] === W.path, href: k[0] === "drawings" ? ddDrive("type:drawing") : "https://docs.google.com/" + k[0] + "/u/" + ddUser + "/" };
+                });
+            };
+            const dl = W.path === "document" ? [["Word", "docx"], ["PDF", "pdf"]] : W.path === "spreadsheets" ? [["Excel", "xlsx"], ["PDF", "pdf"]]
+                : W.path === "presentation" ? [["PowerPoint", "pptx"], ["PDF", "pdf"]] : [];
+            const files = function() {
+                const out = [{ label: "Open", dis: !first, href: one ? open(one.id) : "", fn: first && !one ? function() {
+                    ugfDocsPress(first.el, first.title);
+                } : null }, { label: material ? "Open in new tab" : "Open in new window", dis: !one, href: one ? open(one.id) : "", blank: true }];
+                if (!card) {
+                    dl.forEach(function(d) {
+                        out.push({ label: "Download as " + d[0], dis: !one, blank: true,
+                            href: one ? "https://docs.google.com/" + W.path + (ddUser !== "0" ? "/u/" + ddUser : "") + "/d/" + one.id + (W.path === "presentation" ? "/export/" + d[1] : "/export?format=" + d[1]) : "" });
+                    });
+                    out.push({ sep: true }, { label: "Add star", dis: !picked.length, fn: function() {
+                        picked.forEach(function(it) {
+                            state.starred[it.id] = true;
+                        });
+                        draw();
+                    } }, { label: "Remove star", dis: !picked.length, fn: function() {
+                        picked.forEach(function(it) {
+                            state.starred[it.id] = false;
+                        });
+                        draw();
+                    } });
+                }
+                return out;
+            };
+            if (kind === "new") {
+                return ddKinds.filter(function(k) {
+                    return ddHas(k[0]);
+                }).map(function(k) {
+                    return { label: k[1], href: "https://docs.google.com/" + k[0] + (ddUser !== "0" ? "/u/" + ddUser : "") + "/create", blank: true };
+                }).concat([{ sep: true }, { label: era === "d2010" || (kenn && !drive) ? "Collection" : "Folder", href: ddDrive("") }]);
+            }
+            if (kind === "share") {
+                return [{ label: "Share with others...", dis: !one, href: one ? open(one.id) : "", blank: true }, { label: "See sharing settings...", dis: !one, href: one ? ddDrive(one.title) : "" }];
+            }
+            if (kind === "folder") {
+                return [{ label: era === "d2010" ? "New collection..." : "New folder...", href: ddDrive("") }, { sep: true },
+                    { label: era === "d2010" ? "Move to collection..." : "Move to folder...", dis: !one, href: one ? ddDrive(one.title) : "" }];
+            }
+            if (kind === "more" || kind === "card") {
+                return files();
+            }
+            if (kind === "type") {
+                return types().concat([{ sep: true }, { label: "PDFs", href: ddDrive("type:pdf") }, { label: "Images", href: ddDrive("type:image") }, { label: "Videos", href: ddDrive("type:video") }]);
+            }
+            if (kind === "searches") {
+                return [radio("All items", !state.filter, filt("")), radio("Owned by me", state.filter === "me", filt("me")), radio("Shared with me", state.filter === "notme", filt("notme")),
+                    radio("Starred", state.filter === "star", filt("star"))];
+            }
+            if (kind === "narrow") {
+                return types().concat([{ sep: true }, radio("Owned by me", state.filter === "me", filt("me")), radio("Not owned by me", state.filter === "notme", filt("notme")),
+                    radio("Starred", state.filter === "star", filt("star"))]);
+            }
+            if (kind === "sort") {
+                const by = function(k) {
+                    return function() {
+                        state.sort = k;
+                        draw();
+                    };
+                };
+                return [radio("Last modified", state.sort !== "title", by("date")), radio(kenn ? "Title" : "Name", state.sort === "title", by("title"))];
+            }
+            if (kind === "owner") {
+                return [radio("Owned by anyone", !state.filter, filt("")), radio("Owned by me", state.filter === "me", filt("me")), radio("Not owned by me", state.filter === "notme", filt("notme"))];
+            }
+            // the select box: All, None, Starred, Unstarred
+            const tick = function(test) {
+                return function() {
+                    sorted().forEach(function(it) {
+                        state.checked[it.id] = test(it);
+                    });
+                    draw();
+                };
+            };
+            return [{ label: "All", fn: tick(function() {
+                return true;
+            }) }, { label: "None", fn: tick(function() {
+                return false;
+            }) }, { label: "Starred", fn: tick(function(it) {
+                return !!state.starred[it.id];
+            }) }, { label: "Unstarred", fn: tick(function(it) {
+                return !state.starred[it.id];
+            }) }];
+        };
+        const ddOpen = function(anchor, items) {
+            const again = ddAnchor === anchor;
+            ddClose();
+            const sm = shell.querySelector(".ugf-sortmenu");
+            if (sm) {
+                sm.remove();
+            }
+            if (again) {
+                return;
+            }
+            const m = document.createElement("div");
+            m.className = "ugf-ddmenu";
+            m.setAttribute("role", "menu");
+            m.innerHTML = trusted_policy.createHTML(items.map(function(it, i) {
+                if (it.sep) {
+                    return '<div class="ddsep"></div>';
+                }
+                return '<a role="menuitem" data-i="' + i + '"' + (it.dis ? ' class="dis" aria-disabled="true"' : it.on ? ' class="on"' : "") +
+                    (it.href && !it.dis ? ' href="' + esc(it.href) + '"' + (it.blank ? ' target="_blank"' : "") : "") + ">" + esc(it.label) + "</a>";
+            }).join(""));
+            shell.appendChild(m);
+            const r = anchor.getBoundingClientRect();
+            m.style.left = Math.max(4, Math.min(r.left, window.innerWidth - m.offsetWidth - 8)) + "px";
+            m.style.top = Math.max(4, Math.min(r.bottom + (material ? 4 : 1), window.innerHeight - m.offsetHeight - 8)) + "px";
+            ddMenu = m;
+            ddAnchor = anchor;
+            anchor.classList.add("ddon");
+            m.addEventListener("click", function(ev) {
+                const a = ev.target.closest("a[data-i]");
+                if (!a) {
+                    return;
+                }
+                const it = items[+a.getAttribute("data-i")];
+                if (it.dis || !it.href) {
+                    ev.preventDefault();
+                }
+                if (it.dis) {
+                    return;
+                }
+                ddClose();
+                if (it.fn) {
+                    it.fn();
+                }
+            });
+        };
+        document.addEventListener("mousedown", function(ev) {
+            if (ddMenu && !ddMenu.contains(ev.target) && !(ddAnchor && ddAnchor.contains(ev.target))) {
+                ddClose();
+            }
+        }, true);
+        document.addEventListener("keydown", function(ev) {
+            const sm = shell.querySelector(".ugf-sortmenu");
+            if (ev.key === "Escape" && (ddMenu || sm)) {
+                ev.preventDefault();
+                // (9.1.4) the card or button the menu came from loses the focus the click gave it: the key would
+                // otherwise leave the browser's black focus ring on it
+                const fo = document.activeElement;
+                if (fo && fo !== document.body && shell.contains(fo) && !/^(INPUT|TEXTAREA|SELECT)$/.test(fo.tagName)) {
+                    fo.blur();
+                }
+                ddClose();
+                if (sm) {
+                    sm.remove();
+                }
+            }
+        }, true);
+        // (9.1.4) the template gallery (?ftv=1, the band's "Template gallery" link) as a page of its own, by Google's sections
+        const galleryHtml = function() {
+            const secs = state.gallery || [];
+            const blankImg = era === "d2019" ? (forms ? A.fBlankTile : slides ? A.pBlankTile : sheets ? A.sBlankTile : A.blankTile) : X[ugfDocsApp() + "Blank"];
+            let h = '<div class="galpg"><div class="galh"><a class="galback" href="' + esc(base + "/") + '" title="Back">' + ugfNtIcon("arrow_back", 24) + '</a><span class="galt">Template gallery</span></div>';
+            if (!secs.length) {
+                return h + '<div class="empty">Loading...</div></div>';
+            }
+            let n = 0;
+            secs.forEach(function(sc) {
+                h += '<div class="gsec">' + (sc.title ? '<div class="gsh">' + esc(sc.title) + "</div>" : "") + '<div class="gtiles">' + sc.items.map(function(t) {
+                    // (9.1.4) Google's own "Blank" tile is today's four-colour plus: the band's period one instead
+                    const img = /^blank\b/i.test(t.title) ? blankImg : t.img;
+                    return '<a class="blank gtpl" href="#" data-g="' + (n++) + '"><span class="pg">' + (img ? '<img src="' + esc(img) + '" alt="">' : "") + '</span><span class="lb">' + esc(t.title) +
+                        "</span>" + (t.style ? '<span class="st2">' + esc(t.style) + "</span>" : "") + "</a>";
+                }).join("") + "</div></div>";
+            });
+            return h + "</div>";
+        };
+        const ddWire = function() {
+            if (ddMenu) {
+                shell.appendChild(ddMenu);
+            }
+            const kindOf = function(el) {
+                const t = (el.textContent || "").replace(/\s+/g, " ").trim();
+                if (el.matches(".cbm")) {
+                    return "select";
+                }
+                if (el.matches(".own")) {
+                    return "owner";
+                }
+                if (el.matches(".gbtn.sort") || /^Sort \u25be$/.test(t)) {
+                    return "sort";
+                }
+                return /^(New \u25be|Create new \u25be|CREATE)$/.test(t) ? "new" : /^Share \u25be$/.test(t) ? "share" : /^(Add to folder|Move to|Folders) \u25be$/.test(t) ? "folder"
+                    : /^(More actions|Actions) \u25be$/.test(t) ? "more" : /^Items by type \u25be$/.test(t) ? "type" : /^More searches \u25be$/.test(t) ? "searches"
+                        : /^Narrow by \u25be$/.test(t) ? "narrow" : "";
+            };
+            shell.querySelectorAll(".bar a.new, .bar > span, .btns a.gbtn, .btns a.kbtn.red:not(.up), .nav > div, .acts .gbtn, .ktool .kbtn:not(.gear), .rhead .own").forEach(function(el) {
+                const k = kindOf(el);
+                if (!k) {
+                    return;
+                }
+                el.setAttribute("aria-haspopup", "true");
+                el.classList.add("ddb");
+                if (el.tagName === "A") {
+                    el.setAttribute("href", "#");
+                    el.removeAttribute("target");
+                }
+                el.addEventListener("click", function(ev) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    ddOpen(el, ddItems(k));
+                });
+            });
+            shell.querySelectorAll(".card .dots, .lrow .lm").forEach(function(el) {
+                el.setAttribute("aria-haspopup", "true");
+                el.setAttribute("title", "More actions");
+                el.addEventListener("click", function(ev) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    const row = el.closest("[data-i]");
+                    const it = row ? byIndex(row.getAttribute("data-i")) : null;
+                    if (it) {
+                        ddOpen(el, ddItems("card", it));
+                    }
+                });
+            });
+            if (galleryMode) {
+                const band = shell.querySelector(".tpl");
+                if (band) {
+                    band.remove();
+                }
+                const c = shell.querySelector(".content");
+                if (c) {
+                    c.innerHTML = trusted_policy.createHTML(galleryHtml());
+                }
+                const flat = [];
+                (state.gallery || []).forEach(function(sc) {
+                    sc.items.forEach(function(t) {
+                        flat.push(t);
+                    });
+                });
+                shell.querySelectorAll("a.gtpl").forEach(function(a) {
+                    a.addEventListener("click", function(ev) {
+                        ev.preventDefault();
+                        const t = flat[+a.getAttribute("data-g")];
+                        if (t) {
+                            ugfDocsPress(t.el, t.title);
+                        }
+                    });
+                });
+            }
+        };
+        if (galleryMode) {
+            let galKey = "";
+            setInterval(function() {
+                const g = ugfDocsGallery();
+                const k = g.map(function(sc) {
+                    return sc.title + ":" + sc.items.map(function(t) {
+                        return t.title + t.style + (t.img ? 1 : 0);
+                    }).join(",");
+                }).join("|");
+                if (k !== galKey) {
+                    galKey = k;
+                    state.gallery = g;
+                    draw();
+                }
+            }, 1500);
+        }
         // ---- "Open a file": the picker behind the folder button (2014 on)
         const picker = function() {
             const old = shell.querySelector(".ugf-pick");
@@ -58253,7 +61127,7 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                 }
                 return;
             }
-            const hit = t.closest(".ham, .dfence, .vt, .sort, .fold");
+            const hit = t.closest(".ham, .dfence, .vt, .ib.sort, .fold"); // (9.1.4) .ib: the classic sort button has a menu now
             if (!hit) {
                 if (!t.closest(".ugf-sortmenu")) {
                     const sm = shell.querySelector(".ugf-sortmenu");
@@ -58284,6 +61158,12 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         // keep reading Google's list: it arrives after the page and grows as it scrolls
         let lastKey = "";
         const harvest = function() {
+            // (9.1.4) drawn as "Sign in" before Google's page said who is signed in: drawn again, signed in
+            if (ugfWhoArrived(shell)) {
+                who = ugfDocsWho();
+                signedIn = true;
+                lastKey = "";
+            }
             const items = ugfDocsHarvest();
             // (8.46) the rows' pictures from Drive's list when Google's (its list view) gives no id
             ugfDocsThumbs(items, function() {
@@ -58314,6 +61194,290 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         setInterval(harvest, 1500);
     }
     // ---- the editor's look per period ------------------------------------------------
+    // (9.1.4) The editors' panels and dialogs that Google draws in today's Material 3 (the "Wiz" parts: the keyboard shortcuts
+    // dialog, the side sheets of version history and Slides' themes, their cards, fields, selects and buttons), the comments
+    // panel, Slides' Motion panel, the colour palettes, the floating "Shrink text" bar and the Help menu's search box, in each
+    // period's type, corners, colours and buttons: Arial and square with the blue and grey buttons of 2007-2010 and 2011-2017,
+    // Roboto with 2018's flat buttons, and 2019's Material (white, Google Sans titles, 4-8 px corners, #1a73e8). 2022 (the
+    // present look) keeps Google's page except its Gemini offer. Forms is left as it is (its own look is drawn elsewhere).
+    function ugfDocsPanelsCss914(era) {
+        const lay = String(layout || "");
+        const css = [];
+        const add = function(sel, body, app) {
+            const P = 'html[gplex-docs="' + era + '"]' + (app ? '[gplex-docs-app="' + app + '"]' : ':not([gplex-docs-app="forms"])');
+            css.push(sel.split(",").map(function(x) {
+                return P + " " + x.trim();
+            }).join(", ") + " { " + body + " }");
+        };
+        // today's offer across the top ("Try Gemini in Docs, Gmail, and more"): no period had it, 2022 neither
+        add("[class*='WorkspaceRecommendationBanner']", "display: none !important;");
+        // the AI function at the top of Sheets' function menus (Insert > Function, the toolbar's sigma)
+        add(".goog-menu .goog-menuitem.ai-standard-menu-item, .goog-menu .goog-menuitem[class*='ai-standalone']", "display: none !important;");
+        if (lay === "2022") {
+            // (8.44's note) the last cell of the bar under the grid (today's sums) kept, empty, so that the tabs start at the left
+            add("td.docs-sheet-status-container-avs", "display: table-cell !important;", "sheets");
+            add("td.docs-sheet-status-container-avs > *", "display: none !important;", "sheets");
+            // (9.1.4) Slides' content rail stays (the present page), without its two Gemini entries: "Generate an image" and
+            // "Turn into video"
+            add(".appsSketchyContentLibraryRailWizEntry:has(#content-library-rail-image-synthesis-element), .appsSketchyContentLibraryRailWizEntry:has(#content-library-rail-convert-to-video-element), " +
+                "#content-library-rail-image-synthesis-element, #content-library-rail-convert-to-video-element", "display: none !important;", "slides");
+            return css;
+        }
+        const old = era === "d2007" || era === "d2009" || era === "d2010";
+        const kennedy = era === "d2011" || era === "d2014";
+        const m18 = era === "d2017";
+        const gm2 = era === "d2019";
+        const pre = !gm2;
+        const font = m18 || gm2 ? "Roboto, RobotoDraft, Helvetica, Arial, sans-serif" : "Arial, sans-serif";
+        const title = gm2 ? "'Google Sans', Roboto, Arial, sans-serif" : font;
+        const line = old ? "#6b90da" : kennedy ? "#c6c6c6" : "#dadce0";
+        const shadow = old ? "3px 3px 6px rgba(0,0,0,.3)" : kennedy ? "0 4px 16px rgba(0,0,0,.2)" : m18 ? "0 4px 16px rgba(0,0,0,.2)" : "0 1px 3px 0 rgba(60,64,67,.3), 0 4px 8px 3px rgba(60,64,67,.15)";
+        const rad = gm2 ? "8px" : m18 ? "2px" : "0";
+        const brad = gm2 ? "4px" : old ? "0" : "2px";
+        const blueBtn = old ? "background: linear-gradient(#5b8ae8, #3e6fd8) !important; border: 1px solid #2f5bb7 !important; color: #fff !important; font: bold 13px Arial, sans-serif !important;" :
+            kennedy ? "background: linear-gradient(#4d90fe, #4787ed) !important; border: 1px solid #3079ed !important; color: #fff !important; font: bold 11px Arial, sans-serif !important;" :
+                m18 ? "background: #4285f4 !important; border: 0 !important; color: #fff !important; font: 500 14px Roboto, Arial, sans-serif !important; text-transform: uppercase !important;" :
+                    "background: #1a73e8 !important; border: 0 !important; color: #fff !important; font: 500 14px 'Google Sans', Roboto, Arial, sans-serif !important;";
+        const greyBtn = old ? "background: linear-gradient(#fff, #ddd) !important; border: 1px solid #aaa !important; color: #000 !important; font: 13px Arial, sans-serif !important;" :
+            kennedy ? "background: linear-gradient(#f5f5f5, #f1f1f1) !important; border: 1px solid rgba(0,0,0,.1) !important; color: #444 !important; font: bold 11px Arial, sans-serif !important;" :
+                m18 ? "background: transparent !important; border: 0 !important; color: #4285f4 !important; font: 500 14px Roboto, Arial, sans-serif !important; text-transform: uppercase !important;" :
+                    "background: #fff !important; border: 1px solid #dadce0 !important; color: #1a73e8 !important; font: 500 14px 'Google Sans', Roboto, Arial, sans-serif !important;";
+        const btnBox = "border-radius: " + brad + " !important; box-shadow: none !important; height: " + (old || kennedy ? "29px" : "36px") + " !important; padding: 0 " + (old || kennedy ? "12px" : "16px") + " !important; min-width: 0 !important;";
+        const field = "background: #fff !important; border: 1px solid " + (old ? "#999" : kennedy ? "#d9d9d9" : "#dadce0") + " !important;" + (kennedy ? " border-top-color: #c0c0c0 !important;" : "") + " border-radius: " + brad + " !important; box-shadow: none !important;";
+        // ---- the Material 3 parts (dialogs, side sheets and what is in them): the period's type; ripples, focus rings and
+        // elevation layers (today's) gone
+        const M3 = ".javascriptMaterialdesignGm3WizDialog-dialog__surface, .appsElementsSideSheetRoot";
+        const in3 = function(x) {
+            return M3.split(", ").map(function(r) {
+                return r + " " + x;
+            }).join(", ");
+        };
+        add(M3 + ", " + in3(":where(*:not(svg):not(svg *):not([class*='icons']):not([class*='symbols']))"), "font-family: " + font + " !important; letter-spacing: normal !important;");
+        add(["[class*='Gm3WizRipple']", "[class*='FocusRing']", "[class*='Gm3WizElevation']", "[class*='__touch']"].map(in3).join(", "), "display: none !important;");
+        // the dialog: a white box in the period's frame
+        add(".javascriptMaterialdesignGm3WizDialog-dialog__surface", "background: #fff !important; border: 1px solid " + (gm2 ? "transparent" : line) + " !important; border-radius: " + rad + " !important; box-shadow: " + shadow + " !important;");
+        // (square before 2019; 2019 keeps the parts' own corners: rounding every cell broke the table's row lines)
+        if (pre) {
+            add(".javascriptMaterialdesignGm3WizDialog-dialog__surface *", "border-radius: 0 !important;");
+        }
+        // the shortcuts dialog's switch ("Enable compatible spreadsheet shortcuts"): before 2019 the period's check box
+        // (the button keeps working; only its track is drawn as the box and the knob goes)
+        const SW = ".javascriptMaterialdesignGm3WizSwitch-switch";
+        if (pre) {
+            add(SW, "width: auto !important; height: auto !important; min-width: 0 !important; background: transparent !important; border: 0 !important; padding: 2px !important;");
+            add(SW + " .javascriptMaterialdesignGm3WizSwitch-switch__track", "position: relative !important; width: " + (m18 ? "14px" : "11px") + " !important; height: " + (m18 ? "14px" : "11px") + " !important; " +
+                "border: " + (m18 ? "2px solid #5f6368" : "1px solid " + (old ? "#888" : "#c6c6c6")) + " !important; background: #fff !important; border-radius: " + (m18 ? "2px" : old ? "0" : "1px") + " !important; box-shadow: none !important; opacity: 1 !important;");
+            add(SW + " .javascriptMaterialdesignGm3WizSwitch-switch__track::before", "display: none !important;");
+            add(SW + " .javascriptMaterialdesignGm3WizSwitch-switch__track::after", "content: none !important; background: none !important; border: 0 !important;");
+            add(SW + " .javascriptMaterialdesignGm3WizSwitch-switch__handle-container, " + SW + " .javascriptMaterialdesignGm3WizSwitch-switch__touch", "display: none !important;");
+            add(SW + "[aria-checked='true'] .javascriptMaterialdesignGm3WizSwitch-switch__track", m18 ? "background: #4285f4 !important; border-color: #4285f4 !important;" : "background: #fff !important;");
+            add(SW + "[aria-checked='true'] .javascriptMaterialdesignGm3WizSwitch-switch__track::after", "content: '\\2714' !important; display: block !important; position: absolute !important; inset: 0 !important; width: auto !important; height: auto !important; " +
+                "font: bold " + (m18 ? "12px" : "11px") + "/" + (m18 ? "14px" : "11px") + " Arial, sans-serif !important; text-align: center !important; color: " + (m18 ? "#fff" : "#222") + " !important; transform: none !important; opacity: 1 !important;");
+        }
+        add(".javascriptMaterialdesignGm3WizDialog-dialog__header", old ? "background: #e0edfe !important; border-bottom: 1px solid #6b90da !important; padding: 6px 10px !important;" : "background: transparent !important;");
+        add(".javascriptMaterialdesignGm3WizDialog-dialog__title, .javascriptMaterialdesignGm3WizDialog-dialog__title *",
+            "font: " + (old ? "bold 13px Arial, sans-serif" : kennedy ? "16px Arial, sans-serif" : m18 ? "500 20px Roboto, Arial, sans-serif" : "400 22px 'Google Sans', Roboto, Arial, sans-serif") + " !important; color: " + (gm2 ? "#202124" : "#222") + " !important;");
+        // the keyboard shortcuts: a plain search box, the keys as words on lines, no chips
+        add(".appsElementsKeyboardShortcutsDialogSearchInput", field);
+        add(".appsElementsKeyboardShortcutsDialogSearchInput [class*='text-field'], .appsElementsKeyboardShortcutsDialogSearchInput [class*='TextField']", "border: 0 !important; background: transparent !important; box-shadow: none !important;");
+        add(".appsElementsKeyboardShortcutsDialogSearchInput [class*='ripple'], .appsElementsKeyboardShortcutsDialogSearchInput [class*='line-ripple']", "display: none !important;");
+        add(".appsElementsKeyboardShortcutsDialogSearchInput input, .appsElementsKeyboardShortcutsDialogSearchInput input[class]", "font: 13px " + font + " !important; color: #222 !important; border: 0 !important; background: transparent !important; outline: 0 !important;");
+        // (9.1.4, review) no box inside the box: Docs' own field look (a border or shadow on a focused search field) off too
+        add(".appsElementsKeyboardShortcutsDialogSearchInput .appsElementsKeyboardShortcutsDialogSearchInputField.appsElementsKeyboardShortcutsDialogSearchInputField, .appsElementsKeyboardShortcutsDialogSearchInput .appsElementsKeyboardShortcutsDialogSearchInputField:focus",
+            "border: 0 !important; box-shadow: none !important; outline: 0 !important; -webkit-appearance: none !important; appearance: none !important; background: transparent !important;");
+        add(".appsElementsKeyboardShortcutsDialogCategoryLabel", "font: bold " + (gm2 ? "14px" : "13px") + " " + font + " !important; color: " + (old ? "#000" : "#222") + " !important;");
+        add(".appsElementsKeyboardShortcutsDialogShortcutName, .appsElementsKeyboardShortcutsDialogTableCell, .appsElementsKeyboardShortcutsDialogHalfTableCell", "font-size: 13px !important; color: #222 !important; border-color: #ebebeb !important;");
+        add(".appsElementsKeyboardShortcutsDialogKey, .appsElementsKeyboardShortcutsDialogSingleChar", "font: 13px " + font + " !important; color: #222 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 1px !important; min-width: 0 !important;");
+        add("[class*='Gm3WizDatatable'], [class*='Gm3WizDatatable'] *", "background: transparent !important;");
+        add(".javascriptMaterialdesignGm3WizDialog-dialog__surface a, .javascriptMaterialdesignGm3WizDialog-dialog__surface a *", "color: " + (gm2 ? "#1a73e8" : "#15c") + " !important;");
+        // ---- the side sheets (version history, Slides' themes): flush, white, a line at the left; their cards and lists flat
+        add(".appsElementsSideSheetRoot", "background: #fff !important; border: 0 !important; border-left: 1px solid " + (old ? "#c3d9ff" : kennedy ? "#e5e5e5" : "#dadce0") + " !important; border-radius: 0 !important; box-shadow: " + (gm2 ? "none" : "0 0 4px rgba(0,0,0,.1)") + " !important;");
+        add(".appsElementsSideSheetRoot *", "border-radius: " + (gm2 ? "4px" : "0") + " !important;");
+        add(".appsElementsSideSheetHeader", (old ? "background: #e0edfe !important; border-bottom: 1px solid #c3d9ff !important;" : kennedy ? "background: #f5f5f5 !important; border-bottom: 1px solid #e5e5e5 !important;" : "background: #fff !important; border-bottom: 1px solid #dadce0 !important;"));
+        add(".appsElementsSideSheetTitle, .appsElementsSideSheetTitle *", "font: " + (old || kennedy ? "bold 13px Arial, sans-serif" : m18 ? "500 16px Roboto, Arial, sans-serif" : "400 18px 'Google Sans', Roboto, Arial, sans-serif") + " !important; color: " + (gm2 ? "#202124" : "#222") + " !important;");
+        add(".appsElementsSideSheetContent, .appsElementsSideSheetContent [class*='DocsSidebarComponents'], .appsElementsSideSheetRoot [class*='Gm3WizCard'], .appsElementsSideSheetRoot [class*='CollapsibleList']",
+            "background: #fff !important; box-shadow: none !important;");
+        add(".appsElementsSideSheetRoot [class*='Gm3WizCardOutlined-card']:not(.appsElementsSideSheetRoot), .appsElementsSideSheetRoot [class*='Gm3WizCardFilled-card']", "border: 1px solid " + (old ? "#ccc" : "#e5e5e5") + " !important;");
+        // the version you are on: the period's highlighted row, not a thick outlined card
+        add(".appsElementsSideSheetRoot .DocsSidebarComponentsSelectedTile, .appsElementsSideSheetRoot .DocsSidebarComponentsSelectedTile *", "border-color: transparent !important; outline: 0 !important;");
+        add(".appsElementsSideSheetRoot .DocsSidebarComponentsSelectedTile", "background: " + (old ? "#e0edfe" : kennedy ? "#eee" : gm2 ? "#e8f0fe" : "#f1f1f1") + " !important; border: 0 !important; box-shadow: none !important;");
+        add(".appsElementsSideSheetRoot .DocsSidebarComponentsTileHeader, .appsElementsSideSheetRoot [class*='LabelMedium']", "font: bold 12px " + font + " !important; color: #666 !important;");
+        // the selects and fields: plain boxes (a version's name box shows only when it is being typed in)
+        add(".appsElementsSideSheetRoot [class*='notched-outline'] > span, .appsElementsSideSheetRoot [class*='notched-outline']", "border-radius: " + brad + " !important; border-color: " + (old ? "#999" : "#d9d9d9") + " !important;");
+        add(".appsElementsSideSheetRoot .appsDocsRevisionsWizSidebarRevisionTitleTextboxContainer [class*='notched-outline'] > span, .appsElementsSideSheetRoot .appsDocsRevisionsWizSidebarRevisionTitleTextboxContainer [class*='notched-outline']", "border-color: transparent !important;");
+        add(".appsElementsSideSheetRoot .appsDocsRevisionsWizSidebarMoreActionsButtonContainer", "background: transparent !important;");
+        add(".appsElementsSideSheetRoot [class*='select__selected-text'], .appsElementsSideSheetRoot input, .appsElementsSideSheetRoot textarea", "font: 13px " + font + " !important; color: #222 !important;");
+        // the buttons: the period's blue (filled) and grey (outlined, text, tonal)
+        // (the button itself, not its parts, whose classes name it too)
+        add(".appsElementsSideSheetRoot button[class*='ButtonFilled'], .javascriptMaterialdesignGm3WizDialog-dialog__surface button[class*='ButtonFilled']", blueBtn + " " + btnBox);
+        add(".appsElementsSideSheetRoot button[class*='ButtonOutlined'], .appsElementsSideSheetRoot button[class*='ButtonTonal'], .appsElementsSideSheetRoot button[class*='ButtonText'], " +
+            ".javascriptMaterialdesignGm3WizDialog-dialog__surface button[class*='ButtonOutlined'], .javascriptMaterialdesignGm3WizDialog-dialog__surface button[class*='ButtonTonal'], .javascriptMaterialdesignGm3WizDialog-dialog__surface button[class*='ButtonText']", greyBtn + " " + btnBox);
+        add(".appsElementsSideSheetRoot button[class*='Gm3WizButton'] *, .javascriptMaterialdesignGm3WizDialog-dialog__surface button[class*='Gm3WizButton'] *", "background: transparent !important; border: 0 !important; box-shadow: none !important;");
+        add(".appsElementsSideSheetRoot [class*='Gm3WizButton'] *, .javascriptMaterialdesignGm3WizDialog-dialog__surface [class*='Gm3WizButton'] *", "color: inherit !important; font: inherit !important; text-transform: inherit !important;");
+        add(".appsElementsSideSheetRoot [class*='Gm3WizIconButton'], .javascriptMaterialdesignGm3WizDialog-dialog__surface [class*='Gm3WizIconButton']", "background: transparent !important; box-shadow: none !important;");
+        // the history view's bar over the page ("Today, 6:27 PM")
+        add("[class*='docs-revisions-chromecover'], [class*='docs-revisions-chromecover'] *", "font-family: " + title + " !important; letter-spacing: normal !important;");
+        add("[class*='docs-revisions-chromecover']", "border-radius: 0 !important;");
+        // ---- the comments panel of 2019: white, Material 2019's tabs, chips and blue button
+        const SB = ".docs-docos-activity-sidebar";
+        if (gm2) {
+            add(SB, "background: #fff !important; border: 1px solid #dadce0 !important; border-radius: 8px !important; box-shadow: 0 1px 2px 0 rgba(60,64,67,.3), 0 2px 6px 2px rgba(60,64,67,.15) !important;");
+            add(SB + " *", "font-family: Roboto, Arial, sans-serif !important; letter-spacing: normal !important;");
+            add(SB + " .docs-docos-activity-sidebar-header, " + SB + " .docos-streampane-header, " + SB + " .docos-streampane-zero-state, " + SB + " .docos-streampane-container, " + SB + " .docs-docos-activity-sidebar-content", "background: #fff !important;");
+            add(SB + " .docs-docos-activity-sidebar-header-title", "font: 400 18px 'Google Sans', Roboto, Arial, sans-serif !important; color: #202124 !important;");
+            add(SB + " .docos-subscription-settings-button .docs-material-button", "background: transparent !important;");
+            add(SB + " .docs-tabbar-tab-selected .docs-tabbar-tablabel", "color: #1a73e8 !important;");
+            add(SB + " .docs-tabbar-tab-selected .docs-tabbar-tablabel::after", "background: #1a73e8 !important; border-radius: 3px 3px 0 0 !important;");
+            add(SB + " .docs-material-menu-button-flat-default", "border: 1px solid #dadce0 !important; border-radius: 4px !important; color: #3c4043 !important; font: 500 14px Roboto, Arial, sans-serif !important;");
+            add(SB + " .docs-material-button-fill-primary:not(.docs-material-button-disabled)", "background: #1a73e8 !important; color: #fff !important;");
+            add(SB + " .docs-material-button-fill-primary", "border-radius: 4px !important; font: 500 14px 'Google Sans', Roboto, Arial, sans-serif !important;");
+            add(SB + " .docs-material-button-fill-primary.docs-material-button-disabled", "background: #f1f3f4 !important; color: #80868b !important;");
+        } else {
+            // before 2019 (the panel restyled by the editor's CSS): today's tab marker, tinted body and round bell go too
+            add(SB + " .docs-tabbar-tablabel::after", "content: none !important; display: none !important;");
+            add(SB + " .docos-streampane-header, " + SB + " .docos-streampane-zero-state, " + SB + " .docos-streampane-container, " + SB + " .docs-docos-activity-sidebar-content, " + SB + " .docos-streampane-content", "background: #fff !important;");
+            add(SB + " .docos-subscription-settings-button .docs-material-button, " + SB + " .docos-search-button .docs-material-button", "background: transparent !important; border: 0 !important; box-shadow: none !important;");
+            add(SB + " .docs-material-button-ripple-element", "display: none !important;");
+            // the filter drop-downs: the period's grey buttons
+            add(SB + " .docs-material-menu-button-flat-default", (old ? "background: linear-gradient(#fff, #ddd) !important; border: 1px solid #aaa !important; color: #000 !important;" :
+                kennedy ? "background: linear-gradient(#f5f5f5, #f1f1f1) !important; border: 1px solid rgba(0,0,0,.1) !important; color: #444 !important;" :
+                    "background: #fff !important; border: 1px solid #ddd !important; color: #444 !important;") + " border-radius: " + brad + " !important; box-shadow: none !important; font: bold " + (m18 ? "13px Roboto, Arial" : "11px Arial") + ", sans-serif !important;");
+            // "All comments / For you": the period's panel was one list
+            // (9.1.4, review) gone, not only unseen, so that no empty band stays; the search button (Google's, kept) goes up
+            // into the title row, left of the bell, and the row it was in closes
+            add(SB + " .docos-streampane-tab-bar-container", "display: none !important;");
+            add(SB + " .docos-streampane-header.docos-streampane-header:not(:has(.docos-streampane-searchbar-open))",
+                "height: 0 !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; overflow: visible !important; border: 0 !important; background: transparent !important;");
+            add(SB + " .docos-streampane-header:not(:has(.docos-streampane-searchbar-open)) .docos-search-button",
+                "position: absolute !important; top: 8px !important; right: 92px !important; z-index: 2 !important;");
+            add(SB + " .docs-material-menu-button-flat-default *", "font: inherit !important; color: inherit !important; letter-spacing: normal !important;");
+            // (the search field it opens: a plain period box, not today's thick blue outline)
+            add(SB + " .docos-streampane-searchbar-container.docos-streampane-searchbar-open", field + " outline: 0 !important; height: 30px !important;");
+            add(SB + " .docos-streampane-searchbar-container .docos-streampane-search-input", "font: 13px " + font + " !important; color: #222 !important; border: 0 !important; box-shadow: none !important; outline: 0 !important;");
+        }
+        // ---- Slides' Motion panel: square and flush, "Animations" in the period's type (pre-2019 without today's orange icon)
+        add(".punch-animation-sidebar", "border-radius: 0 !important; box-shadow: " + (gm2 ? "none" : "0 0 4px rgba(0,0,0,.1)") + " !important; border: 0 !important; border-left: 1px solid " + (old ? "#c3d9ff" : kennedy ? "#e5e5e5" : "#dadce0") + " !important; background: #fff !important;");
+        add(".punch-animation-sidebar *", "font-family: " + font + " !important; letter-spacing: normal !important;");
+        add(".punch-animation-sidebar-header", (old ? "background: #e0edfe !important;" : kennedy ? "background: #f5f5f5 !important;" : "background: #fff !important;") + " border-bottom: 1px solid #e5e5e5 !important; border-radius: 0 !important;");
+        add(".punch-animation-sidebar-header-text", "font-size: 0 !important;");
+        add(".punch-animation-sidebar-header-text::before", "content: '" + (gm2 ? "Transitions" : "Animations") + "'; font: " + (old || kennedy ? "bold 13px Arial, sans-serif" : m18 ? "500 16px Roboto, Arial, sans-serif" : "400 18px 'Google Sans', Roboto, Arial, sans-serif") + "; color: #222;");
+        if (pre) {
+            add(".punch-animation-sidebar .docs-gm-sidebar-icon", "display: none !important;");
+        }
+        add(".punch-animation-sidebar .punch-animation-sidebar-transition-header, .punch-animation-sidebar .punch-animation-sidebar-animation-header", "font: bold 12px " + font + " !important; color: #222 !important;");
+        add(".punch-animation-sidebar .docs-material-gm-select, .punch-animation-sidebar .docs-material-gm-select *, .punch-animation-sidebar .docs-material-button, .punch-animation-sidebar .jfk-button", "border-radius: " + brad + " !important;");
+        add(".punch-animation-sidebar .docs-material-gm-select", field);
+        add(".punch-animation-sidebar .jfk-button.punch-animation-sidebar-play", greyBtn + " border-radius: " + brad + " !important; height: 29px !important;");
+        // ---- the floating "Shrink text to fit the shape" bar beside a selected box (2024): no period had it
+        add(".appsElementsPositionedSurfaceContainer:has(.appsDocsCowWizContextToolbarToolbarFloating)", "display: none !important;");
+        // ---- the colour palettes: square swatches before 2019; no eyedropper (2021's browsers) and no theme row in Sheets
+        // (2020) before 2022; "Transparent" a plain row; Slides' Solid / Gradient as the period's two buttons
+        add(".docs-customcolorpalette-eyedropper-button, .docs-material-colorpalette-cell:has(> .docs-customcolorpalette-eyedropper-button)", "display: none !important;");
+        add(".goog-menu .docs-colormenuitems-scheme-header, .goog-menu .docs-colormenuitems-scheme-header + .docs-material-colorpalette, .goog-menu .docs-colormenuitems-scheme-header + .goog-menuitem + .docs-material-colorpalette", "display: none !important;", "sheets");
+        if (old || kennedy) {
+            // (Slides' theme colours came with its themes' colours in 2018)
+            ["slides", "drawings"].forEach(function(app) {
+                add(".goog-menu .docs-colormenuitems-scheme-header, .goog-menu .docs-colormenuitems-scheme-header + .docs-material-colorpalette, .goog-menu .docs-colormenuitems-scheme-header + .goog-menuitem + .docs-material-colorpalette, " +
+                    ".goog-menu .docs-colormenuitems-scheme-header + .goog-menuitem + .docs-material-colorpalette + .goog-menuseparator, .goog-menu .docs-colormenuitems-scheme-header + .docs-material-colorpalette + .goog-menuseparator", "display: none !important;", app);
+            });
+        }
+        if (pre) {
+            add(".docs-material-colorpalette-cell, .docs-material-colorpalette-colorswatch, .docs-material-colorpalette-cell *", "border-radius: 0 !important;");
+            add(".docs-material-colorpalette-colorswatch", "box-shadow: inset 0 0 0 1px rgba(0,0,0,.08) !important;");
+            add(".docs-colormenuitems-custom-header", "font: " + (m18 ? "500 11px Roboto, Arial" : "11px Arial") + ", sans-serif !important; color: #666 !important; text-transform: none !important;");
+            add(".docs-customcolorpalette-add-custom-color-button, .docs-customcolorpalette-add-custom-color-button *", "border-radius: 0 !important;");
+            add(".goog-menu .goog-menuitem.colormenuitems-no-color", "border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; width: auto !important; margin: 2px 0 !important; justify-content: flex-start !important; text-align: left !important;");
+            add(".goog-menu .goog-menuitem.colormenuitems-no-color.goog-menuitem-highlight", "background: " + (old ? "#d6e9f8" : "#eee") + " !important;");
+            add(".goog-menu .goog-menuitem.colormenuitems-no-color .goog-menuitem-label", "font: " + (m18 ? "14px Roboto, Arial" : "13px Arial") + ", sans-serif !important; color: #222 !important;");
+            add(".goog-menu .docs-c-u-colormenutogglebutton-base", greyBtn + " border-radius: " + brad + " !important; box-shadow: none !important; height: 24px !important; line-height: 22px !important; text-transform: none !important; margin: 6px 0 6px 6px !important;");
+            add(".goog-menu .docs-c-u-colormenutogglebutton-base.jfk-button-checked", "background: " + (old ? "#ddd" : "#eee") + " !important; box-shadow: inset 0 1px 2px rgba(0,0,0,.1) !important; color: #222 !important; border-color: #ccc !important;");
+            add(".goog-menu .docs-c-u-colormenutogglebutton-base::after, .goog-menu .docs-c-u-colormenutogglebutton-base::before", "display: none !important;");
+        } else {
+            add(".goog-menu .goog-menuitem.colormenuitems-no-color", "border-radius: 4px !important;");
+        }
+        // ---- icon-only pop-ups the old looks' menu rule emptied (Align, Borders, the palettes' "+"): their icons are their content
+        if (old) {
+            add(".goog-menu .docs-icon:not(.goog-menuitem .docs-icon)", "visibility: visible !important;");
+        }
+        // ---- the selected choice in the Align / wrap pop-ups: the period's grey square, not today's pale blue tile
+        if (pre) {
+            add(".goog-menu .goog-toolbar-button-checked, .goog-menu .goog-toolbar-button-checked .goog-toolbar-button-outer-box, .goog-menu .goog-toolbar-button-checked .goog-toolbar-button-inner-box",
+                "background: " + (old ? "#c3d9ff" : "#e0e0e0") + " !important; border-radius: 0 !important;");
+            add(".goog-menu .goog-toolbar-button-checked", "box-shadow: inset 0 1px 2px rgba(0,0,0,.1) !important; border-color: #ccc !important;");
+        } else {
+            add(".goog-menu .goog-toolbar-button-checked, .goog-menu .goog-toolbar-button-checked .goog-toolbar-button-outer-box, .goog-menu .goog-toolbar-button-checked .goog-toolbar-button-inner-box", "background: #e8f0fe !important; border-radius: 4px !important;");
+        }
+        // (Sheets' align, wrap and rotation pop-ups are palettes)
+        add(".goog-menu.trix-palette .goog-palette-cell-selected, .goog-menu.trix-palette .goog-palette-cell-hover", "background: " + (pre ? (old ? "#c3d9ff" : "#e0e0e0") : "#e8f0fe") + " !important; border-radius: " + (pre ? "0" : "4px") + " !important;");
+        add(".goog-menu.trix-palette .goog-palette-cell-selected .docs-icon-img", "background-color: " + (pre ? "#444" : "#1a73e8") + " !important;");
+        // ---- the Help menu's "Search the menus" (late 2014): not before it; before 2019 a plain box
+        if (old || era === "d2011") {
+            add(".goog-menu > :has(.docs-omnibox-input), .goog-menu > :has(.docs-omnibox-input) + .goog-menuseparator, .goog-menu > .goog-menuitem:has(.goog-menuitem-label[aria-label^='Search the menus']), .goog-menu > .goog-menuitem:has(.goog-menuitem-label[aria-label^='Search the menus']) + .goog-menuseparator", "display: none !important;");
+            // (9.1.4, review) Docs' Help menu: the item, then the hidden search field, then a separator of another class
+            add(".goog-menu > .goog-menuitem:has(.goog-menuitem-label[aria-label^='Search the menus']) + .apps-hoverable-menu-separator-container, " +
+                ".goog-menu > .goog-menuitem:has(.goog-menuitem-label[aria-label^='Search the menus']) + .docs-omnibox-autocomplete + .apps-hoverable-menu-separator-container, " +
+                ".goog-menu > .goog-menuitem:has(.goog-menuitem-label[aria-label^='Search the menus']) + .docs-omnibox-autocomplete + .goog-menuseparator, " +
+                ".goog-menu > .docs-omnibox-autocomplete:first-child + .apps-hoverable-menu-separator-container", "display: none !important;");
+        } else {
+            add(".goog-menu .docs-omnibox-input", field + " font: 13px " + font + " !important;");
+        }
+        // ---- the 2019 header: no clock (the version history button came with 2021's header; File > Version history has it)
+        if (gm2) {
+            add("#docs-revisions-appbarbutton", "display: none !important;");
+        }
+        // ---- the Material font size box (2018-2019): the number and a drop-down arrow, not today's outlined box
+        if (m18 || gm2) {
+            add("#fontSizeSelect#fontSizeSelect, #fontSizeSelect .goog-toolbar-combo-button-outer-box, #fontSizeSelect .goog-toolbar-combo-button-inner-box", "border: 0 !important; box-shadow: none !important; background: transparent !important; border-radius: 0 !important;");
+            add("#fontSizeSelect .goog-toolbar-combo-button-caption", "display: inline-flex !important; align-items: center !important;");
+            add("#fontSizeSelect .goog-toolbar-combo-button-input", "border: 0 !important; outline: 0 !important; box-shadow: none !important; background: transparent !important; width: 24px !important; padding: 0 2px !important; text-align: left !important; font: 14px Roboto, Arial, sans-serif !important; color: #3c4043 !important;");
+            add("#fontSizeSelect .goog-toolbar-combo-button-input:focus", "background: #fff !important; box-shadow: inset 0 0 0 1px #dadce0 !important;");
+            add("#fontSizeSelect .goog-toolbar-combo-button-caption::after", "content: ''; margin: 0 4px 0 2px; border-style: solid; border-width: 5px 4px 0; border-color: #5f6368 transparent;");
+        }
+        // ---- (9.1.4, review) the version history side sheet: below the old looks' Google bar (its height set by panels914),
+        // not under it with its title and buttons hidden
+        add(".appsElementsSideSheetRoot.appsDocsRevisionsWizSidebarRevisionsSidebar", "top: var(--ugf-gbar914, 0px) !important; max-height: calc(100vh - var(--ugf-gbar914, 0px)) !important;");
+        // ---- (9.1.4, review) Docs' toolbar overflow button: only while Google lets it open (in a narrow window Google often
+        // keeps it disabled, and a dead button is worse than none)
+        add("#moreButton.docs-toolbar-more-button-disabled, #moreButton[aria-disabled='true']", "display: none !important;");
+        // ---- (9.1.4, review) Slides' Background dialog (a Material 3 card of its own, not a dialog surface): the period's box,
+        // title, fields and buttons; its colour menu square before 2019 (Slides', and Drawings' if it shows there)
+        const BG = ".appsPunchUiBackgroundWizOptionsdialogCard";
+        add(BG, "background: #fff !important; border: 1px solid " + (gm2 ? "transparent" : old ? "#6b90da" : "#acacac") + " !important; border-radius: " + rad + " !important; box-shadow: " + shadow + " !important;");
+        add(BG + " :where(*:not(svg):not(svg *):not([class*='icons']):not([class*='symbols']):not(.docs-icon):not(.docs-icon *))", "font-family: " + font + " !important; letter-spacing: normal !important;");
+        add(BG + " [class*='Gm3WizElevation'], " + BG + " [class*='Gm3WizRipple'], " + BG + " [class*='FocusRing'], " + BG + " [class*='__touch']", "display: none !important;");
+        if (pre) {
+            add(BG + " *", "border-radius: 0 !important;");
+        }
+        add(BG + " .appsPunchUiBackgroundWizOptionsdialogTitleBarContent", old ? "background: #e0edfe !important; border-bottom: 1px solid #6b90da !important;" : "background: transparent !important;");
+        add(BG + " .appsPunchUiBackgroundWizOptionsdialogTitle", "font: " + (old ? "bold 13px Arial, sans-serif" : kennedy ? "16px Arial, sans-serif" : m18 ? "500 20px Roboto, Arial, sans-serif" : "400 22px 'Google Sans', Roboto, Arial, sans-serif") + " !important; color: " + (gm2 ? "#202124" : "#222") + " !important;");
+        add(BG + " label, " + BG + " .appsPunchUiBackgroundWizOptionsdialogInputRow", "font-size: 13px !important; color: #222 !important;");
+        add(BG + " button[class*='Gm3WizButtonFilled']", blueBtn + " " + btnBox);
+        add(BG + " button[class*='Gm3WizButtonOutlined'], " + BG + " button[class*='Gm3WizButtonText'], " + BG + " button[class*='Gm3WizButtonTonal']", greyBtn + " " + btnBox);
+        add(BG + " button[class*='Gm3WizButton']:disabled, " + BG + " button[class*='Gm3WizButton'][aria-disabled='true']", "opacity: .5 !important;");
+        add(BG + " button[class*='Gm3WizButton'] *", "background: transparent !important; border: 0 !important; box-shadow: none !important; color: inherit !important; font: inherit !important; text-transform: inherit !important;");
+        add(BG + " button[class*='Gm3WizButtonDropdownOutlined']", field + " height: " + (old || kennedy ? "27px" : "36px") + " !important;");
+        add(BG + " [class*='Gm3WizMenuSurface-menu-surface']:not([class*='anchor'])", "background: #fff !important; border: 1px solid " + (old ? "#6b90da" : kennedy ? "#ccc" : "#dadce0") + " !important; border-radius: " + (gm2 ? "4px" : "0") + " !important; box-shadow: " + shadow + " !important;");
+        add(BG + " [class*='Gm3WizTabsPrimary-tab__text-label']", "font: " + (gm2 ? "500 14px Roboto, Arial" : m18 ? "500 13px Roboto, Arial" : "bold 13px Arial") + ", sans-serif !important;");
+        add(BG + " [class*='Gm3WizTabsPrimary-tab-indicator__content']", "border-radius: 0 !important;" + (pre ? " border-color: " + (old ? "#3e6fd8" : "#4d90fe") + " !important;" : ""));
+        // ---- the Share dialog's frame: Google's veil and Google's box (drawn inside), not the period dialog's white frame
+        // spread over the whole page
+        add(".modal-dialog.share-client-dialog", "background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important;");
+        add(".modal-dialog.share-client-dialog > .modal-dialog-title", "display: none !important;");
+        // ---- 2009's Share button in Sheets and Slides: Google's is an icon (hidden there), so the word is written in
+        if (era === "d2009") {
+            ["sheets", "slides"].forEach(function(app) {
+                add("#docs-titlebar-share-client-button .jfk-button::before", "content: 'Share'; font: bold 13px Arial, sans-serif; color: inherit;", app);
+            });
+        }
+        // ---- Slides' "Background..." button
+        add("#slideBackgroundButton .goog-toolbar-button-inner-box::after", "content: '...';", "slides");
+        // ---- the collaborators' round pictures on the slide strip (today's, drawn below the thumbnail and cut in half by it): not
+        // before 2019; who is in the file still shows by the title
+        if (pre) {
+            add(".punch-filmstrip-thumbnail-collaborator-clippath", "display: none !important;", "slides");
+        }
+        return css;
+    }
     function ugfDocsEditorCss(era, A) {
         const P = 'html[gplex-docs="' + era + '"]';
         const old = era === "d2007" || era === "d2009";
@@ -58592,6 +61756,8 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             // (8.39) Comments: a bare speech bubble, no box and no word (2018-2019)
             add("#docs-docos-commentsbutton", "background: transparent !important; border: 0 !important; box-shadow: none !important; height: 36px !important;");
             add(".docs-titlebar-buttons", "padding-right: 0 !important; margin-right: 60px !important; background: transparent !important;");
+            // (9.1.4) signed out, the blue Sign in is wider than the photo: Share moves left of it instead of under it
+            css.push(P + ":has(#ugf-docs-acct .signin) .docs-titlebar-buttons { margin-right: 104px !important; }");
             add(".kix-page-paginated, .kix-page", "box-shadow: 0 1px 3px 1px rgba(60,64,67,.15) !important; border: 0 !important;");
         }
         // ---- (8.39) more of each period's header and toolbar, from Google's dated screenshots
@@ -58644,6 +61810,8 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         if (era === "d2010") {
             // the first Drawings: File, Edit, Insert, Format and Help (the zoom was on the toolbar)
             add("#docs-view-menu, #docs-arrange-menu, #docs-tools-menu", "display: none !important;", "drawings");
+            // (9.1.4) Drawings' Arrange menu is #sketchy-arrange-menu, which the rule above missed
+            add("#sketchy-arrange-menu", "display: none !important;", "drawings");
         }
         if (era === "d2014") {
             // Editing / Suggesting (June 2014) at the toolbar's right end
@@ -58676,6 +61844,103 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             add(".goog-menu .goog-menuitem-highlight, .goog-menu .goog-menuitem-hover", "background: " + (era === "d2019" ? "#f1f3f4" : "#eee") + " !important; border-radius: 0 !important;");
             add(".goog-menu .goog-menuitem, .goog-menu .goog-menuitem-content", "font-size: 14px !important;");
         }
+        // (9.1.4) the "New", "Premium" and "Updated" pills (2023 on) in the 2019 and 2022 menus as well; the label of
+        // "Page elements" and "Data connectors" sits in .docs-action-badge-submenu with its pill: only the pill goes
+        if (era === "d2019") {
+            add(".docs-new-badge, .docs-premium-badge, .docs-default-badge, .docs-action-updated-dot, .goog-menu [class*=\"-badge\"]:not(.docs-action-badge):not(.docs-action-badge-submenu)",
+                "display: none !important;");
+        }
+        // (9.1.4) Sheets' Gemini "AI" function, first in the toolbar's Functions menu and in Insert > Function: no period had it
+        add(".goog-menu .goog-menuitem.ai-standard-menu-item, .goog-menu .goog-menuitem[class*='ai-standalone'], .waffle-insert-function-row[aria-label='ai' i]",
+            "display: none !important;");
+        // (9.1.4) today's novelties marked by tidyMenus (lateMenuWords): in the menus of the menu bar and the right-click menus
+        // (and in the tab's own menu and the side panel's menu, whose items are Google's too)
+        add(".goog-menu.shell-menu > [ugf-late], .goog-menu.chapter-overflow-menu > [ugf-late], .goog-menu.scb-sqa-menu > [ugf-late]", "display: none !important;");
+        // (9.1.4) Gplex's Table / Revisions / Form menu: Google's menu showing only the item it stands for
+        add(".goog-menu[ugf-only] > :not([ugf-only-item])", "display: none !important;");
+        add(".goog-menu[ugf-only] .goog-menuitem-label[ugf-only-label]", "font-size: 0 !important; display: inline-block !important;");
+        add(".goog-menu[ugf-only] .goog-menuitem-label[ugf-only-label]::before", "content: attr(ugf-only-label); font-size: " + (material ? "14px" : "13px") + ";");
+        // (9.1.4) and its title on the line of Google's (it sat a few pixels lower: baseline against their text-bottom)
+        add("#docs-menubar .ugf-menu", "vertical-align: text-bottom !important; box-sizing: border-box !important;");
+        if (l !== "2022") {
+            // (9.1.4) the rulers' figures were in today's Google Sans Mono
+            add(".docs-ruler-face, .docs-ruler-face *", "font-family: " + font + " !important;");
+            // (9.1.4) Slides' Present menu: "Presenter view" without today's second line
+            add(".punch-qanda-presenter-view-menu-item-description", "display: none !important;");
+        }
+        // (9.1.4) the menus' icons. Today every item has a Material Symbols icon; the menus of 2011-2018 had a few, for what
+        // the toolbar also had (undo, print, bold, the alignments, link, image, comment...), in the gutter left of the words.
+        // Only those are kept (2011-2016: from the editor's own icon sheet of the time); the rest are hidden, their room kept.
+        // Only the menus of the menu bar, their submenus and the right-click menus (shell-menu): the toolbar's picture menus
+        // (line dashes, arrowheads...) keep their pictures.
+        if (kennedy || era === "d2017") {
+            const keepIcons = { "undo": "undo", "redo": "redo", "print": "print", "bold": "bold", "italic": "italic", "underline": "underline",
+                "align-left": "align-left", "align-center": "align-center", "align-right": "align-right", "align-justify": "align-justify",
+                "indent-increase": "indent", "indent-decrease": "outdent", "clear-format": "format-clear", "link": "link",
+                "photo-image": "image-type", "add-comment": "add-comment", "list-bulleted": "list-bullet", "list-numbered": "list-number",
+                "line-spacing": "line-spacing", "chart": "insert-chart", "colors-fill": "fill-color", "sigma-function": "function",
+                "text-fields": "insert-text", "shapes": "shapes", "zoom-in": "zoom-in" };
+            const M = ".goog-menu.shell-menu";
+            const drawn = "[class*='sketchy-icon-'], .docs-icon-arrow-icon, .docs-icon-callout-icon, .docs-icon-rectangle-icon, .docs-icon-plus-icon";
+            add(M + " .goog-menuitem-icon", "visibility: hidden !important;");
+            add(M + " .goog-menuitem-icon:has(" + drawn + ")", "visibility: visible !important;");
+            Object.keys(keepIcons).forEach(function(k) {
+                // (9.1.4) the text box picture is Slides' and Drawings' Insert > Text box only: Docs' right-click "Format
+                // options" (a submenu, which came long after) has the same picture today
+                if (k === "text-fields") {
+                    ["slides", "drawings"].forEach(function(app) {
+                        add(M + " .goog-menuitem:not(.goog-submenu) .goog-menuitem-icon:has(> .docs-icon-editors-ia-text-fields)", "visibility: visible !important;", app);
+                    });
+                    return;
+                }
+                add(M + " .goog-menuitem-icon:has(> .docs-icon-editors-ia-" + k + ")", "visibility: visible !important;");
+            });
+            if (kennedy) {
+                // the icon in the 30px gutter (it was butted against the words), from the sheet of the time
+                add(M + " .goog-menuitem", "position: relative !important;");
+                add(M + " .goog-menuitem-icon", "position: absolute !important; left: 5px !important; top: 50% !important; margin: -10px 0 0 0 !important; width: 21px !important; height: 21px !important; overflow: hidden !important;");
+                Object.keys(keepIcons).forEach(function(k) {
+                    const pos = icons.map[keepIcons[k]];
+                    if (!pos) {
+                        return;
+                    }
+                    const sel = M + " .goog-menuitem-icon > .docs-icon-editors-ia-" + k;
+                    add(sel, "content: normal !important; position: absolute !important; left: 0 !important; top: 0 !important; width: 21px !important; height: 21px !important; margin: 0 !important; " +
+                        "background: url(" + A["sprite_" + (pos[2] || icons.sprite)] + ") no-repeat " + (-pos[0]) + "px " + (-pos[1]) + "px !important; -webkit-mask: none !important; mask: none !important; filter: none !important; opacity: .7 !important;");
+                    add(sel + "::before, " + sel + "::after", "content: none !important; display: none !important;");
+                });
+            }
+        }
+        // (9.1.4) the tooltips of the toolbar and the title bar (div.jfk-tooltip) were today's on every layout: the period's
+        if (old || era === "d2010") {
+            // to 2010 the buttons had the browser's own tooltip: a pale yellow box with a thin dark edge
+            add(".jfk-tooltip", "background: #ffffe1 !important; color: #000 !important; border: 1px solid #767676 !important; border-radius: 0 !important; box-shadow: 1px 1px 2px rgba(0,0,0,.25) !important; font: 11px Tahoma, Arial, sans-serif !important; padding: 1px 4px !important; opacity: 1 !important;");
+            add(".jfk-tooltip *", "font: inherit !important; color: inherit !important;");
+            add(".jfk-tooltip-arrow", "display: none !important;");
+        } else if (kennedy) {
+            // 2011-2016: the jfk tooltip, a square near-black box with a white edge, bold Arial, and its arrow
+            add(".jfk-tooltip", "background: #2a2a2a !important; color: #fff !important; border: 1px solid #fff !important; border-radius: 0 !important; box-shadow: 0 1px 3px rgba(0,0,0,.3) !important; font: bold 11px Arial, sans-serif !important; padding: 7px 9px 8px !important; opacity: 1 !important;");
+            add(".jfk-tooltip *", "font: inherit !important; color: inherit !important;");
+            add(".jfk-tooltip-arrow", "display: block !important; position: absolute !important; pointer-events: none !important; width: 0 !important; height: 0 !important;");
+            add(".jfk-tooltip-arrowup", "top: -6px !important;");
+            add(".jfk-tooltip-arrowdown", "top: auto !important; bottom: 0 !important;");
+            add(".jfk-tooltip-arrow .jfk-tooltip-arrowimplbefore, .jfk-tooltip-arrow .jfk-tooltip-arrowimplafter", "display: block !important; position: absolute !important; width: 0 !important; height: 0 !important; background: none !important;");
+            add(".jfk-tooltip-arrow .jfk-tooltip-arrowimplbefore", "border: 6px solid !important; border-color: #fff transparent !important; left: -6px !important;");
+            add(".jfk-tooltip-arrow .jfk-tooltip-arrowimplafter", "border: 5px solid !important; border-color: #2a2a2a transparent !important; left: -5px !important;");
+            add(".jfk-tooltip-arrowup .jfk-tooltip-arrowimplbefore", "border-top-width: 0 !important; top: 0 !important;");
+            add(".jfk-tooltip-arrowup .jfk-tooltip-arrowimplafter", "border-top-width: 0 !important; top: 1px !important;");
+            add(".jfk-tooltip-arrowdown .jfk-tooltip-arrowimplbefore", "border-bottom-width: 0 !important; bottom: -6px !important;");
+            add(".jfk-tooltip-arrowdown .jfk-tooltip-arrowimplafter", "border-bottom-width: 0 !important; bottom: -5px !important;");
+        } else if (era === "d2017") {
+            // 2017-2018: Material's grey tooltip, Roboto, barely rounded, no arrow
+            add(".jfk-tooltip", "background: rgba(97,97,97,.92) !important; color: #fff !important; border: 0 !important; border-radius: 2px !important; box-shadow: none !important; font: 500 11px Roboto, Arial, sans-serif !important; padding: 6px 8px !important;");
+            add(".jfk-tooltip *", "font: inherit !important; color: inherit !important;");
+            add(".jfk-tooltip-arrow", "display: none !important;");
+        } else if (l !== "2022") {
+            // 2019: the GM2 tooltip, grey 800 in Roboto (Google Sans Text came later); 2022 keeps today's
+            add(".jfk-tooltip", "background: rgba(60,64,67,.92) !important; color: #fff !important; font-family: Roboto, Arial, sans-serif !important; font-weight: 500 !important;");
+            add(".jfk-tooltip *", "font-family: inherit !important; color: inherit !important;");
+        }
         // (6.5.6) Docs before 2019 was square everywhere: today's rounded menus, bubbles (the Edit / wrap
         // bar over a selected drawing or image), dialogs, toolbars and chips are squared, keeping what
         // was always round (radio buttons, switches, colour swatches, people's pictures). The "Premium",
@@ -58690,7 +61955,7 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                 return x + keep + ", " + x + " *" + keep;
             }).join(", ") + ", .jfk-button, .goog-toolbar-button, .goog-toolbar-menu-button, .goog-flat-menu-button, .docs-omnibox-input, .docs-gm3-button, [class*=\"FabView\"], [class*=\"chip\"]" + keep,
                 "border-radius: 0 !important;");
-            add(".docs-new-badge, .docs-premium-badge, .docs-default-badge, .docs-action-updated-dot, .goog-menu [class*=\"-badge\"]:not(.docs-action-badge)",
+            add(".docs-new-badge, .docs-premium-badge, .docs-default-badge, .docs-action-updated-dot, .goog-menu [class*=\"-badge\"]:not(.docs-action-badge):not(.docs-action-badge-submenu)",
                 "display: none !important;");
         }
         // ---- the comments pane (and the comment boxes beside the page): square, flat, in
@@ -58766,6 +62031,10 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         });
         // a selected header's dark blue text: the period's header text
         map["rgba(4,30,73,1)"] = (c && c[4]) || now[4];
+        // (9.1.4) whole rows, columns or the sheet selected: today's dark blue headers in the period's grey (white numbers kept)
+        if (String(layout || "") !== "2022") {
+            map["rgba(11,87,208,1)"] = { d2007: "#7f9bc9", d2009: "#7f9bc9", d2010: "#999", d2011: "#999", d2014: "#999", d2017: "#999", d2019: "#5f6368" }[era] || "#999";
+        }
         const w = typeof unsafeWindow !== "undefined" ? unsafeWindow : window;
         const C = w.CanvasRenderingContext2D;
         if (!C || C !== window.CanvasRenderingContext2D) {
@@ -59506,6 +62775,48 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                 add(".tin", "width: 880px;");
             }
         }
+        // (9.1.4) the menus behind the "▾" buttons and the cards' ⋮, in each period's menu style; the template gallery page
+        (function() {
+            const mat = era === "d2014" || era === "d2017" || era === "d2019";
+            const gm2 = era === "d2019";
+            add(".ugf-ddmenu", "position: fixed; z-index: 40; background: #fff; min-width: 160px; text-align: left; white-space: nowrap; user-select: none;");
+            add(".ugf-ddmenu a", "display: block; text-decoration: none; position: relative; cursor: pointer;");
+            add(".ddb", "cursor: pointer;");
+            if (mat) {
+                add(".ugf-ddmenu", "padding: 8px 0; box-shadow: 0 2px 6px 2px rgba(60,64,67,.15); border-radius: " + (gm2 ? "4px" : "0") + "; font: 14px " +
+                    (gm2 ? "'Google Sans', Roboto, Arial, sans-serif" : "Roboto, RobotoDraft, Helvetica, Arial, sans-serif") + ";");
+                add(".ugf-ddmenu a", "padding: 0 24px 0 40px; line-height: 32px; color: #202124;");
+                add(".ugf-ddmenu a:hover", "background: #eee;");
+                add(".ugf-ddmenu a.on::before", "content: '\\2713'; position: absolute; left: 14px; color: #5f6368;");
+                add(".ugf-ddmenu a.dis, .ugf-ddmenu a.dis:hover", "color: rgba(0,0,0,.38); cursor: default; background: none;");
+                add(".ugf-ddmenu .ddsep", "border-top: 1px solid #e0e0e0; margin: 8px 0;");
+            } else if (era === "d2011") {
+                // Kennedy (2011-2013): the grey-bordered menu, 6px rows, the tick at the left
+                add(".ugf-ddmenu", "padding: 6px 0; border: 1px solid rgba(0,0,0,.2); box-shadow: 0 2px 4px rgba(0,0,0,.2); font: 13px arial, sans-serif;");
+                add(".ugf-ddmenu a", "padding: 6px 44px 6px 30px; color: #333;");
+                add(".ugf-ddmenu a:hover", "background: #eee; color: #222;");
+                add(".ugf-ddmenu a.on::before", "content: '\\2713'; position: absolute; left: 12px; color: #333;");
+                add(".ugf-ddmenu a.dis, .ugf-ddmenu a.dis:hover", "color: #ccc; cursor: default; background: none;");
+                add(".ugf-ddmenu .ddsep", "border-top: 1px solid #ebebeb; margin: 6px 0;");
+            } else {
+                // 2007-2010: the square white drop-down with the light blue highlight
+                add(".ugf-ddmenu", "padding: 2px 0; border: 1px solid #999; box-shadow: 2px 2px 3px rgba(0,0,0,.25); font: 13px arial, sans-serif;");
+                add(".ugf-ddmenu a", "padding: 3px 18px 3px 20px; color: #000;");
+                add(".ugf-ddmenu a:hover", "background: #e0ecff;");
+                add(".ugf-ddmenu a.on::before", "content: '\\2022'; position: absolute; left: 8px;");
+                add(".ugf-ddmenu a.dis, .ugf-ddmenu a.dis:hover", "color: #999; cursor: default; background: none;");
+                add(".ugf-ddmenu .ddsep", "border-top: 1px solid #ccc; margin: 2px 0;");
+            }
+            if (mat) {
+                add(".galpg", "width: 960px; max-width: calc(100% - 48px); margin: 0 auto; padding: 4px 0 48px;");
+                add(".galh", "display: flex; align-items: center; gap: 16px; height: 56px; font-size: " + (gm2 ? "22px" : "20px") + "; color: #202124;");
+                add(".galback", "display: inline-flex; color: #5f6368;");
+                add(".gsec", "margin: 12px 0 20px;");
+                add(".gsh", "font-size: 14px; font-weight: 500; color: #202124; margin: 0 0 12px;");
+                add(".gtiles", "display: flex; flex-wrap: wrap; gap: 16px;");
+                c.push(H + " .galpg .blank .lb { color: #202124; } " + H + " .galpg .blank .st2 { color: #5f6368; } " + H + " .galpg .blank .pg { border-color: #dadce0; }");
+            }
+        })();
         return c;
     }
     // ---- Google Forms (5.3) ---------------------------------------------------------
@@ -59571,6 +62882,20 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         const l = String(layout || "");
         // the buttons' words and the small print at the foot, in the period's wording
         const words = function() {
+            // (9.1.4) the preview's header of today (see the patch): the form alone, as in every period
+            if (fe !== "fg" && /\/preview\b/.test(window.location.pathname || "") && !document.querySelector("[ugf-fpv-gone]")) {
+                const fm = document.querySelector("form#mG61Hd") || document.querySelector("form");
+                let hd = document.querySelector("[jsname='tJHJj']") || Array.prototype.find.call(document.querySelectorAll("[role=heading]"), function(x) {
+                    return /^Preview mode$/i.test((x.textContent || "").trim());
+                });
+                if (fm && hd && !hd.contains(fm)) {
+                    while (hd.parentElement && hd.parentElement !== document.body && !hd.parentElement.contains(fm)) {
+                        hd = hd.parentElement;
+                    }
+                    hd.setAttribute("ugf-fpv-gone", "");
+                    hd.style.setProperty("display", "none", "important");
+                }
+            }
             // (8.39) "* Required", as every period said until at least May 2022
             document.querySelectorAll(".md0UAd").forEach(function(d) {
                 const walk = document.createTreeWalker(d, NodeFilter.SHOW_TEXT);
@@ -61145,6 +64470,13 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             const b = ugfFePublishButton();
             return b ? /Published/i.test(b.textContent || "") : true;
         };
+        // (9.1.4) the form as people see it: its public address once it takes responses; before that (every new form since
+        // 2025) that address only says "not published", so Google's preview of it, which Gplex dresses as the live form
+        // (9.1.4) in the account the editor is in (/u/N/ or ?authuser=N), so a second account is not sent to the first
+        const liveUrl = function() {
+            const au = ((window.location.pathname || "").match(/\/forms\/u\/(\d+)\//) || [])[1] || new URLSearchParams(window.location.search).get("authuser") || "0";
+            return published() && model.viewUrl ? model.viewUrl : "https://docs.google.com/forms" + (au !== "0" ? "/u/" + au : "") + "/d/" + ugfFeFileId() + "/preview";
+        };
         // ---- the bar at the very top, as each period had it
         const gbar = function() {
             const mail = who.email || who.name || "";
@@ -61398,7 +64730,7 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             const n = R.rows.length;
             let h = '<div class="rsum"><div class="rcount">' + n + " response" + (n === 1 ? "" : "s") + "</div>";
             if (!published()) {
-                h += '<div class="rpub">' + (old ? "This form is not accepting responses. " : "Not accepting responses. ") + '<a href="#" class="dopub">' + (old ? "Start accepting responses" : "Publish the form") + "</a></div>";
+                h += '<div class="rpub">' + (old ? "This form is not accepting responses. " : "Not accepting responses. ") + '<a href="#" class="dopub">' + "Start accepting responses" /* (9.1.4) not "Publish the form" */ + "</a></div>";
             }
             if (!n) {
                 return h + '<div class="rmsg">' + (cardsUi ? "Waiting for responses" : "No responses yet.") + "</div></div>";
@@ -61501,13 +64833,14 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             const scrollEl = shell.querySelector(".fescroll");
             const top = scrollEl ? scrollEl.scrollTop : 0;
             let h = gbar();
-            const pubLine = model.viewUrl ? 'You can view the published form here: <a href="' + esc(model.viewUrl) + '" target="_blank">' + esc(model.viewUrl) + "</a>" : "";
+            // (9.1.4) liveUrl; "published" only while it is (Google's preview of an unpublished form says "Not Published")
+            const pubLine = model.viewUrl ? "You can view the " + (published() ? "published " : "") + 'form here: <a href="' + esc(liveUrl()) + '" target="_blank">' + esc(liveUrl()) + "</a>" : "";
             if (old) {
                 const o8 = kind === "o08";
                 const add = '<button type="button" class="ob" data-menu="add">' + (o8 ? '<b class="oplus">+</b> Add question' : "Add item") + " &#9662;</button>";
                 // (8.40) the "Google docs" picture in 2010 too: Docs did not redraw it with the logo of May 2010
                 h += o8 ? '<div class="o8wrap">' : '<div class="ohead"><a class="ologo" href="' + formsHome + '"><span class="spr logo"></span></a><div class="oname"><b>' + esc(model.title) + '</b><span class="osub">Edit form</span></div>' +
-                    '<span class="sp"></span><a href="' + esc(model.viewUrl || "#") + '" target="_blank" class="olive">View published form</a></div>';
+                    '<span class="sp"></span><a href="' + esc(liveUrl()) + '" target="_blank" class="olive">View ' + (published() ? "published " : "") + 'form</a></div>'; // (9.1.4) "published" only while it is
                 h += '<div class="otool">' + add + (o8 ? '<span class="sp"></span>' : "") + '<button type="button" class="ob" data-act="email">Email this form</button>' +
                     (o8 ? "" : '<button type="button" class="ob" data-menu="resp">See responses &#9662;</button>') + '<button type="button" class="ob" data-menu="more">More actions &#9662;</button>' +
                     (parseInt(l, 10) >= 2009 ? '<button type="button" class="ob" data-menu="theme">Theme: Plain</button>' : "") + (o8 ? "" : '<span class="sp"></span>') +
@@ -61546,7 +64879,7 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                     '<div class="ktabs"><span class="kundo" title="Undo">' + ugfFeIcon("undo", 18) + '</span><span class="kundo" title="Redo">' + ugfFeIcon("redo", 18) + '</span><span class="ksep"></span>' +
                     (k14 ? tab("edit", "Edit questions") + '<span class="kb" data-menu="theme">Change theme</span>' + tab("responses", ugfFeIcon("grid_on", 16) + " View responses")
                         : '<span class="kb" data-menu="theme">Theme...</span><span class="kb" data-menu="resp">' + ugfFeIcon("view_list", 16) + " Choose response destination</span>") +
-                    '<a class="kb" href="' + esc(model.viewUrl || "#") + '" target="_blank">' + ugfFeIcon("public", 16) + " View live form</a></div>";
+                    '<a class="kb" href="' + esc(liveUrl()) + '" target="_blank">' + ugfFeIcon("public", 16) + " View live form</a></div>";
                 h += '<div class="fescroll"><div class="kpage">';
                 if (st.view === "responses") {
                     h += '<div class="kbox"><div class="kboxh">Summary of responses <span>' + (k14 ? "" : '<a href="#" class="toedit">&laquo; Back to editing</a> &middot; ') + '<a href="#" class="dlcsv">Download responses (.csv)</a></span></div>' + summary() + "</div>";
@@ -61680,6 +65013,28 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                 closeMenu();
             }
         }, true);
+        // (9.1.4) Escape closed the period's menus and dialogs (goog-menu and Material alike). The menu's button then
+        // loses the focus the click gave it, so no focus ring is left on it.
+        document.addEventListener("keydown", function(ev) {
+            if (ev.key !== "Escape" || !shell.isConnected) {
+                return;
+            }
+            const dlgs = shell.querySelectorAll(".fedlgf");
+            if (!menu && !dlgs.length) {
+                return;
+            }
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (menu) {
+                closeMenu();
+            } else {
+                dlgs[dlgs.length - 1].remove();
+            }
+            const a = document.activeElement;
+            if (a && a !== document.body && shell.contains(a) && !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) {
+                a.blur();
+            }
+        }, true);
         // ---- dialogs of Gplex's own
         const dialog = function(title, body, buttons, onButton) {
             const f = document.createElement("div");
@@ -61733,7 +65088,7 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             }
             dialog("Send form", '<div class="dr"><div class="dl">Link to share</div><input type="text" class="w lnk" readonly value="' + esc(link) + '"></div>' +
                 '<div class="dr"><div class="dl">Send form via email</div><input type="text" class="w to" placeholder="To"><input type="text" class="w sub" value="' + esc(model.title) + '" placeholder="Subject">' +
-                '<textarea class="w msg" rows="2">I\'ve invited you to fill out a form:</textarea></div>' + (published() ? "" : '<div class="dr small">The form will be published so that it accepts responses.</div>'),
+                '<textarea class="w msg" rows="2">I\'ve invited you to fill out a form:</textarea></div>' + (published() ? "" : '<div class="dr small">The form will start accepting responses.</div>'),
                 [cardsUi ? (kind === "fm" ? "SEND" : "Send") : "Send", kind === "o13" ? "Done" : cardsUi && kind === "fm" ? "COPY LINK" : "Copy link"], function(i, f) {
                     pub();
                     if (i === 0) {
@@ -62044,9 +65399,7 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             }
             if (act === "preview") {
                 ev.preventDefault();
-                if (model.viewUrl) {
-                    window.open(model.viewUrl, "_blank");
-                }
+                window.open(liveUrl(), "_blank"); // (9.1.4) the preview while the form takes no responses
                 return;
             }
             if (act === "settings") {
@@ -62099,7 +65452,7 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                         }
                     };
                 } else if (m === "more") {
-                    items = [{ label: "Edit confirmation", act: "conf" }, { label: "View published form", act: "live" }].concat(kind === "o08" ? [{ label: "See responses", act: "sum" }] : []).concat([{ sep: true },
+                    items = [{ label: "Edit confirmation", act: "conf" }, { label: published() ? "View published form" : "View form", act: "live" } /* (9.1.4) */].concat(kind === "o08" ? [{ label: "See responses", act: "sum" }] : []).concat([{ sep: true },
                         { label: published() ? "Accepting responses" : "Start accepting responses", act: "pub", on: published() }]);
                     pick = function(x) {
                         if (x.act === "sum") {
@@ -62122,7 +65475,7 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                                 }
                             });
                         } else if (x.act === "live") {
-                            window.open(model.viewUrl, "_blank");
+                            window.open(liveUrl(), "_blank"); // (9.1.4)
                         } else if (x.act === "pub" && !published()) {
                             go("publish", []);
                         }
@@ -62142,7 +65495,7 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                     items = [{ label: "Live form", act: "live" }, { label: "Summary of responses", act: "sum" }];
                     pick = function(x) {
                         if (x.act === "live") {
-                            window.open(model.viewUrl, "_blank");
+                            window.open(liveUrl(), "_blank"); // (9.1.4)
                         } else {
                             st.view = "responses";
                             loadResponses();
@@ -62171,7 +65524,7 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                         window.open("https://support.google.com/docs/topic/9055404", "_blank");
                     };
                 } else if (m === "hmore") {
-                    items = [{ label: "Forms home", act: "home" }, { label: "Download responses (.csv)", act: "csv" }, { sep: true }, { label: published() ? "Accepting responses" : "Publish form", act: "pub", on: published() }];
+                    items = [{ label: "Forms home", act: "home" }, { label: "Download responses (.csv)", act: "csv" }, { sep: true }, { label: "Accepting responses", act: "pub", on: published() } /* (9.1.4) not "Publish form" */];
                     pick = function(x) {
                         if (x.act === "home") {
                             window.location.href = formsHome;
@@ -62577,7 +65930,7 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                 F + " .femenu { box-shadow: 0 2px 4px rgba(0,0,0,.2), 0 8px 16px rgba(0,0,0,.14); border-radius: " + (round ? "4px" : "0") + "; padding: 8px 0; }",
                 F + " .femenu a { padding: 0 24px 0 16px; height: 48px; color: #202124; } " + F + " .femenu a:hover { background: #f1f3f4; } " + F + " .femenu a.chk { background: #e8f0fe; } " + F + " .femenu .mi { color: #5f6368; }",
                 F + " .fedlgf { background: rgba(0,0,0,.4); } " + F + " .fedlg { border-radius: " + (round ? "8px" : "2px") + "; padding: 24px 24px 8px 24px; box-shadow: 0 24px 38px 3px rgba(0,0,0,.14), 0 9px 46px 8px rgba(0,0,0,.12), 0 11px 15px -7px rgba(0,0,0,.2); }",
-                F + " .fedlgh { font: " + (round ? "400 22px \"Google Sans\"" : "500 20px") + " Roboto, arial, sans-serif; margin: 0 0 16px 0; }",
+                F + " .fedlgh { font: " + (round ? "400 22px \"Google Sans\"," : "500 20px") + " Roboto, arial, sans-serif; margin: 0 0 16px 0; }", // (9.1.4) the comma
                 F + " .fedlg input.w, " + F + " .fedlg textarea.w { border: 0; border-bottom: 1px solid #dadce0; padding: 8px 0; outline: none; } " + F + " .fedlg .dl { font-weight: 500; }",
                 F + " .dtabs { display: flex; border-bottom: 1px solid #dadce0; margin: 0 0 12px 0; } " + F + " .dtabs a { padding: 10px 16px; font-weight: 500; color: #5f6368; border-bottom: 2px solid transparent; } " + F + " .dtabs a.on { color: " + accent.main + "; border-bottom-color: " + accent.main + "; }",
                 F + " .fedlgf2 { justify-content: flex-end; margin: 16px -16px 0 0; } " + F + " .fedlgf2 button { height: 36px; padding: 0 12px; border: 0; background: none; color: " + accent.main + "; font: 500 14px Roboto, arial, sans-serif; text-transform: " + (round ? "none" : "uppercase") + "; cursor: pointer; border-radius: " + (round ? "4px" : "2px") + "; }",
@@ -62607,6 +65960,35 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                     F + " .ctabs a { font-family: \"Google Sans\", Roboto, arial, sans-serif; }"
                 );
             }
+        }
+        // (9.1.4) the old editors' boxes, drop-downs, ticks and focus as the period's pages drew them (square, grey), not
+        // today's browser widgets (rounded boxes, the thin chevron, blue rounded ticks, the thick rounded focus ring). Low
+        // weight (:where) so the editors' own rules for their boxes still win.
+        const arrow = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7L3.5 4z' fill='%23444'/%3E%3C/svg%3E\")";
+        const tick = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11'%3E%3Cpath d='M2 5.5l2.3 2.5L9 2.5' stroke='%23333' stroke-width='1.8' fill='none'/%3E%3C/svg%3E\")";
+        if (!cardsUi) {
+            const line = kennedy ? "#d9d9d9" : "#a5a5a5";
+            css.push(
+                F + " :where(input[type=text], input:not([type]), input[type=email], input[type=number], textarea) { border: 1px solid " + line + "; border-top-color: " + (kennedy ? "#c0c0c0" : "#8a8a8a") + "; border-radius: " + (kennedy ? "1px" : "0") + "; background-color: #fff; padding: 2px 4px; }",
+                F + " :where(select) { -webkit-appearance: none; appearance: none; border-radius: " + (kennedy ? "2px" : "0") + "; padding: 2px 22px 2px 6px; color: #222; " +
+                    (kennedy ? "height: 27px; border: 1px solid rgba(0,0,0,.1); background: " + arrow + " no-repeat right 8px center, linear-gradient(#f5f5f5, #f1f1f1);"
+                        : "border: 1px solid #a5a5a5; background: " + arrow + " no-repeat right 5px center, linear-gradient(to left, #e3e3e3 16px, #a5a5a5 16px, #a5a5a5 17px, #fff 17px);") + " }",
+                F + " :where(input[type=checkbox], input[type=radio]) { -webkit-appearance: none; appearance: none; display: inline-block; width: 13px; height: 13px; margin: 0 4px 0 2px; padding: 0; vertical-align: -2px; " +
+                    "border: 1px solid " + (kennedy ? "#c6c6c6" : "#8f8f8f") + "; border-radius: " + (kennedy ? "1px" : "0") + "; background: #fff no-repeat center; flex: none; }",
+                F + " :where(input[type=radio]) { border-radius: 50%; }",
+                F + " :where(input[type=checkbox]):checked { background-image: " + tick + "; }",
+                F + " :where(input[type=radio]):checked { background-image: radial-gradient(circle, " + (kennedy ? "#444" : "#222") + " 2.5px, transparent 3px); }",
+                F + " :where(input[type=checkbox], input[type=radio]):disabled { background-color: #f1f1f1; border-color: #ccc; }",
+                F + " :where(input, textarea, select):focus { outline: none; border-color: " + (kennedy ? "#4d90fe" : "#6b90da") + " !important; }",
+                F + " :where(input[type=text], input:not([type]), textarea):focus { " + (kennedy ? "box-shadow: inset 0 1px 2px rgba(0,0,0,.3);" : "") + " }",
+                F + " :where(a, button, [tabindex]):focus-visible { outline: 1px dotted #444; outline-offset: 1px; }"
+            );
+        } else {
+            // the Material editors: the light grey circle of keyboard focus on the icon buttons, not the browser's black ring
+            css.push(
+                F + " :where(a, button, [tabindex]):focus-visible { outline: none; }",
+                F + " .ib:focus-visible { background: rgba(0,0,0,.12); }"
+            );
         }
         return css.join("\n");
     }
@@ -63986,8 +67368,9 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         const esc = ugfDocsEsc;
         const ic = ugfFeIcon;
         const l = String(layout || "");
-        const who = ugfCalWho();
-        const signedIn = !!(who.email || who.name);
+        // (9.1.4) let: the frame is drawn again, signed in, when the identity comes after the first drawing (tick)
+        let who = ugfCalWho();
+        let signedIn = !!(who.email || who.name);
         const docsList = era === "dl07" || era === "dl09" || era === "dl10" || era === "dl11";
         const kennedy = era === "dl11" || era === "dv12";
         const material = era === "dv14" || era === "dv17" || era === "dv19";
@@ -63998,6 +67381,16 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         style.id = "ugf-drive-styles";
         style.textContent = ugfDriveCss(era, A).join("\n");
         (document.head || document.documentElement).appendChild(style);
+        // (9.1.4) the corners of Google's dialogs raised over this page (the CSS's [ugf-dv-sq]): only theirs, never Gplex's own
+        ugfSquareCorners(function() {
+            if (!html.hasAttribute("gplex-dv")) {
+                return [];
+            }
+            const reveal = html.hasAttribute("gplex-dv-reveal") ? "[role=dialog], [role=alertdialog], [role=menu], [role=listbox], " : "";
+            return Array.prototype.filter.call(document.querySelectorAll(reveal + "[ugf-dv-up], [ugf-dv-alone]"), function(b) {
+                return !b.closest("#ugf-drive, #ugf-gmail-accmenu, #ugf-gmail-appsmenu, #ugf-gmail-accfence");
+            });
+        }, gm ? 4 : material ? 2 : 0, "ugf-dv-sq");
         const shell = document.createElement("div");
         shell.id = "ugf-drive";
         shell.setAttribute("era", era);
@@ -64422,9 +67815,9 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             out.push(["move", docsList ? (era === "dl10" || era === "dl11" ? "Move to collection..." : "Move to folder...") : "Move to...", "drive_file_move"]);
             out.push(["star", sel.length && sel.every(function(it) {
                 return it.starred;
-            }) ? "Remove star" : (material ? "Add to Starred" : "Add star"), "star_border"]);
+            }) ? "Remove star" : (gm ? "Add to Starred" : "Add star"), "star_border"]); // (9.1.4) "Add star" until the 2018 refresh
             if (one) {
-                out.push(["rename", "Rename...", "drive_file_rename_outline"]);
+                out.push(["rename", "Rename...", String(layout || "") === "2022" ? "drive_file_rename_outline" : "edit"]); // (9.1.4) the plain pencil before 2020
             }
             if (one && !ugfDvIsFolder(one)) {
                 out.push(["copy", "Make a copy", "content_copy"]);
@@ -64905,9 +68298,13 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             };
             const thumb = ["image", "pdf", "document", "spreadsheet", "presentation", "drawing", "video"].indexOf(it.kind) > -1;
             let extra = "";
+            // (9.1.4) only the list's own columns the period's details showed (opened, shared). Google's table head also has
+            // a cell for today's sort-options menu, matched by the row's hover buttons (Share, Download, Rename...), and
+            // "Date modified" is already the Modified row
             Object.keys(it.cols).forEach(function(k) {
-                if (["Owner", "Last modified", "File size", "Size", "Location", "Reason suggested"].indexOf(k) < 0) {
-                    extra += row(k, it.cols[k]);
+                const v = it.cols[k];
+                if (["Last opened by me", "Opened by me", "Date shared", "Shared by"].indexOf(k) > -1 && v && v !== it.modified && v.length < 80) {
+                    extra += row(k === "Last opened by me" ? "Opened by me" : k, v);
                 }
             });
             dialog(it.name, (thumb ? '<div class="dvthumb"><img src="' + esc(ugfDvThumb(it, "w400")) + '" alt=""></div>' : "") + '<table class="dvprops">' + row("Type", it.type || (ugfDvIsFolder(it) ? W.Folder : "")) +
@@ -65575,6 +68972,12 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             if (document.title !== myTitle) {
                 document.title = myTitle;
             }
+            // (9.1.4) drawn as "Sign in" before Google's page said who is signed in: the frame again, signed in
+            if (ugfWhoArrived(shell)) {
+                who = ugfCalWho();
+                signedIn = true;
+                frame();
+            }
             harvest();
             if (changed || !tick.crumbAt || Date.now() - tick.crumbAt > 2000) {
                 tick.crumbAt = Date.now();
@@ -65616,6 +69019,23 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         c.push("html[gplex-dv], html[gplex-dv] body { overflow: hidden !important; }");
         c.push("html[gplex-dv] body > [ugf-dv-up] { z-index: 2147483100 !important; }");
         c.push("html[gplex-dv-reveal] " + H + " { display: none !important; }");
+        // (9.1.4) Google's own dialogs raised over the period's page when Gplex's cannot finish the job ("Choose another
+        // folder...", Share's "Advanced", a share Google would not take): the period's font and corners, no pills, no AI
+        (function() {
+            const dlg = "html[gplex-dv][gplex-dv-reveal] [role=dialog], html[gplex-dv][gplex-dv-reveal] [role=alertdialog], html[gplex-dv][gplex-dv-reveal] [role=menu], " +
+                "html[gplex-dv][gplex-dv-reveal] [role=listbox], html[gplex-dv] [ugf-dv-up], html[gplex-dv] [ugf-dv-alone]";
+            const keep = ":not(img):not(svg):not(path):not([class*='material-icons']):not([class*='google-symbols']):not([class*='material-symbols'])";
+            const all = dlg.split(", ").map(function(x) {
+                return x + ", " + x + " *" + keep;
+            }).join(", ");
+            c.push(all + " { font-family: " + f + " !important; letter-spacing: normal !important; }");
+            // (9.1.4) corners only where today's are rounder than the period's, and circles left round (ugfSquareCorners,
+            // started with the page): one rule on every element squared avatars, radio buttons and round icon buttons too
+            c.push("html[gplex-dv] [ugf-dv-sq] { border-radius: " + (gm ? "4px" : material ? "2px" : "0") + " !important; }");
+            c.push(dlg.split(", ").map(function(x) {
+                return x + " [aria-label*='Gemini' i], " + x + " [data-tooltip*='Gemini' i]";
+            }).join(", ") + " { display: none !important; }");
+        })();
         c.push("html[gplex-dv] #ugf-gmail-accfence { z-index: 2147483600 !important; } html[gplex-dv] #ugf-gmail-accmenu, html[gplex-dv] #ugf-gmail-appsmenu { z-index: 2147483601 !important; text-align: left; }");
         c.push("html[gplex-dv] #ugf-gmail-accmenu a, html[gplex-dv] #ugf-gmail-appsmenu a { text-decoration: none; }");
         c.push(H + " { position: fixed; inset: 0; z-index: 2147483000; display: flex; flex-direction: column; background: #fff; color: #000; font: 13px " + f + "; text-align: left; overflow: hidden; outline: none; }");
@@ -66018,7 +69438,133 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         const m = (window.location.pathname || "").match(/^\/file(?:\/u\/\d+)?\/d\/([\w-]{10,})\/(view|edit)\b/);
         return m ? m[1] : "";
     }
+    // (9.1.4) a Google Docs, Sheets, Slides, Forms or Drawings file on its /file/d/.../view page (a shared link): in every
+    // period it opened in its editor, not in today's dark preview. Google's page names the file's type in
+    // #drive-active-item-info.
+    function ugfDvNativeOpen() {
+        // (9.1.4) not in 2022, the present look: Google's own viewer stays there, as Google shows it today
+        if (String(layout || "") === "2022") {
+            return false;
+        }
+        const id = ugfDvFileId();
+        const box = document.getElementById("drive-active-item-info");
+        let info = null;
+        try {
+            info = box ? JSON.parse(box.textContent || "{}") : null;
+        } catch (e) {}
+        const m = info && info.id === id ? String(info.mimeType || "").match(/^application\/vnd\.google-apps\.(document|spreadsheet|presentation|form|drawing)$/) : null;
+        if (!m) {
+            return false;
+        }
+        const path = { document: "document", spreadsheet: "spreadsheets", presentation: "presentation", form: "forms", drawing: "drawings" }[m[1]];
+        const au = new URLSearchParams(window.location.search).get("authuser") || ((window.location.pathname || "").match(/\/u\/(\d+)\//) || [])[1] || "0";
+        console.log("[Gplex] Drive viewer: a Google " + m[1] + ", opened in its editor");
+        window.location.replace("https://docs.google.com/" + path + (au !== "0" ? "/u/" + au : "") + "/d/" + id + "/edit");
+        return true;
+    }
+    // (9.1.4) today's rounded boxes and pill buttons on Google's pages that Gplex leaves up, squared to the period's corner by
+    // measure. One CSS rule on every element also squared what was round in every period (avatars, radio buttons, round
+    // icon buttons), so each element under roots() whose corners are rounder than px gets the marker attr (the page's CSS
+    // gives it the period's corner) unless it is a circle. Looked at again shortly after each change to the page (a menu
+    // shown, a dialog added).
+    function ugfSquareCorners(roots, px, attr) {
+        ugfSquareCorners.on = ugfSquareCorners.on || {};
+        if (ugfSquareCorners.on[attr]) {
+            return;
+        }
+        ugfSquareCorners.on[attr] = true;
+        const skip = /^(img|svg|path|circle|video|canvas|iframe|script|style|link|meta)$/i;
+        const corners = ["borderTopLeftRadius", "borderTopRightRadius", "borderBottomRightRadius", "borderBottomLeftRadius"];
+        const look = function(el) {
+            if (skip.test(el.tagName) || el.hasAttribute(attr)) {
+                return;
+            }
+            const w = el.offsetWidth;
+            const h = el.offsetHeight;
+            if (!w || !h) {
+                return;
+            }
+            const cs = window.getComputedStyle(el);
+            let r = 0;
+            corners.forEach(function(k) {
+                const v = String(cs[k] || "");
+                const n = parseFloat(v) || 0;
+                r = Math.max(r, v.indexOf("%") > -1 ? n / 100 * Math.min(w, h) : n);
+            });
+            if (r <= px + 0.5 || (Math.abs(w - h) <= 2 && r >= Math.min(w, h) / 2 - 1)) {
+                return;
+            }
+            el.setAttribute(attr, "");
+        };
+        let queued = false;
+        const run = function() {
+            queued = false;
+            roots().forEach(function(root) {
+                look(root);
+                root.querySelectorAll("*").forEach(look);
+            });
+        };
+        new MutationObserver(function() {
+            if (!queued) {
+                queued = true;
+                setTimeout(run, 150);
+            }
+        }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class", "hidden", "aria-hidden", "aria-expanded"] });
+        run();
+    }
+    // (9.1.4) the other files keep Google's viewer, in the period's font and corners (no pills), less today's AI and the
+    // menu entries of the 2020s (Approvals, Security limitations). The file itself keeps its own type: a text or code
+    // file's monospace (pre, code) is not the page's font. In 2022, the present look, only the AI goes.
+    function ugfDvViewerSkin() {
+        const html = document.documentElement;
+        if (document.getElementById("ugf-dvv-skin")) {
+            return;
+        }
+        const era = ugfDvEra();
+        const material = era === "dv14" || era === "dv17" || era === "dv19";
+        const f = era === "dv19" ? "'Google Sans', Roboto, Arial, sans-serif" : material ? "Roboto, RobotoDraft, Helvetica, Arial, sans-serif" : "Arial, sans-serif";
+        const H = "html[gplex-dvv-skin]";
+        const keep = ":not(img):not(svg):not(path):not(circle):not([class*='material-icons']):not([class*='google-symbols']):not([class*='material-symbols']):not([role=progressbar] *)" +
+            ":not(pre):not(pre *):not(code):not(code *):not(kbd):not(samp):not(tt)";
+        const present = String(layout || "") === "2022";
+        const px = era === "dv19" ? 4 : material ? 2 : 0;
+        const st = document.createElement("style");
+        st.id = "ugf-dvv-skin";
+        st.textContent = (present ? [] : [
+            H + " body, " + H + " body *" + keep + " { font-family: " + f + " !important; letter-spacing: normal !important; }",
+            H + " [ugf-dvv-sq] { border-radius: " + px + "px !important; }"
+        ]).concat([
+            H + " [aria-label*='Gemini' i], " + H + " [data-tooltip*='Gemini' i], " + H + " [aria-label^='Summarize' i], " + H + " [ugf-dvv-gone] { display: none !important; }"
+        ]).join("\n");
+        (document.head || html).appendChild(st);
+        html.setAttribute("gplex-dvv-skin", present ? "now" : era);
+        if (!present) {
+            ugfSquareCorners(function() {
+                return document.body && html.hasAttribute("gplex-dvv-skin") ? [document.body] : [];
+            }, px, "ugf-dvv-sq");
+        }
+        let queued = false;
+        const hide = function() {
+            queued = false;
+            document.querySelectorAll("[role=menuitem]:not([ugf-dvv-gone])").forEach(function(m) {
+                if (/^(Approvals|Security limitations|Ask Gemini|Summarize)/i.test((m.textContent || "").trim())) {
+                    m.setAttribute("ugf-dvv-gone", "");
+                }
+            });
+        };
+        new MutationObserver(function() {
+            if (!queued) {
+                queued = true;
+                setTimeout(hide, 60);
+            }
+        }).observe(html, { childList: true, subtree: true });
+        hide();
+    }
     function ugfDvViewerGiveUp(why) {
+        // (9.1.4) a Google file goes to its editor; anything else gets the period's skin on Google's viewer (below)
+        if (ugfDvNativeOpen()) {
+            return;
+        }
         console.log("[Gplex] Drive viewer: left to Google (" + why + ")");
         const veil = document.getElementById("ugf-dv-veil");
         if (veil) {
@@ -66029,6 +69575,7 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             v.remove();
         }
         document.documentElement.removeAttribute("gplex-dvv");
+        ugfDvViewerSkin(); // (9.1.4)
     }
     // the file's bytes, as Download gives them (on to Google's download host if need be)
     function ugfDvFetchFile(id, onDone) {
@@ -66609,6 +70156,351 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         }
         return { view: "" };
     }
+    // (9.1.4) Google's own boxes on Meet and Chat in the period's look. Gplex can't draw them, so the boxes it lifts above its
+    // page (Meet's microphone and camera question behind Settings, Chat's status, Help and New chat menus and its Settings) and
+    // the screens it leaves as Google's (Chat's Mentions and Starred, Meet's Calls and wrong-code pages) had today's Material 3
+    // over or instead of the period's page. Their parts are put in the era's terms: its type, square or slightly rounded
+    // corners for the pill buttons and cards, white for the tinted surfaces, no illustration, no Upgrade or Gemini. Read from
+    // the computed style, as Google's class names change with each build: each part is marked once (ugf-dv-corner, ugf-dv-btn,
+    // ugf-dv-tint, ugf-dv-sel, ugf-dv-art, ugf-dv-ai) and marked again as Google changes it; switches, sliders, round icon
+    // buttons and pictures are left as they are, so nothing stops working.
+    //   gt07 Google Talk (2007-2012), hg15 Hangouts and Material 1 (2015-2016; Meet's h15), hc17 Hangouts Chat and Meet of
+    //   2017-2018 (Meet's m17, m18), hc19 Google Material of 2019 (Meet's m19)
+    function ugfDvSkinSpec(era) {
+        const k = { h15: "hg15", m17: "hc17", m18: "hc17", m19: "hc19" }[era] || era;
+        const md1 = "0 4px 5px 0 rgba(0,0,0,.14), 0 1px 10px 0 rgba(0,0,0,.12), 0 2px 4px -1px rgba(0,0,0,.2)";
+        const roboto = "Roboto, Arial, sans-serif";
+        return {
+            gt07: { font: "Arial, sans-serif", head: "Arial, sans-serif", box: "0", btn: "2px", menu: "0", sel: "#e0ecff", border: "1px solid #a2bae7",
+                shadow: "1px 1px 3px rgba(0,0,0,.25)", upper: false },
+            hg15: { font: roboto, head: roboto, box: "2px", btn: "2px", menu: "2px", sel: "#eee", border: "", shadow: md1, upper: true },
+            hc17: { font: roboto, head: roboto, box: "2px", btn: "2px", menu: "2px", sel: "#e0f2f1", border: "", shadow: md1, upper: true },
+            hc19: { font: roboto, head: '"Google Sans", ' + roboto, box: "8px", btn: "4px", menu: "4px", sel: "#e8f0fe", border: "",
+                shadow: "0 1px 2px 0 rgba(60,64,67,.3), 0 2px 6px 2px rgba(60,64,67,.15)", upper: false }
+        }[k] || null;
+    }
+    // (9.1.4) the rules, under scope (the html marker of the page they are for); logo: the period's picture for today's product
+    // logo in Google's bar (ugf-dv-logo), or none (hidden)
+    function ugfDvSkinCss(scope, era, logo) {
+        const s = ugfDvSkinSpec(era);
+        if (!s) {
+            return "";
+        }
+        const S = scope + " [ugf-dv-skin]";
+        // (9.1.4) not Gplex's own parts (its options, notices, veil), which a whole screen's skin (on <body>) holds too
+        const own = ":not(:is([id^='ugf'], [id^='ugf'] *, [id^='gpx-'], [id^='gpx-'] *))";
+        const glyph = ":not(i):not(svg):not(svg *):not([class*='symbols' i]):not([class*='icons' i]):not([class*='icon' i])" + own;
+        const r = [
+            S + ", " + S + " *" + glyph + " { font-family: " + s.font + " !important; letter-spacing: normal !important; }",
+            S + " :is(h1, h2, h3, [role=heading], button, [role=button])" + glyph + " { font-family: " + s.head + " !important; }",
+            // (9.1.4) today's product logo in Google's bar: the period's, else none
+            S + " img[ugf-dv-logo] { " + (logo ? 'content: url("' + logo + '") !important; object-fit: contain !important; object-position: left center !important;'
+                : "display: none !important;") + " }",
+            S + " [ugf-dv-corner] { border-radius: " + s.box + " !important; }",
+            S + " [ugf-dv-btn] { border-radius: " + s.btn + " !important; }",
+            S + " [ugf-dv-tint] { background-color: #fff !important; }",
+            S + " [ugf-dv-sel] { background-color: " + s.sel + " !important; }",
+            S + " [ugf-dv-art], " + S + " [ugf-dv-ai] { display: none !important; }",
+            scope + " [ugf-dv-surface] { background-color: #fff !important; border-radius: " + s.box + " !important; box-shadow: " + s.shadow + " !important;" +
+                (s.border ? " border: " + s.border + " !important;" : "") + " }",
+            // (a menu is shown alone, clipped to its box, so its shadow is cut off: a thin edge in its place)
+            scope + ' [ugf-dv-surface="menu"] { border-radius: ' + s.menu + " !important; border: " + (s.border || "1px solid rgba(0,0,0,.2)") + " !important; }"
+        ];
+        if (s.upper) {
+            // (9.1.4) and Meet's <usermedia>, its "Use microphone and camera" button
+            r.push(S + " :is(button:not([role=switch]):not([role=menuitem]):not([role=tab]), usermedia)" + own + " { text-transform: uppercase; }");
+        }
+        return r.join("\n");
+    }
+    // (9.1.4) a part's style as it will stand: where Google animates it (a transition of its rounding or colour, or the one a
+    // mark taken off starts), the value it is on its way to, not the one part-way; read only, Google's animations untouched
+    function ugfDvSkinEnd(el, cs, prop) {
+        let v = cs[prop];
+        if (el.getAnimations) {
+            el.getAnimations().forEach(function(a) {
+                const k = a.effect && a.effect.getKeyframes ? a.effect.getKeyframes() : [];
+                const last = k.length ? k[k.length - 1] : null;
+                if (last && last[prop] != null && last[prop] !== "") {
+                    v = String(last[prop]);
+                }
+            });
+        }
+        return v;
+    }
+    // (9.1.4) the marks of one part, from its computed style; popup: it is in a menu or dialog (its tinted surfaces white).
+    // false when the part has no size yet (tried again later)
+    function ugfDvSkinMark(el, popup) {
+        if (el.closest("svg, [role=switch], [role=slider], [role=progressbar], [id^='ugf-']")) {
+            return true;
+        }
+        const b = el.getBoundingClientRect();
+        if (b.width < 1 || b.height < 1) {
+            return false;
+        }
+        const cs = getComputedStyle(el);
+        const v = ugfDvSkinEnd(el, cs, "borderTopLeftRadius");
+        const r = v.indexOf("%") > -1 ? 0 : parseFloat(v) || 0;
+        // a circle (a round icon button, a photo, a dot) stays round
+        if (r >= 6 && !(Math.abs(b.width - b.height) <= 2 && r >= b.width / 2 - 1)) {
+            el.setAttribute(r >= Math.min(b.width, b.height) / 2 - 1 ||
+                el.matches("button, [role=button], [role=menuitem], [role=option], [role=tab], [role=link], a, li") ? "ugf-dv-btn" : "ugf-dv-corner", "");
+        }
+        // (9.1.4) on a whole screen, its page's own background (most of the window) and Google's bar along its top are tinted
+        // too: white, as in the period
+        const big = (b.width > window.innerWidth * 0.5 && b.height > window.innerHeight * 0.5) ||
+            (b.top <= 1 && b.width > window.innerWidth * 0.9 && b.height <= 100);
+        if (popup || big) {
+            const c = (ugfDvSkinEnd(el, cs, "backgroundColor").match(/[\d.]+/g) || []).map(Number);
+            const a = c.length > 3 ? c[3] : c.length ? 1 : 0;
+            // Material 3's blue-grey surfaces; a stronger tint is the selected row
+            if (a > 0.5 && c.length >= 3 && !(c[0] === 255 && c[1] === 255 && c[2] === 255) && Math.min(c[0], c[1], c[2]) >= 180 && c[2] >= c[0]) {
+                el.setAttribute(Math.min(c[0], c[1], c[2]) < 215 || el.matches("[aria-selected=true], [aria-current]:not([aria-current=false]), [aria-checked=true]")
+                    ? "ugf-dv-sel" : "ugf-dv-tint", "");
+            }
+        }
+        // today's illustrations (Google's own pictures, large); (9.1.4) also the ones drawn as a box's background (Chat's
+        // empty Mentions and Starred), a box with no words of its own
+        if (el.tagName === "IMG" && /gstatic\.com/.test(el.currentSrc || el.src || "") && b.width > 120 && b.height > 80) {
+            el.setAttribute("ugf-dv-art", "");
+        } else if (b.width > 120 && b.height > 80 && /url\(["']?https:\/\/[a-z]+\.gstatic\.com\/.*\.(svg|png)/i.test(cs.backgroundImage) &&
+            !String(el.textContent || "").trim()) {
+            el.setAttribute("ugf-dv-art", "");
+        }
+        // (9.1.4) today's product logo in Google's bar (2020's Meet, 2026's Chat lockup), in the top of the window
+        if (el.tagName === "IMG" && b.top < 80 && /\/(images\/branding\/productlogos|dynamite\/images\/ogb)\//.test(el.currentSrc || el.src || "")) {
+            el.setAttribute("ugf-dv-logo", "");
+        }
+        // (9.1.4) the side panel of 2020 (Calendar, Keep, Tasks, Contacts) down the right of a screen of Google's
+        if (!popup && el.matches("[role=complementary]") && b.left > window.innerWidth * 0.8 && b.height > window.innerHeight * 0.6 &&
+            el.querySelector("[role=tab], [role=tablist]")) {
+            el.setAttribute("ugf-dv-art", "");
+        }
+        // (and its Hide / Show side panel button, left alone in the corner)
+        if (!popup && el.matches("button, [role=button]") && /^(hide|show) side panel$/i.test(el.getAttribute("aria-label") || "")) {
+            el.setAttribute("ugf-dv-art", "");
+        }
+        // the upsells of 2026: Upgrade, Gemini and Google AI. (9.1.4) Google's own controls only: never one in what people
+        // wrote or named (a message's link, a space or a person called Gemini in a list, a search result), and a link only to
+        // Google's own pages; Gemini by the control's own short name, not by any word in it
+        if (el.matches("button, a, [role=button], [role=link]") && !el.closest(ugfDvSkinMark.USER)) {
+            const t = String(el.textContent || "").replace(/\s+/g, " ").trim();
+            const name = (el.getAttribute("aria-label") || t).replace(/\s+/g, " ").trim();
+            const href = el.getAttribute("href") || "";
+            const google = !href || href.charAt(0) === "/" || href.charAt(0) === "#" || /^https?:\/\/([a-z0-9-]+\.)*(google|gemini\.google)\.com(\/|$)/i.test(href);
+            if (google && name.length <= 48 && (/^(upgrade|try (it )?(now|free).*|get (google )?(ai|gemini).*)$/i.test(t) ||
+                /^((ask|try|open|use|chat with|summari[sz]e with|help me write with|start|get)\s+)?(google\s+)?gemini(\s+(in|for)\s+[a-z ]+|\s+(app|advanced|pro))?$/i.test(name) ||
+                /\bwith gemini$/i.test(name))) {
+                el.setAttribute("ugf-dv-ai", "");
+            }
+        }
+        // (9.1.4) the theme (dark) setting in a dialog of Google's: no period product had one
+        if (popup && el.matches("[role=tab], [role=link], [role=button], [role=menuitem], [role=listitem], [role=option], button, a, li") &&
+            /^appearance$/i.test(String(el.innerText || el.textContent || "").replace(/\s+/g, " ").trim())) {
+            el.setAttribute("ugf-dv-ai", "");
+        }
+        return true;
+    }
+    // (9.1.4) what people wrote or named on Google's screens: messages, lists of conversations and people, results, fields
+    ugfDvSkinMark.USER = "[role=listitem], [role=treeitem], [role=row], [role=gridcell], [role=option], [role=article], [role=feed], " +
+        "[role=log], [data-message-id], [contenteditable]:not([contenteditable=false]), [role=textbox]";
+    // (9.1.4) root in the era's look, kept so while Google changes it; popup: root is a menu or a dialog (its surface marked
+    // ugf-dv-surface, "menu" or "dialog"), else a whole screen of Google's, where any menu or dialog that comes up in it is
+    // one. Returns the function that stops it.
+    function ugfDvSkin(root, era, popup) {
+        if (!root || !ugfDvSkinSpec(era)) {
+            return function() {};
+        }
+        if (root.ugfSkinStop) {
+            return root.ugfSkinStop;
+        }
+        const MARKS = ["ugf-dv-corner", "ugf-dv-btn", "ugf-dv-tint", "ugf-dv-sel", "ugf-dv-art", "ugf-dv-ai", "ugf-dv-logo"];
+        const POP = "[role=dialog], [role=alertdialog], [role=menu], [role=listbox]";
+        root.setAttribute("ugf-dv-skin", era);
+        if (popup) {
+            root.setAttribute("ugf-dv-surface", root.matches("[role=dialog], [role=alertdialog]") ? "dialog" : "menu");
+        }
+        // (sets, not lists: a part reached twice, through two boxes round it or two changes, is looked at once; in lists a part
+        // with no size yet came back once for each way it was reached, twice as often each time, and the page stopped)
+        let done = new WeakSet();
+        let retry = new Set();
+        let queue = new Set();
+        let changed = new Set();
+        let timer = 0;
+        const one = function(el) {
+            if (done.has(el) || el === root) {
+                return;
+            }
+            // (marked already: kept, as its own style now is the era's)
+            if (MARKS.some(function(a) {
+                return el.hasAttribute(a);
+            })) {
+                done.add(el);
+                return;
+            }
+            // a menu or dialog Google brings up on a screen left as Google's (not one over most of the window, its furniture)
+            if (!popup && el.matches(POP) && !el.closest("[ugf-dv-surface]")) {
+                const w = ugfDvSpan(el);
+                if (w[0] < 0.85 && w[1] < 0.85 && w[0] > 0) {
+                    el.setAttribute("ugf-dv-surface", el.matches("[role=dialog], [role=alertdialog]") ? "dialog" : "menu");
+                }
+            }
+            // (a part Google takes away part-way is let go: one part must not stop the rest)
+            try {
+                if (ugfDvSkinMark(el, popup || !!el.closest("[ugf-dv-surface]"))) {
+                    done.add(el);
+                } else {
+                    retry.add(el);
+                }
+            } catch (e) {
+                done.add(el);
+            }
+        };
+        const pass = function(list) {
+            const all = new Set();
+            list.forEach(function(n) {
+                if (n.nodeType === 1 && n.isConnected && root.contains(n)) {
+                    all.add(n);
+                    n.querySelectorAll("*").forEach(function(x) {
+                        all.add(x);
+                    });
+                }
+            });
+            all.forEach(one);
+        };
+        const mo = new MutationObserver(function(recs) {
+            recs.forEach(function(m) {
+                // (a part Google changed is looked at again, its marks taken off only then, in the same moment: taken off
+                // here, the page could be drawn in between without them, a flicker. Google's page drawing takes attributes it
+                // does not know off its parts as it draws them again: a mark taken off is put back the same way)
+                // (a mark put on, Gplex's own doing, is no change)
+                if (m.type === "attributes") {
+                    if (MARKS.indexOf(m.attributeName) < 0 || !MARKS.some(function(a) {
+                        return m.target.hasAttribute(a);
+                    })) {
+                        changed.add(m.target);
+                    }
+                } else {
+                    m.addedNodes.forEach(function(n) {
+                        queue.add(n);
+                    });
+                }
+            });
+            if (!timer) {
+                timer = setTimeout(flush, 60);
+            }
+        });
+        const stop = function() {
+            mo.disconnect();
+            clearTimeout(timer);
+            clearInterval(tries);
+            root.removeAttribute("ugf-dv-skin");
+            root.removeAttribute("ugf-dv-surface");
+            root.ugfSkinStop = null;
+        };
+        const flush = function() {
+            timer = 0;
+            if (!root.isConnected || !root.hasAttribute("ugf-dv-skin")) {
+                stop();
+                return;
+            }
+            changed.forEach(function(el) {
+                MARKS.forEach(function(a) {
+                    el.removeAttribute(a);
+                });
+                done.delete(el);
+            });
+            const q = [].concat(Array.from(queue), Array.from(retry), Array.from(changed));
+            queue = new Set();
+            retry = new Set();
+            changed = new Set();
+            pass(q);
+            // (what Gplex itself just changed is not news)
+            mo.takeRecords();
+        };
+        // the parts that had no size yet (a dialog still opening, a screen still loading), tried again for half a minute; one
+        // shown later by a change to a box round it (its class, style or hidden) is tried with that box
+        // and every part looked at again every 3 seconds for that half minute: Google's own styles come in after its parts (a
+        // pill drawn square at first, rounded a moment later, with nothing of the part itself changed)
+        let n = 0;
+        const tries = setInterval(function() {
+            if (++n > 30) {
+                clearInterval(tries);
+                return;
+            }
+            if (n % 3 === 0) {
+                done = new WeakSet();
+                queue.add(root);
+            }
+            if (retry.size || queue.size || changed.size) {
+                flush();
+            }
+        }, 1000);
+        pass([root]);
+        mo.observe(root, { childList: true, subtree: true, attributes: true,
+            attributeFilter: ["class", "style", "hidden", "aria-selected", "aria-current", "aria-checked", "aria-hidden", "src"].concat(MARKS) });
+        root.ugfSkinStop = stop;
+        return stop;
+    }
+    // (9.1.4) a whole screen of Google's in the era's look (on, era) or back as Google's (off): its own style and the html
+    // marker gplex-skin, which the rules need; logo, the period's product logo for Google's bar ("" none)
+    function ugfDvSkinPage(era, logo) {
+        const html = document.documentElement;
+        const st = document.getElementById("ugf-dv-skin-page");
+        if (!era) {
+            if (ugfDvSkinPage.stop) {
+                ugfDvSkinPage.stop();
+                ugfDvSkinPage.stop = null;
+            }
+            html.removeAttribute("gplex-skin");
+            if (st) {
+                st.remove();
+            }
+            return;
+        }
+        if (ugfDvSkinPage.stop || !document.body) {
+            return;
+        }
+        const style = document.createElement("style");
+        style.id = "ugf-dv-skin-page";
+        style.textContent = ugfDvSkinCss("html[gplex-skin]", era, logo || "");
+        (document.head || html).appendChild(style);
+        html.setAttribute("gplex-skin", era);
+        ugfDvSkinPage.stop = ugfDvSkin(document.body, era, false);
+    }
+    // (9.1.4) Meet's screens left as Google's that get the light skin: Calls (?calling=1), and the screens with a "Return to home
+    // screen" (a wrong code's "Check your meeting code", a meeting that has ended or been left); never the pre-join screen or a call.
+    // Asked on every tick, not once a screen: "You left the meeting" is on the meeting's own address, and Rejoin starts the call
+    // there again. The button found is kept, so the screen costs one look a tick while it stands.
+    function ugfMeetSkinWanted() {
+        if (/[?&]calling=1(&|$)/.test(window.location.search || "")) {
+            return true;
+        }
+        const back = function(b) {
+            return !!b && b.isConnected && !ugfMeetMine(b) && /^\s*return to home screen\s*$/i.test(b.textContent || "") && ugfDvShown(b);
+        };
+        if (!back(ugfMeetSkinWanted.btn)) {
+            ugfMeetSkinWanted.btn = Array.prototype.find.call(document.querySelectorAll("button, [role=button], a"), back) || null;
+        }
+        return !!ugfMeetSkinWanted.btn;
+    }
+    // (9.1.4) a box of Google's on Meet's home that may be kept under the period page when it comes up unasked: a notice
+    // (ugfDvNotice), or a card about notifications (2026's "Receive desktop notifications from Meet"), by its own name or
+    // heading. Never one with a call's buttons (a ringing call of Meet's Calls comes up on the home too: it must be seen) or
+    // with anything to fill in.
+    function ugfMeetPromo(d) {
+        const btns = Array.prototype.map.call(d.querySelectorAll("button, [role=button]"), ugfDvText);
+        if (btns.some(function(t) {
+            return /\b(answer|decline|accept|reject|ignore|join|pick up|hang up|call back|end call)\b/i.test(t);
+        }) || btns.length > 3 || d.querySelector("input:not([type=hidden]), textarea, [contenteditable]:not([contenteditable=false]), video")) {
+            return false;
+        }
+        const head = d.querySelector("h1, h2, h3, [role=heading]");
+        const name = (d.getAttribute("aria-label") || "") + " " + (head ? head.textContent : "");
+        if (/\b(call|calling|ringing|incoming|invit)/i.test(name)) {
+            return false;
+        }
+        return ugfDvNotice(d) || /\bnotifications?\b/i.test(name);
+    }
     function ugfMeetStart() {
         // (8.39) Meet's home as it looked in the layout's years, drawn over Google's page, which keeps working underneath: the
         // 2017 clock on a photo (2017, 2018), the 2018-2019 header on artwork (2018M), the same in Google Material (2019), and for
@@ -66650,6 +70542,8 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         let page = null;
         let gaveUp = "";
         let logged = where();
+        // (9.1.4) ticks in a row without a screen that gets the light skin
+        let skinMiss = 0;
         ugfAppVeil("Meet", function() {
             return ugfMeetHome() && !page && gaveUp !== where();
         });
@@ -66659,7 +70553,25 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             const path = where();
             if (logged !== path) {
                 logged = path;
+                // (9.1.4) another screen: its skin, if any, is decided again
+                ugfDvSkinPage("");
+                skinMiss = 2;
                 say(ugfMeetHome() ? drawing() : notDrawn());
+            }
+            // (9.1.4) Calls and the screens with "Return to home screen" are left as Google's: in the era's light skin, only while
+            // that screen stands (looked at every tick; off after a second without it: a call started again on the same address,
+            // Rejoin, is Google's own, untouched)
+            if (!ugfMeetHome() && ugfMeetSkinWanted()) {
+                skinMiss = 0;
+                if (!ugfDvSkinPage.stop) {
+                    say(path + " is left as Google's, in the period's type and corners");
+                }
+                ugfDvSkinPage(era, era === "h15" ? "" : ugfMeetArt().logo);
+            } else if (++skinMiss >= 2 || ugfMeetHome()) {
+                if (ugfDvSkinPage.stop) {
+                    say(path + (ugfMeetHome() ? "" : " (a meeting)") + ": Google's own look, no period skin");
+                }
+                ugfDvSkinPage("");
             }
             if (!ugfMeetHome()) {
                 gaveUp = "";
@@ -67139,6 +71051,8 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
         const myTitle = era === "h15" ? "Google Hangouts" : "Meet";
         let gTitle = document.title;
         const state = { rows: [], sig: "", at: Date.now(), readAt: 0, shown: [], seen: [], today: false, found: 0, said: false };
+        // (9.1.4) Google's boxes kept under the page (came up unasked), and the skins of the ones lifted over it
+        state.kept = [];
         const list = shell.querySelector(".list");
         const scrim = shell.querySelector(".scrim");
         // the row the focus starts on, the meeting on now or else the first; (8.40) on Hangouts' page, the one that scrolls,
@@ -67203,7 +71117,32 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
             when();
             // (8.39) Google's dialogs (Settings, a meeting for later) come up above the page, as Drive's do; (8.40) up while
             // ugfDvUp says so, each said as it comes up and as it closes (fades or is put away, too)
-            ugfDvRevealAll("gplex-meet", ugfMeetMine, state.shown);
+            // (9.1.4) a box of Google's that came up unasked and does not hold the page (2026's "Receive desktop notifications
+            // from Meet" card, Material 3, which no period page had) is kept under the period's page until it goes, never
+            // answered; one the user asked for (Settings, Feedback, a meeting's Join: ugfDvActed, 10 seconds) is shown as before.
+            // A box set aside with Escape (state.kept, ugfAside) stays there too
+            const acted = ugfDvActed(ugfMeetMine);
+            state.kept = state.kept.filter(function(d) {
+                return d.isConnected && ugfDvUp(d);
+            });
+            document.querySelectorAll("[role=dialog], [role=alertdialog]").forEach(function(d) {
+                // (narrowed to notices and notification cards, ugfMeetPromo: any other box is shown as before)
+                if (!ugfMeetMine(d) && state.shown.indexOf(d) < 0 && state.kept.indexOf(d) < 0 && Date.now() - acted > 10000 && ugfDvUp(d) &&
+                    !ugfDvModal(d, ugfMeetMine) && ugfMeetPromo(d)) {
+                    state.kept.push(d);
+                    say("Google's box " + JSON.stringify(ugfDvText(d).slice(0, 60)) + " came up unasked: kept under the page, not answered");
+                }
+            });
+            ugfDvRevealAll("gplex-meet", ugfMeetMine, state.shown, function(d) {
+                return state.kept.indexOf(d) < 0 && ugfDvUp(d);
+            });
+            // (9.1.4) the ones lifted over the page (the microphone and camera question behind Settings, Settings itself) in
+            // the era's look
+            state.shown.forEach(function(d) {
+                if (!d.hasAttribute("ugf-dv-skin")) {
+                    ugfDvSkin(d, era, true);
+                }
+            });
             const said = function(list, others, what) {
                 list.forEach(function(d) {
                     if (others.indexOf(d) < 0) {
@@ -67318,6 +71257,13 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                 dialog(false);
             } else if (a === "continue") {
                 proceed();
+            } else if (a === "settings" && aside().length) {
+                // (9.1.4) Google's question set aside with Escape is still up on Google's side, holding its page: Settings
+                // shows it again (pressing Google's Settings under it would do nothing)
+                state.kept = state.kept.filter(function(d) {
+                    return !d.ugfAside;
+                });
+                update();
             } else if (a === "settings" || a === "feedback") {
                 ugfDvPress(a === "settings" ? ugfMeetSettingsButton() : ugfMeetFeedbackButton());
             } else if (a === "row") {
@@ -67328,6 +71274,64 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
                 }
             }
         };
+        // (9.1.4) Escape on a box of Google's lifted over the page that holds Google's page (a modal one) and that Google does
+        // not close itself: 2026's "Do you want people to see and hear you in the meeting?", which Settings brings up first and
+        // which only a choice of microphone and camera answers. It was a trap: the period page could not be had back without
+        // answering it. Now Escape sets it aside, unanswered: under the page (state.kept), the focus taken off it, and no key
+        // reaches it while it is there. Settings shows it again. A box Google closes on Escape (its Settings) just closes.
+        const aside = function() {
+            return state.kept.filter(function(d) {
+                return d.ugfAside && d.isConnected;
+            });
+        };
+        const keyGuard = function(ev) {
+            if (!shell.isConnected) {
+                return;
+            }
+            const t = ev.target && ev.target.closest ? ev.target : null;
+            if (t && aside().some(function(d) {
+                return d.contains(t);
+            })) {
+                // (a key on a box set aside, where Google's focus went back: it must not answer it)
+                ev.preventDefault();
+                ev.stopPropagation();
+                if (t.blur) {
+                    t.blur();
+                }
+                focusFirst();
+                return;
+            }
+            if (ev.type !== "keydown" || (ev.key !== "Escape" && ev.key !== "Esc")) {
+                return;
+            }
+            const held = state.shown.filter(function(d) {
+                return ugfDvModal(d, ugfMeetMine);
+            });
+            if (held.length) {
+                setTimeout(function() {
+                    held.forEach(function(d) {
+                        if (d.isConnected && ugfDvUp(d) && state.kept.indexOf(d) < 0) {
+                            d.ugfAside = true;
+                            state.kept.push(d);
+                            say("Google's question " + JSON.stringify(ugfDvText(d).slice(0, 60)) + " set aside with Escape, not answered: Settings shows it again");
+                            const f = document.activeElement;
+                            if (f && d.contains(f) && f.blur) {
+                                f.blur();
+                            }
+                            // (Google hid the rest of its page, the period page with it, from screen readers while it asked)
+                            if (shell.getAttribute("aria-hidden") === "true") {
+                                shell.removeAttribute("aria-hidden");
+                            }
+                            update();
+                            focusFirst();
+                        }
+                    });
+                }, 400);
+            }
+        };
+        ["keydown", "keypress", "keyup"].forEach(function(t) {
+            window.addEventListener(t, keyGuard, true);
+        });
         shell.addEventListener("click", function(ev) {
             const el = ev.target.closest("[data-a]");
             if (ev.target.closest("input")) {
@@ -67452,6 +71456,7 @@ html[layout="2019"] #ugf-gmail[chrome="m2018"] #ugf-gmail-tabs .tab.active svg {
 html[gplex-meet], html[gplex-meet] body { overflow: hidden !important; }
 html[gplex-meet] body > [ugf-dv-up] { z-index: 2147483100 !important; }
 html[gplex-dv-reveal] #ugf-meet { display: none !important; }
+${ugfDvSkinCss("html[gplex-meet]", era) /* (9.1.4) Google's dialogs lifted over the page in the era's look */}
 html[gplex-meet] #ugf-gmail-accfence { z-index: 2147483600 !important; }
 html[gplex-meet] #ugf-gmail-accmenu, html[gplex-meet] #ugf-gmail-appsmenu { z-index: 2147483601 !important; text-align: left; }
 html[gplex-meet] #ugf-gmail-accmenu a, html[gplex-meet] #ugf-gmail-appsmenu a { text-decoration: none; }
@@ -67639,6 +71644,9 @@ html[gplex-meet] #ugf-gmail-accmenu a, html[gplex-meet] #ugf-gmail-appsmenu a { 
         // (8.39) Chat is a single-page app: follow its address, drawing on Home and the conversations only
         const tick = function() {
             const path = where();
+            // (9.1.4) the screens Gplex does not draw (Mentions, Starred, search ...) are left as Google's in the era's light
+            // skin: its type and corners, no Gemini, no side panel; Hangouts Chat's logo in Google's bar (2017-2019), none before
+            ugfDvSkinPage(ugfChatScreen() ? "" : era, era === "hc17" || era === "hc19" ? ugfChatArt().logo : "");
             if (!ugfChatScreen()) {
                 if (page) {
                     page.undo();
@@ -68139,11 +72147,13 @@ html[gplex-meet] #ugf-gmail-accmenu a, html[gplex-meet] #ugf-gmail-appsmenu a { 
         return out;
     }
     // press one of Google's controls; a dialog or menu it opens is lifted above Gplex's page until it closes
-    function ugfChatPress(el, onPopup) {
+    function ugfChatPress(el, onPopup, near) {
         if (!el) {
             return false;
         }
         const before = ugfChatPopups();
+        // (9.1.4) where Gplex's control is, read before Gplex's own menu (if it was in one) closes
+        const at = near && near.getBoundingClientRect ? near.getBoundingClientRect() : null;
         ugfDvPress(el);
         ugfDvWait(function() {
             let hit = null;
@@ -68153,13 +72163,102 @@ html[gplex-meet] #ugf-gmail-accmenu a, html[gplex-meet] #ugf-gmail-appsmenu a { 
             return hit;
         }, 2500).then(function(p) {
             if (p) {
-                ugfDvReveal(p.closest("[role=dialog], [role=alertdialog]") || p);
+                // (9.1.4) a dialog (Settings) is lifted as before, with its scrim; a menu (status, Help, New chat) alone, its
+                // own box and nothing round it: the Help menu's top-level box is Google's whole header, which came up with it.
+                // Both in the era's look, a menu under the control that opened it (Google puts it under its own, elsewhere)
+                const era = document.documentElement.getAttribute("gplex-chat") || "";
+                const dlg = p.closest("[role=dialog], [role=alertdialog]");
+                if (dlg) {
+                    const stop = ugfDvSkin(dlg, era, true);
+                    ugfDvReveal(dlg, stop);
+                } else {
+                    const box = ugfChatSurface(p);
+                    const stop = ugfDvSkin(box, era, true);
+                    ugfDvReveal(box, function() {
+                        stop();
+                        box.style.removeProperty("translate");
+                    }, null, "gplex-chat");
+                    if (at && at.width) {
+                        ugfChatPlace(box, at);
+                        setTimeout(function() {
+                            ugfChatPlace(box, at);
+                        }, 300);
+                    }
+                    // (9.1.4) and what it opens next, outside its box (Do not disturb's durations, the people New chat finds)
+                    ugfChatFollow(p, box, before, era);
+                }
                 if (onPopup) {
                     onPopup(p);
                 }
             }
         });
         return true;
+    }
+    // (9.1.4) the box a menu of Google's is drawn in: the menu and the boxes round it of its very size (its surface, its shadow)
+    function ugfChatSurface(p) {
+        let box = p;
+        const r = p.getBoundingClientRect();
+        while (box.parentElement && box.parentElement !== document.body && box.parentElement !== document.documentElement) {
+            const q = box.parentElement.getBoundingClientRect();
+            if (Math.abs(q.left - r.left) > 2 || Math.abs(q.top - r.top) > 2 || Math.abs(q.width - r.width) > 2 || Math.abs(q.height - r.height) > 2) {
+                break;
+            }
+            box = box.parentElement;
+        }
+        return box;
+    }
+    // (9.1.4) a menu shown alone (first, in its box) is clipped to that box: a popup it opens next (a submenu, Do not disturb's
+    // durations; the list of people New chat finds as Gplex's field types) is in another box and was clipped away. While the
+    // menu is up, each new one is shown alone too, in the era's look, moved as far as the menu was (Google places it by the
+    // menu's old place); a dialog it opens is lifted whole, as ugfChatPress lifts one
+    function ugfChatFollow(first, box, before, era) {
+        const known = before.slice();
+        known.push(first);
+        const watch = setInterval(function() {
+            if (!first.isConnected || !ugfDvShown(first)) {
+                clearInterval(watch);
+                return;
+            }
+            ugfChatPopups().forEach(function(p) {
+                if (known.indexOf(p) > -1 || box.contains(p) || p.closest("[ugf-dv-alone], [ugf-dv-up]:not([ugf-dv-up=alone]), #ugf-chat")) {
+                    return;
+                }
+                known.push(p);
+                const dlg = p.closest("[role=dialog], [role=alertdialog]");
+                if (dlg) {
+                    const stop = ugfDvSkin(dlg, era, true);
+                    ugfDvReveal(dlg, stop);
+                    return;
+                }
+                const sub = ugfChatSurface(p);
+                const stop = ugfDvSkin(sub, era, true);
+                ugfDvReveal(sub, function() {
+                    stop();
+                    sub.style.removeProperty("translate");
+                }, null, "gplex-chat");
+                const t = box.style.getPropertyValue("translate");
+                if (t) {
+                    sub.style.setProperty("translate", t, "important");
+                }
+            });
+        }, 120);
+    }
+    // (9.1.4) a menu of Google's moved under Gplex's control (at, its place), kept in the window
+    function ugfChatPlace(box, at) {
+        if (!box.isConnected) {
+            return;
+        }
+        box.style.removeProperty("translate");
+        const b = box.getBoundingClientRect();
+        let x = at.left;
+        let y = at.bottom + 2;
+        if (x + b.width > window.innerWidth - 8) {
+            x = Math.max(8, at.right - b.width);
+        }
+        if (y + b.height > window.innerHeight - 8) {
+            y = Math.max(8, at.top - b.height - 2);
+        }
+        box.style.setProperty("translate", Math.round(x - b.left) + "px " + Math.round(y - b.top) + "px", "important");
     }
     // (8.40) a screen of Chat by its address, after the /u/<n> of the account in use (the page loads it anew)
     function ugfChatGo(path) {
@@ -68188,7 +72287,8 @@ html[gplex-meet] #ugf-gmail-accmenu a, html[gplex-meet] #ugf-gmail-appsmenu a { 
         return hit || ugfChatAll("button[data-is-fab=true]")[0] || null;
     }
     // Google's "New chat", with the words typed so far put into its box
-    function ugfChatNewChat(text) {
+    function ugfChatNewChat(text, near) {
+        // (9.1.4) near: Gplex's control, which the menu opens under
         return ugfChatPress(ugfChatNewChatButton(), function(p) {
             const input = p.querySelector("input:not([type=hidden]), [contenteditable=true]");
             if (input && text && input.nodeName === "INPUT") {
@@ -68865,13 +72965,14 @@ html[gplex-meet] #ugf-gmail-accmenu a, html[gplex-meet] #ugf-gmail-appsmenu a { 
                     }
                 }
             } else if (a === "new") {
-                ugfChatNewChat("");
+                // (9.1.4) Google's menus open under Gplex's control (el)
+                ugfChatNewChat("", el);
             } else if (a === "settings") {
-                ugfChatPress(ugfChatGoogle(/^settings$/i));
+                ugfChatPress(ugfChatGoogle(/^settings$/i), null, el);
             } else if (a === "help") {
-                ugfChatPress(ugfChatGoogle(/^(support|help)$/i));
+                ugfChatPress(ugfChatGoogle(/^(support|help)$/i), null, el);
             } else if (a === "status") {
-                ugfChatPress(S.status && S.status.el);
+                ugfChatPress(S.status && S.status.el, null, el);
             } else if (a === "convmenu") {
                 ugfChatPress(c && ugfChatConvMenu(c));
             } else if (a === "send") {
@@ -68999,6 +73100,13 @@ html[gplex-meet] #ugf-gmail-accmenu a, html[gplex-meet] #ugf-gmail-appsmenu a { 
                 paintMain(true);
             }
         });
+        // (9.1.4) Escape closes the Hangouts menu wherever the focus is (only a click toggled it)
+        window.addEventListener("keydown", function(ev) {
+            const m = shell.querySelector(".menu");
+            if (ev.key === "Escape" && m && !m.hidden) {
+                m.hidden = true;
+            }
+        }, true);
         // keys typed into Gplex's page stay out of Google's shortcuts
         ["keydown", "keypress", "keyup"].forEach(function(k) {
             shell.addEventListener(k, function(ev) {
@@ -69160,9 +73268,18 @@ html[gplex-meet] #ugf-gmail-accmenu a, html[gplex-meet] #ugf-gmail-appsmenu a { 
         });
         c.push("html[gplex-chat], html[gplex-chat] body { overflow: hidden !important; }");
         c.push("html[gplex-chat] body > [ugf-dv-up] { z-index: 2147483100 !important; }");
+        // (9.1.4) Google's reset rule (abbr, address, ..., div, a, span ...) gives every tag of the page Google Sans: Gplex set
+        // its type on #ugf-chat alone, so the whole Talk page, Hangouts' strings and Gplex's account and apps menus were in
+        // Google's. They take their own again; any rule of Gplex's own (a class at least) still wins over this one
+        c.push("html body :where(" + H + ", #ugf-gmail-accmenu, #ugf-gmail-appsmenu) :where(*) { font-family: inherit; }");
+        // (9.1.4) Google's menus and dialogs lifted over the page in the era's look (ugfDvSkin)
+        c.push(ugfDvSkinCss("html[gplex-chat]", era));
         c.push("html[gplex-dv-reveal] " + H + " { display: none !important; }");
         c.push("html[gplex-chat] #ugf-gmail-accfence { z-index: 2147483600 !important; } html[gplex-chat] #ugf-gmail-accmenu, html[gplex-chat] #ugf-gmail-appsmenu { z-index: 2147483601 !important; text-align: left; }");
         c.push("html[gplex-chat] #ugf-gmail-accmenu a, html[gplex-chat] #ugf-gmail-appsmenu a { text-decoration: none; }");
+        // (9.1.4) Google's own font rules reached the parts of these menus (Google Sans on the name, address and links): each
+        // part takes the menu's font, the one of its period
+        c.push("html[gplex-chat] #ugf-gmail-accmenu *, html[gplex-chat] #ugf-gmail-appsmenu * { font-family: inherit !important; }");
         const font = era === "gt07" ? "13px Arial, sans-serif" : "14px Roboto, Arial, sans-serif";
         c.push(H + " { position: fixed; inset: 0; z-index: 2147483000; display: flex; flex-direction: column; background: #fff; color: #212121; font: " + font + "; text-align: left; overflow: hidden; outline: none; }");
         add("*", "box-sizing: border-box;");
@@ -69499,8 +73616,9 @@ html[gplex-meet] #ugf-gmail-accmenu a, html[gplex-meet] #ugf-gmail-appsmenu a { 
     // (/u/<n>/create, where sites.new goes), the template gallery (the home's address with ?tgif=c, which the help pages give for
     // it), published sites and settings stay Google's
     function ugfSitesHome() {
-        return window.location.host === "sites.google.com" && /^\/(u\/\d+\/?|(u\/\d+\/)?new\/?)?$/.test(window.location.pathname || "/") &&
-            !/[?&]tgif=c/.test(window.location.search || "");
+        // (9.1.4) with ?tgif=c too (the template gallery's address on Google's help pages): Google now shows its home there, the
+        // gallery folded, and it was left as today's page
+        return window.location.host === "sites.google.com" && /^\/(u\/\d+\/?|(u\/\d+\/)?new\/?)?$/.test(window.location.pathname || "/");
     }
     function ugfSitesWhere() {
         return ugfSitesHome() ? "on the home, waiting for Google's list" : (window.location.pathname || "/") + (window.location.search || "") + " is not the home, left as Google's";
@@ -70648,7 +74766,9 @@ ${H} .dsep { height: 1px; background: #e0e0e0; margin: 8px 0; }
             });
         };
         return [].filter.call((document.querySelector("#gvPageRoot, .gv_root") || document.body).getElementsByTagName("*"), function(el) {
-            return (/^gv-\S*thread\S*item/i.test(el.tagName) || el.matches(like) || when(el)) && !el.closest(H.notList) && ugfVoiceSeen(el);
+            // (9.1.4) not Google's "Send new message" button (div.threads-button.gv-clickable-list-item, a 'list-item' by class): taken
+            // for a row, it kept an empty Messages list from ever counting as empty, and today's Voice showed
+            return (/^gv-\S*thread\S*item/i.test(el.tagName) || el.matches(like) || when(el)) && !el.closest(H.notList) && !el.closest(H.newMsg.join(", ")) && ugfVoiceSeen(el);
         }).length;
     }
     // the conversation or voicemail open on the right
@@ -72696,6 +76816,12 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
         let said = "";
         // a contact handed to Google's own editor: Gplex stays away until the address changes or the editing is over
         let handed = null;
+        // (9.1.4) F5/F6: whatever Gplex leaves as Google's here (making or editing a contact, Merge & fix, Trash, Import, a page
+        // given up on) was today's Material 3 in full: it gets the period's skin, taken off while Gplex's own page is drawn
+        const skinYear = ugfContactsYear(era);
+        setInterval(function() {
+            ugfPeriodSkin(page ? 0 : skinYear);
+        }, 200);
         ugfAppVeil("Contacts", function() {
             return !!ugfContactsView() && !page && !gaveUpAt && !handed && !ugfContactsEditing();
         });
@@ -72787,6 +76913,77 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
         tick();
         setInterval(tick, 400);
     }
+    // (9.1.4) Google's side panel beside the list ("Add birthdays", with a person and a button on each row, shown while the list
+    // still loads): its rows carry data-contact-id (the list's carry data-id), and the panel round its info popup
+    // (#add-birthday-widget-info-popup) is the highest box under the page's main part that holds none of the list's columns
+    function ugfContactsAside(el) {
+        if (el.closest("[data-contact-id]")) {
+            return true;
+        }
+        const now = Date.now();
+        if (!ugfContactsAside.at || now - ugfContactsAside.at > 250) {
+            ugfContactsAside.at = now;
+            ugfContactsAside.boxes = [];
+            document.querySelectorAll("[id*='birthday' i], [data-tooltip-id*='birthday' i]").forEach(function(m) {
+                let box = m;
+                while (box.parentElement && box.parentElement !== document.body && !box.parentElement.matches("main, [role=main]") &&
+                    !box.parentElement.querySelector("[id$='-column'], [role=columnheader], [aria-describedby*='-column'], a[href*='/person/']")) {
+                    box = box.parentElement;
+                }
+                if (box !== m && ugfContactsAside.boxes.indexOf(box) < 0) {
+                    ugfContactsAside.boxes.push(box);
+                }
+            });
+        }
+        return ugfContactsAside.boxes.some(function(b) {
+            return b.contains(el);
+        });
+    }
+    // (9.1.4) F2: a search that found nothing: Google's page has only its headings and a line saying so ("No results in your
+    // contacts"), with no rows, no column headers and no empty-list picture; believed once that has stood 1.5 s (Gplex waited
+    // for a list that never came and left today's page after 20 s)
+    function ugfContactsNoHits(view) {
+        const heads = Array.prototype.filter.call(document.querySelectorAll("main [role=heading], [role=main] [role=heading], main h1, main h2"), ugfContactsListed);
+        if (view.v !== "search" || !heads.length || ugfContactsRowEls().rows.length || ugfContactsHeads().length) {
+            ugfContactsNoHits.since = 0;
+            return false;
+        }
+        ugfContactsNoHits.since = ugfContactsNoHits.since || Date.now();
+        return Date.now() - ugfContactsNoHits.since > 1500;
+    }
+    // (9.1.4) the year of a look, for the period skin of what Gplex leaves as Google's
+    function ugfContactsYear(era) {
+        return { c2004: 2005, c2007: 2009, c2010: 2010, c2011: 2012, c2013: 2013, c2015: 2015, c2017: 2017, c2018: 2019 }[era] || 2013;
+    }
+    // (9.1.4) F8: Google's Settings button opens a small menu (Undo changes, More settings) that stayed hidden under the period
+    // page, so Settings did nothing: its More settings, the settings dialog the period's Settings opened, is pressed for the user
+    // (and raised above the page in the period's skin)
+    async function ugfContactsSettings() {
+        const b = ugfContactsFind(/^settings( menu)?$/i);
+        if (!b) {
+            console.log("[Gplex] Contacts: no Settings on Google's page");
+            return;
+        }
+        ugfDvPress(b);
+        const it = await ugfDvWait(function() {
+            return ugfDvMenuItem(/^(more )?settings$/i);
+        }, 2000);
+        if (it) {
+            ugfDvPress(it);
+        } else {
+            ugfDvCloseMenus();
+            console.log("[Gplex] Contacts: no More settings in Google's Settings menu");
+        }
+    }
+    // (9.1.4) F4: Gplex pressing Google's control to go somewhere (a contact's row, a row's checkbox, a place in its menu) or to
+    // star is not the user asking for a dialog: ugfDvPress counts every press but a plain link's, and for 10 s after opening a
+    // contact from the list any dialog that came up unasked ("Choose a picture") was raised over the period page
+    function ugfContactsQuiet(el) {
+        const at = ugfDvActed.at;
+        const done = ugfDvPress(el);
+        ugfDvActed.at = at;
+        return done;
+    }
     // (8.40) how long Google's app may take to show a list or a contact before Gplex leaves its page alone (a slow line can take well over 8 s)
     function ugfContactsWait() {
         return 20000;
@@ -72854,6 +77051,11 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
     }
     // (8.40) on show in Google's list area: not its bar, its menu of places, its search or a dialog
     function ugfContactsListed(el) {
+        // (9.1.4) not in Google's side panel of suggestions ("Add birthdays"): its people, some not contacts at all, were drawn
+        // as the list's first rows, and pressing one raised Google's "Update birthday" dialog
+        if (ugfContactsAside(el)) {
+            return false;
+        }
         return ugfContactsShown(el) && !el.closest("[role=banner], header, [role=navigation], nav, [role=search], [role=dialog], [role=alertdialog], [role=menu]");
     }
     // words as shown, without the direction marks Google puts round phone numbers
@@ -72899,6 +77101,9 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
     function ugfContactsReady(view) {
         if (view.v === "person") {
             return !!ugfContactsHead();
+        }
+        if (ugfContactsNoHits(view)) {   // (9.1.4) F2
+            return true;
         }
         if (ugfContactsRows().rows.length || ugfContactsEmpty()) {
             return true;
@@ -73012,6 +77217,17 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
                     return ugfContactsPictures(box).length;
                 }));
             }
+        });
+        // (9.1.4) a part of a row inside Google's row box (data-id="c<digits>", one row high): the whole box. That box holds the
+        // row's checkbox, which stops the climb in ugfContactsBox, so the part with the picture and name and the part with the
+        // address were two rows ("1 - 15 of 11": the address alone as a second contact, and two contacts of one name as one)
+        [by.cells, by.role, by.links, by.pictures].forEach(function(list) {
+            list.forEach(function(el, i) {
+                const up = el.parentElement && el.parentElement.closest("[data-id]");
+                if (up && /^(?:people\/)?c\d+$/.test(up.getAttribute("data-id") || "") && up.getBoundingClientRect().height < 100) {
+                    list[i] = up;
+                }
+            });
         });
         const rows = [];
         [by.cells, by.role, by.links, by.pictures].forEach(function(list) {
@@ -73363,7 +77579,7 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
             // (8.39) its address only when the link did nothing at all: not once the user has gone on, nor for a newer place asked for
             const from = window.location.href;
             const turn = ugfContactsGo.turn = (ugfContactsGo.turn || 0) + 1;
-            ugfDvPress(a);
+            ugfContactsQuiet(a);   // (9.1.4) F4: going to a place is not asking for a dialog
             setTimeout(function() {
                 const now = window.location.pathname.replace(/^\/u\/\d+/, "").replace(/\/+$/, "") || "/";
                 if (turn === ugfContactsGo.turn && window.location.href === from && now !== (path.replace(/\/+$/, "") || "/")) {
@@ -73672,7 +77888,16 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
             if (mag && (era === "c2017" || era === "c2018")) {
                 mag.insertAdjacentHTML("afterbegin", ugfTT('<span class="mag">' + ic("search", 24) + "</span>"));
             }
+            // (9.1.4) F7: the 2010 box of Mail, Contacts and Tasks has the class apps, which ugfNtMenus takes for the apps launcher
+            // (it opened the 2015 apps grid and swallowed the box's own links): left out of it
+            const box10 = era === "c2010" ? shell.querySelector(".side > .apps") : null;
+            if (box10) {
+                box10.classList.remove("apps");
+            }
             ugfNtMenus(shell, era === "c2018");
+            if (box10) {
+                box10.classList.add("apps");
+            }
         };
         // ---- the places on the left
         const navHtml = function() {
@@ -74155,7 +78380,8 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
                 })[0];
                 const pic = ugfContactsPictures(g)[0];
                 const tag = pic && pic.closest("[aria-label]:not([role=checkbox]), [role=button], [role=link]");
-                ugfDvPress(g.querySelector("a[href*='/person/']") || cell && (cell.querySelector("[aria-label]:not([role=checkbox])") || cell) || tag && g.contains(tag) && tag || g);
+                // (9.1.4) F4: opening a row is not asking for a dialog
+                ugfContactsQuiet(g.querySelector("a[href*='/person/']") || cell && (cell.querySelector("[aria-label]:not([role=checkbox])") || cell) || tag && g.contains(tag) && tag || g);
                 return;
             }
             if (r.id) {
@@ -74174,7 +78400,7 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
                 const g = await googleRow(r);
                 const box = g && g.querySelector("[role=checkbox]");
                 if (box && box.getAttribute("aria-checked") !== "true") {
-                    ugfDvPress(box);
+                    ugfContactsQuiet(box);   // (9.1.4) F4: choosing a row is not asking for a dialog (its Delete is)
                     await ugfDvSleep(60);
                 }
             }
@@ -74285,7 +78511,7 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
             } else if (a === "undo") {
                 ugfContactsAct(/^undo changes|^restore/i, "Undo changes");
             } else if (a === "settings") {
-                ugfContactsAct(/^settings$/i, "Settings");
+                ugfContactsSettings();   // (9.1.4) F8: Google's menu's More settings, not the menu itself
             } else if (a === "edit") {
                 if (ugfContactsFind(/^edit( contact)?$/i)) {
                     state.handed = true;
@@ -74294,7 +78520,10 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
                     console.log("[Gplex] Contacts: no Edit on Google's page");
                 }
             } else if (a === "star") {
-                ugfContactsAct(/^(un)?star( contact)?$/i, "Star");
+                const was = ugfDvActed.at;   // (9.1.4) F4: starring brings up no dialog, so it is not asking for one
+                ugfContactsAct(/^(un)?star( contact)?$/i, "Star").then(function() {
+                    ugfDvActed.at = was;
+                });
                 setTimeout(function() {
                     state.person = ugfContactsPerson() || state.person;
                     drawMain();
@@ -74432,12 +78661,30 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
                 document.title = myTitle;
             }
             // (8.39) Google's dialogs (a label being made, a contact being deleted, import) come up above the page, as Drive's do
-            ugfDvRevealAll("gplex-contacts", ugfContactsMine, state.shown, ugfContactsShown);
+            // (9.1.4) F4: and only those the user asked for (Gplex pressed one of Google's controls for them, or they pressed in a
+            // raised box, in the last 10 seconds): one that came up unasked ("Choose a picture", a suggestion's dialog) stays under
+            // the page for as long as it is up (a notice is hushed, as Classroom's are); a raised one has the period's skin
+            const asked = Date.now() - ugfDvActed(ugfContactsMine) < 10000;
+            state.unasked = (state.unasked || []).filter(function(d) {
+                return d.isConnected && ugfContactsShown(d);
+            });
+            if (!asked) {
+                document.querySelectorAll("[role=dialog], [role=alertdialog]").forEach(function(d) {
+                    if (!ugfContactsMine(d) && state.shown.indexOf(d) < 0 && state.unasked.indexOf(d) < 0 && ugfContactsShown(d) &&
+                        !(ugfDvModal(d, ugfContactsMine) && ugfDvNotice(d))) {
+                        state.unasked.push(d);
+                    }
+                });
+            }
+            ugfDvRevealAll("gplex-contacts", function(el) {
+                return ugfContactsMine(el) || state.unasked.indexOf(el) > -1;
+            }, state.shown, ugfContactsShown, true);
             const v = ugfContactsView();
             if (v && v.k !== state.view.k && (!state.pend || state.pend.k !== v.k)) {
                 state.pend = v;
                 state.pendAt = Date.now();
                 ugfContactsReady.since = 0;
+                ugfContactsNoHits.since = 0;   // (9.1.4) F2: a second search is not "found nothing" by the first one's clock
             }
             if (state.pend) {
                 if (ugfContactsReady(state.pend)) {
@@ -74536,6 +78783,10 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
         return shared.join("\n") + `
 html[gplex-contacts], html[gplex-contacts] body { overflow: hidden !important; }
 html[gplex-contacts] body > [ugf-dv-up] { z-index: 2147483100 !important; }
+/* (9.1.4) a notice kept off the page stays hidden; Google's dialogs raised over the page (and its whole page, when shown) in the period's skin */
+html[gplex-contacts] [ugf-dv-hush=gplex-contacts]:not([ugf-dv-up]) { visibility: hidden !important; }
+${ugfPeriodSkinCss("html[gplex-contacts] :is([ugf-dv-up], [ugf-dv-alone])", ugfContactsYear(era))}
+${ugfPeriodSkinCss("html[gplex-contacts][gplex-dv-reveal] body", ugfContactsYear(era))}
 html[gplex-dv-reveal] #ugf-contacts { display: none !important; }
 html[gplex-contacts] #ugf-gmail-accfence { z-index: 2147483600 !important; }
 html[gplex-contacts] #ugf-gmail-accmenu, html[gplex-contacts] #ugf-gmail-appsmenu { z-index: 2147483601 !important; text-align: left; }
@@ -74555,6 +78806,13 @@ html[gplex-contacts] #ugf-gmail-accmenu a, html[gplex-contacts] #ugf-gmail-appsm
 #ugf-contacts .ct-pop { position: fixed; z-index: 5; background: #fff; border: 1px solid #ccc; box-shadow: 0 2px 4px rgba(0,0,0,.2); padding: 4px 0; min-width: 160px; }
 #ugf-contacts .ct-pop .mi2 { padding: 5px 16px 5px 24px; white-space: nowrap; cursor: pointer; }
 #ugf-contacts .ct-pop .mi2:hover { background: #eee; }
+/* (9.1.4) the Material looks' menus: no border, a raised shadow, 2px corners (4px from 2019), taller rows */
+#ugf-contacts[era="c2015"] .ct-pop, #ugf-contacts[era="c2017"] .ct-pop { border: 0; border-radius: 2px; box-shadow: 0 2px 10px rgba(0,0,0,.2); padding: 8px 0; font: 13px Roboto, arial, sans-serif; }
+#ugf-contacts[era="c2015"] .ct-pop .mi2, #ugf-contacts[era="c2017"] .ct-pop .mi2 { padding: 0 24px; line-height: 32px; color: #212121; }
+#ugf-contacts[era="c2015"] .ct-pop .mi2:hover, #ugf-contacts[era="c2017"] .ct-pop .mi2:hover { background: #eee; }
+#ugf-contacts[era="c2018"] .ct-pop { border: 0; border-radius: 4px; box-shadow: 0 1px 2px 0 rgba(60,64,67,.3), 0 2px 6px 2px rgba(60,64,67,.15); padding: 6px 0; font: 14px Roboto, arial, sans-serif; }
+#ugf-contacts[era="c2018"] .ct-pop .mi2 { padding: 0 16px; line-height: 32px; color: #202124; }
+#ugf-contacts[era="c2018"] .ct-pop .mi2:hover { background: #f1f3f4; }
 #ugf-contacts img.pic { width: 96px; height: 96px; object-fit: cover; display: block; }
 #ugf-contacts .tile { display: inline-flex; align-items: center; justify-content: center; color: #fff; border-radius: 50%; font-weight: 400; }
 
@@ -74939,6 +79197,12 @@ html[gplex-contacts] #ugf-gmail-accmenu a, html[gplex-contacts] #ugf-gmail-appsm
         let trying = false;
         let gaveUp = "";
         let seen = first.path;
+        // (9.1.4) CR-2: the pages Gplex's drawer leads to and leaves as Google's (Settings, Calendar, To-do, Archived classes) were
+        // today's Classroom in full: they get the period's skin (a notice on them too), off while Gplex's own page is drawn
+        const skinYear = { cr14: 2014, cr15: 2015, cr17: 2017, cr19: 2019 }[era] || 2014;
+        setInterval(function() {
+            ugfPeriodSkin(page ? 0 : skinYear);
+        }, 200);
         // (8.40) what each of Google's Classwork rows showed when first read, kept for the whole visit (ugfClassroomWork)
         const kept = new WeakMap();
         ugfAppVeil("Classroom", function() {
@@ -74980,7 +79244,7 @@ html[gplex-contacts] #ugf-gmail-accmenu a, html[gplex-contacts] #ugf-gmail-appsm
                 if (ugfClassroomWhere(era).key !== at.key) {
                     return "moved";
                 }
-                last = ugfClassroomRead(at, Date.now() - start > 6000, kept);
+                last = ugfClassroomRead(at, Date.now() - start > 5000, kept);   // (9.1.4) CR-6: 5 s, inside the veil's 6 (at 6 today's page flashed)
                 return last.ready ? last : null;
             }, 20000).then(function(data) {
                 trying = false;
@@ -75804,9 +80068,14 @@ html[gplex-contacts] #ugf-gmail-accmenu a, html[gplex-contacts] #ugf-gmail-appsm
         if (!btn) {
             return;
         }
+        const before = ugfClassroomMenuItems();   // (9.1.4) CR-1: the items already on show
         ugfDvPress(btn);
         const items = await ugfDvWait(function() {
-            const l = ugfClassroomMenuItems();
+            // (9.1.4) CR-1: only the items the press brought up: Google's sidebar is a menu always on show (Home, Calendar,
+            // Archived classes, Settings), and its items were listed in the + menu and every other one
+            const l = ugfClassroomMenuItems().filter(function(it) {
+                return before.indexOf(it) < 0;
+            });
             return l.length ? l : null;
         }, 2000);
         if (!items) {
@@ -76113,6 +80382,12 @@ html[gplex-contacts] #ugf-gmail-accmenu a, html[gplex-contacts] #ugf-gmail-appsm
                 drawer(false);
             }
         });
+        // (9.1.4) and wherever the focus is: the + menu leaves it in Google's covered menu, outside the shell
+        window.addEventListener("keydown", function(ev) {
+            if (ev.key === "Escape" && shell.isConnected && !shell.contains(ev.target)) {
+                ugfClassroomPopClose(shell, true);
+            }
+        }, true);
         // (8.39) the stream loads more posts as Google's page is scrolled: reaching the end of ours scrolls Google's
         shell.addEventListener("scroll", function() {
             if (at.kind === "stream" && shell.scrollTop + shell.clientHeight > shell.scrollHeight - 300) {
@@ -76479,6 +80754,9 @@ html[gplex-contacts] #ugf-gmail-accmenu a, html[gplex-contacts] #ugf-gmail-appsm
 html[gplex-classroom]:not([gplex-dv-reveal]), html[gplex-classroom]:not([gplex-dv-reveal]) body { overflow: hidden !important; }
 html[gplex-classroom] body > [ugf-dv-up] { z-index: 2147483100 !important; }
 html[gplex-classroom] [ugf-dv-hush=gplex-classroom]:not([ugf-dv-up]) { visibility: hidden !important; }
+/* (9.1.4) CR-5: Google's dialogs raised over the page (and its whole page, when shown) in the period's skin */
+${ugfPeriodSkinCss("html[gplex-classroom] :is([ugf-dv-up], [ugf-dv-alone])", { cr14: 2014, cr15: 2015, cr17: 2017, cr19: 2019 }[ugfClassroomEra()] || 2014)}
+${ugfPeriodSkinCss("html[gplex-classroom][gplex-dv-reveal] body", { cr14: 2014, cr15: 2015, cr17: 2017, cr19: 2019 }[ugfClassroomEra()] || 2014)}
 html[gplex-dv-reveal] #ugf-classroom { display: none !important; }
 html[gplex-classroom] #ugf-gmail-accfence { z-index: 2147483600 !important; }
 html[gplex-classroom] #ugf-gmail-accmenu, html[gplex-classroom] #ugf-gmail-appsmenu { z-index: 2147483601 !important; text-align: left; }
@@ -78437,6 +82715,8 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
     // here: the product in bold ("News", "Translate")
     function ugfNtGbar(kind, here, era) {
         const esc = ugfEsc;
+        // (9.1.4) its drop-downs
+        ugfNtMoreHook();
         const who = ugfCalWho();
         const signedIn = !!(who.name || who.email);
         if (kind === "classic") {
@@ -78463,12 +82743,13 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
             if (here === "Translate") {
                 right = '<a href="https://support.google.com/translate">Help</a>';
             } else if (signedIn) {
-                right = '<b class="who">' + esc(who.email || who.name) + "</b> | " + (era === "2010" ? '<a href="https://myaccount.google.com/">Settings</a> &#9662; | ' : '<a href="https://myaccount.google.com/">My Account</a> | ') +
+                right = '<b class="who">' + esc(who.email || who.name) + "</b> | " + (era === "2010" ? '<a href="https://myaccount.google.com/" class="setm">Settings <small>&#9662;</small></a> | ' : '<a href="https://myaccount.google.com/">My Account</a> | ') +
                     '<a href="https://accounts.google.com/Logout">Sign out</a>';
             } else {
-                right = (era === "2010" ? '<a href="https://www.google.com/preferences">Settings</a> &#9662; | ' : "") + '<a href="https://accounts.google.com/ServiceLogin">Sign in</a>';
+                right = (era === "2010" ? '<a href="https://www.google.com/preferences" class="setm">Settings <small>&#9662;</small></a> | ' : "") + '<a href="https://accounts.google.com/ServiceLogin">Sign in</a>';
             }
-            return '<div class="ugf-nt-gbar classic"><div class="left">' + left + '</div><div class="right">' + right + "</div></div>";
+            // (9.1.4) the bar's year, for its "more" drop-down
+            return '<div class="ugf-nt-gbar classic" data-era="' + esc(era || "") + '"><div class="left">' + left + '</div><div class="right">' + right + "</div></div>";
         }
         // the black bar
         const l = String(layout || "");
@@ -78611,10 +82892,131 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
     function ugfMenusRounded() {
         return ["2019", "2022"].indexOf(String(layout || "")) > -1;
     }
+    // (9.1.4) the Google bar's drop-downs: "more ▼" (2007-2010) and "More ▾" (2011-2016) were plain links with an arrow, and
+    // 2010's "Settings ▾" a link with an arrow after it; on the real bar each opened a list. The lists as the bar had them in
+    // its year (the products still there, today's addresses), with "even more »" to Google's page of all its products. A
+    // click with a key held or another button still follows the link.
+    function ugfNtMoreItems(bar, setm) {
+        const who = ugfCalWho();
+        if (setm) {
+            return [["Search settings", "https://www.google.com/preferences"],
+                who.name || who.email ? ["Google Account settings", "https://myaccount.google.com/"] : ["Web History", "https://myactivity.google.com/"]];
+        }
+        const P = {
+            Blogger: "https://www.blogger.com/", Books: "https://books.google.com/", Calendar: "https://calendar.google.com/",
+            Finance: "https://www.google.com/finance/", Groups: "https://groups.google.com/", Patents: "https://patents.google.com/",
+            Photos: "https://photos.google.com/", Products: "https://www.google.com/shopping", Scholar: "https://scholar.google.com/",
+            Translate: "https://translate.google.com/", YouTube: "https://www.youtube.com/", Sites: "https://sites.google.com/",
+            Shopping: "https://www.google.com/shopping", Videos: "https://www.google.com/videohp"
+        };
+        P[ugfDocsLabel()] = "https://docs.google.com/document/";
+        const era = bar.getAttribute("data-era") || "";
+        const lists = bar.classList.contains("dark") ? [["Translate", "Books", "Shopping", "Blogger", "Finance", "Photos", "Videos"]]
+            : era === "2007" ? [["Blogger", "Books", "Calendar", ugfDocsLabel(), "Finance", "Groups", "Patents", "Photos", "Products", "Scholar"]]
+                : [["Books", "Finance", "Translate", "Scholar"], ["YouTube", "Calendar", "Photos", ugfDocsLabel(), "Sites", "Groups"]];
+        // not the ones the bar already shows
+        const shown = Array.prototype.map.call(bar.querySelectorAll(".left a, .left b"), function(a) {
+            return a.textContent.trim();
+        });
+        const out = [];
+        lists.forEach(function(l) {
+            // (9.1.4) nor the product the page is (Translate on Translate, where the dark bar does not list it)
+            const keep = l.filter(function(n) {
+                return shown.indexOf(n) < 0 && window.location.href.indexOf(P[n]) !== 0;
+            });
+            if (keep.length) {
+                if (out.length) {
+                    out.push(null);
+                }
+                keep.forEach(function(n) {
+                    out.push([n, P[n]]);
+                });
+            }
+        });
+        out.push(null, [bar.classList.contains("dark") ? "Even more »" : "even more »", "https://www.google.com/intl/en/options/"]);
+        return out;
+    }
+    function ugfNtMoreClose() {
+        document.querySelectorAll(".ugf-nt-moremenu").forEach(function(m) {
+            m.remove();
+        });
+    }
+    function ugfNtMoreHook() {
+        if (ugfNtMoreHook.on) {
+            return;
+        }
+        ugfNtMoreHook.on = true;
+        const st = document.createElement("style");
+        st.id = "ugf-nt-more-css";
+        st.textContent = [
+            ".ugf-nt-moremenu { position: fixed; z-index: 2147483602; background: #fff; border: 1px solid; border-color: #c9d7f1 #36c #36c #a2bae7; " +
+                "font: 13px arial, sans-serif !important; padding: 0 0 4px; min-width: 100px; text-align: left; line-height: normal; letter-spacing: normal; visibility: visible; }",
+            ".ugf-nt-moremenu a { display: block; padding: .2em .5em; margin: 0 !important; color: #00c !important; text-decoration: none !important; white-space: nowrap; " +
+                "font: inherit !important; height: auto !important; line-height: normal !important; border: 0 !important; background: none; }",
+            ".ugf-nt-moremenu a:hover, .ugf-nt-moremenu a:focus { background: #36c; color: #fff !important; outline: none; }",
+            ".ugf-nt-moremenu .sep { border-top: 1px solid #c9d7f1; margin: .3em 0; }",
+            ".ugf-nt-moremenu.dark { border: 1px solid #bebebe; box-shadow: 0 2px 4px rgba(0,0,0,.2); padding: 7px 0; }",
+            ".ugf-nt-moremenu.dark a { color: #333 !important; padding: 0 20px 0 15px; line-height: 27px !important; }",
+            ".ugf-nt-moremenu.dark a:hover, .ugf-nt-moremenu.dark a:focus { background: #eee; color: #333 !important; }",
+            ".ugf-nt-moremenu.dark .sep { border-top-color: #bebebe; margin: 5px 0; }",
+            ".ugf-nt-gbar a.setm small { font-size: 9px; }"
+        ].join("\n");
+        (document.head || document.documentElement).appendChild(st);
+        document.addEventListener("click", function(ev) {
+            const t = ev.target && ev.target.closest ? ev.target : null;
+            const open = document.querySelector(".ugf-nt-moremenu");
+            if (open && !(t && t.closest(".ugf-nt-moremenu"))) {
+                const again = t && t.closest(".ugf-nt-gbar a.more, .ugf-nt-gbar a.setm") === open.ugfFrom;
+                ugfNtMoreClose();
+                if (again) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    return;
+                }
+            }
+            const a = t && t.closest(".ugf-nt-gbar a.more, .ugf-nt-gbar a.setm");
+            if (!a || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) {
+                return;
+            }
+            ev.preventDefault();
+            ev.stopPropagation();
+            const bar = a.closest(".ugf-nt-gbar");
+            const m = document.createElement("div");
+            m.className = "ugf-nt-moremenu" + (bar.classList.contains("dark") ? " dark" : "");
+            m.setAttribute("role", "menu");
+            m.ugfFrom = a;
+            ugfNtMoreItems(bar, a.classList.contains("setm")).forEach(function(it) {
+                const e = document.createElement(it ? "a" : "div");
+                if (it) {
+                    e.href = it[1];
+                    e.textContent = it[0];
+                    e.setAttribute("role", "menuitem");
+                } else {
+                    e.className = "sep";
+                }
+                m.appendChild(e);
+            });
+            bar.appendChild(m);
+            const r = a.getBoundingClientRect();
+            const br = bar.getBoundingClientRect();
+            const w = m.getBoundingClientRect().width;
+            m.style.left = Math.max(0, Math.min(r.left - (bar.classList.contains("dark") ? 0 : 4), window.innerWidth - w - 2)) + "px";
+            m.style.top = (bar.classList.contains("dark") ? br.bottom : r.bottom + 1) + "px";
+        }, true);
+        window.addEventListener("keydown", function(ev) {
+            if (ev.key === "Escape" && document.querySelector(".ugf-nt-moremenu")) {
+                ugfNtMoreClose();
+            }
+        }, true);
+        window.addEventListener("blur", ugfNtMoreClose);
+    }
     function ugfNtMenus(shell, material) {
+        // (9.1.4) the Google bar's drop-downs, for a bar drawn without ugfNtGbar
+        ugfNtMoreHook();
         // the rounded menus came with the 2019 redesign; every earlier layout had the square ones
         const chrome = ugfMenusRounded() ? "m2018" : "m2013";
-        shell.querySelectorAll(".me, .ugf-nt-gbar .who").forEach(function(el) {
+        // (9.1.4) not the address on the classic bar (2005-2010): plain bold text then, the card came with the dark bar of 2011
+        shell.querySelectorAll(".me, .ugf-nt-gbar:not(.classic) .who").forEach(function(el) {
             el.addEventListener("click", function(ev) {
                 ev.preventDefault();
                 ev.stopPropagation();
@@ -86154,6 +90556,13 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
                 return;
             }
             const id = el.getAttribute("data-eventid");
+            // (9.1.4) the schedule view's row holds the event's own chip, labelled with the whole line ("All day, Christmas Eve,
+            // Calendar: ..., December 24, 2026"); the row's own text ran together ("All dayChristmas EveCalendar: ..."). The chip
+            // is read instead of the row
+            const sr914 = el.querySelector(".XuJrye, [role='heading'] ~ div, .ynRLnc");
+            if (!el.getAttribute("aria-label") && el.querySelector("[data-eventid][aria-label]") && !(sr914 && /\d/.test(sr914.textContent || ""))) {
+                return;
+            }
             // the screen-reader line: the hidden text inside the chip, else its label
             let txt = "";
             const sr = el.querySelector(".XuJrye, [role='heading'] ~ div, .ynRLnc");
@@ -86181,7 +90590,7 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
                     const pl = p.toLowerCase().trim();
                     if (!ev.cal && calNames[pl]) {
                         ev.cal = calNames[pl];
-                    } else if (!ev.where && ev.cal && p.length > 1 && !/\d{4}|^\d|^(accepted|declined|tentative|maybe|needs rsvp|no location|organi[sz]er|busy|free|all day|invitation)/i.test(pl) &&
+                    } else if (!ev.where && ev.cal && p.length > 1 && !/\d{4}|^\d|^(accepted|declined|tentative|maybe|needs rsvp|no location|organi[sz]er|busy|free|all day|invitation|calendar:)/i.test(pl) &&
                         !ugfCalK().months.some(function(m) {
                             const w = pl.split(/\s/)[0];
                             return m.toLowerCase() === w || m.toLowerCase().slice(0, 3) === w;
@@ -86210,6 +90619,15 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
                 if (v) {
                     color = v[1].trim();
                 }
+            }
+            // (9.1.4) a chip with no fill and no border (the schedule view's): its "border colour" is only its text colour, which
+            // drew a black dot. The calendar's colour is on the dot in its row
+            if (/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor || "") && parseFloat(cs.borderTopWidth) === 0 &&
+                    parseFloat(cs.borderLeftWidth) === 0 && color === cs.borderColor) {
+                const row914 = el.closest("[data-eventchip]") || el.parentElement;
+                const dot914 = el.querySelector("[style*='border-color'], [style*='background-color']") ||
+                    (row914 && row914.querySelector("[style*='border-color'], [style*='background-color']"));
+                color = dot914 ? (dot914.style.borderColor || dot914.style.backgroundColor) : "";
             }
             ev.id = key;
             ev.eid = id;
@@ -87138,6 +91556,207 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
         }
         return out;
     }
+    // (9.1.4) Calendar's search, as the period had it in the page. 2014-2017 (c2013): the small arrow in the search box (October
+    // 2014, September 2015) opened a panel of search options under the box; it was a plain link to Google's current /r/search.
+    // 2017-2022 (the Material looks): the magnifier opened a search bar in the header, with a back arrow; it asked with the
+    // browser's window.prompt. Both hand the words to the page's own search (the box's submit, or the search address it uses)
+    function ugfCal914Search(era) {
+        if (ugfCal914Search.on) {
+            return;
+        }
+        ugfCal914Search.on = true;
+        const icon = function(d) {
+            return '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="' + d + '"/></svg>';
+        };
+        const st = document.createElement("style");
+        st.id = "ugf-cal-914-styles";
+        st.textContent = [
+            '#ugf-cal-search { position: relative; }',
+            '.ugf-cal-sopts { position: absolute; z-index: 30; top: 34px; left: 0; width: 520px; box-sizing: border-box; padding: 16px 20px 18px; background: #fff; border: 1px solid #c0c0c0; box-shadow: 0 2px 4px rgba(0,0,0,.2); font: 13px arial, sans-serif; color: #222; }',
+            '.ugf-cal-sopts label { display: flex; align-items: center; margin: 0 0 10px; } .ugf-cal-sopts label > span { flex: 0 0 110px; }',
+            '.ugf-cal-sopts input[type="text"] { flex: 1; height: 27px; box-sizing: border-box; padding: 0 8px; border: 1px solid #d9d9d9; border-top-color: #c0c0c0; font: 13px arial, sans-serif; outline: none; }',
+            '.ugf-cal-sopts input[type="text"]:focus { border-color: #4d90fe; }',
+            '.ugf-cal-sopts .go { margin: 4px 0 0 110px; height: 29px; padding: 0 16px; border: 1px solid #3079ed; border-radius: 2px; background: linear-gradient(#4d90fe, #4787ed); color: #fff; font: bold 11px arial, sans-serif; cursor: pointer; }',
+            '.ugf-cal-sopts .x { position: absolute; top: 6px; right: 8px; color: #999; cursor: pointer; font: 16px arial, sans-serif; text-decoration: none; }',
+            // (9.1.4) 2006-2013 (c2006, c2010, c2011): "Show search options" opened the same fields in the page, in the pale blue
+            // of the era's Calendar, with a plain Search button (2011's blue one, as its header's), the link reading "Hide search
+            // options" while it was open
+            'html[gplex-cal="c2006"] .ugf-cal-sopts, html[gplex-cal="c2010"] .ugf-cal-sopts, html[gplex-cal="c2011"] .ugf-cal-sopts { top: 30px; background: #e8eef7; border: 1px solid #c3d9ff; box-shadow: none; }',
+            'html[gplex-cal="c2006"] .ugf-cal-sopts .go, html[gplex-cal="c2010"] .ugf-cal-sopts .go { height: auto; padding: 2px 10px; border: 1px solid #999; border-radius: 0; background: #eee; color: #000; font: 13px arial, sans-serif; }',
+            'html[gplex-cal="c2006"] .ugf-cal-sopts input[type="text"], html[gplex-cal="c2010"] .ugf-cal-sopts input[type="text"] { height: 22px; border: 1px solid #7f9db9; }',
+            '#ugf-cal-head.ugf914-searching > .nav { display: none !important; }',
+            '#ugf-cal-head .ugf-cal-msrch { display: flex; align-items: center; flex: 1 1 auto; max-width: 720px; height: 46px; margin: 0 16px 0 24px; padding: 0 4px; box-sizing: border-box; background: #f5f5f5; border-radius: 2px; }',
+            '#ugf-cal-head .ugf-cal-msrch a { display: inline-flex; width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: 50%; color: #5f6368 !important; cursor: pointer; }',
+            '#ugf-cal-head .ugf-cal-msrch a:hover { background: rgba(0,0,0,.06); }',
+            '#ugf-cal-head .ugf-cal-msrch input { flex: 1; min-width: 0; height: 40px; border: 0; background: transparent; outline: none; padding: 0 8px; font: 16px Roboto, arial, sans-serif; color: #212121; }',
+            'html[gplex-cal="c2019"] #ugf-cal-head .ugf-cal-msrch, html[gplex-cal="c2022"] #ugf-cal-head .ugf-cal-msrch { height: 48px; background: #f1f3f4; border-radius: 8px; }',
+            'html[gplex-cal="c2019"] #ugf-cal-head .ugf-cal-msrch input, html[gplex-cal="c2022"] #ugf-cal-head .ugf-cal-msrch input { font-family: "Google Sans", Roboto, arial, sans-serif; color: #3c4043; }'
+        ].join("\n");
+        (document.head || document.documentElement).appendChild(st);
+        // the words go where the page's own search sends them: the box's submit (classic looks), else the search address
+        const go = function(q) {
+            q = String(q || "").trim();
+            if (!q) {
+                return;
+            }
+            const form = document.querySelector("#ugf-cal-search");
+            const box = form && form.querySelector(".q");
+            if (box && form.requestSubmit) {
+                box.value = q;
+                form.requestSubmit();
+                return;
+            }
+            window.location.href = ugfCalBase() + "/search?q=" + encodeURIComponent(q);
+        };
+        const closeOpts = function() {
+            document.querySelectorAll(".ugf-cal-sopts").forEach(function(p) {
+                p.remove();
+            });
+            // (9.1.4) the classic link reads "Show ..." again
+            document.querySelectorAll("#ugf-cal-search a.opts[data-was]").forEach(function(a) {
+                a.textContent = a.getAttribute("data-was");
+                a.removeAttribute("data-was");
+            });
+        };
+        const openOpts = function(arrow) {
+            const form = arrow.closest("#ugf-cal-search");
+            if (!form || form.querySelector(".ugf-cal-sopts")) {
+                closeOpts();
+                return;
+            }
+            const line = function(k, w) {
+                return '<label><span>' + w + '</span><input type="text" data-o="' + k + '"></label>';
+            };
+            const p = document.createElement("div");
+            p.className = "ugf-cal-sopts";
+            p.innerHTML = trusted_policy.createHTML('<a class="x" href="#" title="Close">&times;</a>' + line("what", "What") + line("who", "Who") +
+                line("where", "Where") + line("not", "Doesn't have") + '<button type="button" class="go">Search</button>');
+            form.appendChild(p);
+            if (arrow.classList.contains("opts")) {   // (9.1.4) the classic link
+                arrow.setAttribute("data-was", arrow.textContent);
+                arrow.textContent = arrow.textContent.replace(/^Show/, "Hide").replace(/^show/, "hide");
+            }
+            const val = function(k) {
+                return String(p.querySelector('[data-o="' + k + '"]').value || "").trim();
+            };
+            const run = function() {
+                const q = [val("what"), val("who"), val("where"), val("not") ? val("not").split(/\s+/).map(function(w) {
+                    return "-" + w;
+                }).join(" ") : ""].filter(Boolean).join(" ");
+                if (q) {
+                    closeOpts();
+                    go(q);
+                }
+            };
+            p.querySelector(".go").addEventListener("click", run);
+            p.querySelector(".x").addEventListener("click", function(e) {
+                e.preventDefault();
+                closeOpts();
+            });
+            p.querySelectorAll("input").forEach(function(i) {
+                i.addEventListener("keydown", function(e) {
+                    if (e.key === "Enter") {
+                        e.preventDefault();
+                        run();
+                    } else if (e.key === "Escape") {
+                        closeOpts();
+                    }
+                });
+            });
+            p.querySelector("input").focus();
+        };
+        const closeBar = function() {
+            document.querySelectorAll("#ugf-cal-head .ugf-cal-msrch").forEach(function(f) {
+                f.remove();
+            });
+            document.querySelectorAll("#ugf-cal-head.ugf914-searching").forEach(function(h) {
+                h.classList.remove("ugf914-searching");
+            });
+        };
+        const openBar = function(btn) {
+            const head = btn.closest("#ugf-cal-head");
+            if (!head) {
+                return;
+            }
+            if (head.querySelector(".ugf-cal-msrch")) {
+                head.querySelector(".ugf-cal-msrch input").focus();
+                return;
+            }
+            const f = document.createElement("form");
+            f.className = "ugf-cal-msrch";
+            f.innerHTML = trusted_policy.createHTML('<a class="bk" title="Back">' + icon("M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z") + "</a>" +
+                '<input type="text" class="mq" placeholder="Search" aria-label="Search" maxlength="2048">' +
+                '<a class="cl" title="Clear search">' + icon("M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z") + "</a>");
+            head.insertBefore(f, head.querySelector(".tools"));
+            head.classList.add("ugf914-searching");
+            const input = f.querySelector("input");
+            f.addEventListener("submit", function(e) {
+                e.preventDefault();
+                go(input.value);
+            });
+            f.querySelector(".bk").addEventListener("click", function(e) {
+                e.preventDefault();
+                closeBar();
+            });
+            f.querySelector(".cl").addEventListener("click", function(e) {
+                e.preventDefault();
+                input.value = "";
+                input.focus();
+            });
+            input.addEventListener("keydown", function(e) {
+                if (e.key === "Escape") {
+                    e.preventDefault();
+                    closeBar();
+                }
+            });
+            input.focus();
+        };
+        // (9.1.4, review) Escape closed the bar only from its own box: after Tab took the focus on, it stayed open. Escape
+        // now closes the bar and the options panel wherever the focus is, unless it is in some other box being typed in
+        // (an event's title, a dialog's field), whose Escape is its own
+        document.addEventListener("keydown", function(ev) {
+            if (ev.key !== "Escape") {
+                return;
+            }
+            const a = document.activeElement;
+            if (a && !a.closest("#ugf-cal-head, .ugf-cal-sopts") && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) {
+                return;
+            }
+            if (document.querySelector("#ugf-cal-head .ugf-cal-msrch")) {
+                closeBar();
+            }
+            if (document.querySelector(".ugf-cal-sopts")) {
+                closeOpts();
+            }
+        }, true);   // on the way down: the page's own keys handlers stop it on the way up
+        // ahead of the page's own handlers (the arrow's link, the header's prompt)
+        document.addEventListener("click", function(ev) {
+            const t = ev.target && ev.target.closest ? ev.target : null;
+            if (!t) {
+                return;
+            }
+            // (9.1.4, review) a click anywhere else shuts an empty search bar, as Calendar's did; one with words in it stays,
+            // its search not yet asked for
+            const bar914 = document.querySelector("#ugf-cal-head .ugf-cal-msrch");
+            if (bar914 && !t.closest(".ugf-cal-msrch, #ugf-cal-head [data-act='search']") && !String(bar914.querySelector("input").value || "").trim()) {
+                closeBar();
+            }
+            // (9.1.4) and the classic looks' "Show search options" link (c2006, c2010, c2011), a dead href="#" until now
+            const arrow = t.closest("#ugf-cal-head a.sopt, #ugf-cal-search a.opts");
+            const mag = t.closest("#ugf-cal-head [data-act='search']");
+            if (arrow) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                openOpts(arrow);
+            } else if (mag) {
+                ev.preventDefault();
+                ev.stopPropagation();
+                openBar(mag);
+            } else if (!t.closest(".ugf-cal-sopts")) {
+                closeOpts();
+            }
+        }, true);
+    }
     function ugfCalMain() {
         const era = ugfCalEra();
         const A = ugfCalArt();
@@ -87150,6 +91769,7 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
         const P = ugfCal839Art();
         const url = ugfCalParseUrl();
         const st = { view: url.view || "week", date: url.date, first: 0 };
+        ugfCal914Search(era);   // (9.1.4) the search options arrow (2014-2017) and the Material looks' search bar
         console.log("[Gplex] Calendar: layout " + layout + " (" + era + ")" + (UGF_VERSION ? " - Gplex " + UGF_VERSION : ""));
         const style = document.createElement("style");
         style.id = "ugf-cal-styles";
@@ -87287,11 +91907,12 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
                 ev.preventDefault();
                 viewSel.classList.toggle("open");
             });
+            // (9.1.4) on the way down: the other menus stop the click before it reaches the document
             document.addEventListener("click", function(ev) {
                 if (!viewSel.contains(ev.target)) {
                     viewSel.classList.remove("open");
                 }
-            });
+            }, true);
         }
         const view = shell.querySelector("#ugf-cal-view");
         const loading = shell.querySelector("#ugf-cal-loading");
@@ -88792,6 +93413,10 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
             } else if (k === "escape") {
                 closeBubble();
                 closeMenu();
+                // (9.1.4) the view picker too
+                document.querySelectorAll("#ugf-cal .viewsel.open").forEach(function(v) {
+                    v.classList.remove("open");
+                });
                 ugfGmailCloseMenus();   // (9.1) this handler stops the key before the menus' own Escape listeners
             } else {
                 return;
@@ -89538,6 +94163,17 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
             '#ugf-cal .ugf-cal-bubble .band .tt { position: absolute; left: 72px; right: 16px; bottom: 14px; font-size: 24px; line-height: 30px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }',
             '#ugf-cal .ugf-cal-bubble .band .ed { position: absolute; left: 16px; bottom: -20px; display: inline-flex; width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: 50%; background: #2196f3; color: #fff !important; box-shadow: 0 2px 5px rgba(0,0,0,.3); }',
             '#ugf-cal .ugf-cal-bubble .br > div { padding-top: 1px; }'
+        ]);
+        // (9.1.4) The October 2017 editor (c2017: layouts 2018 and 2018M) had the Material of 2017, not the Material 2 of 2018
+        // the rules above give it with 2019 on: Roboto, the blue #4285f4, a title and fields drawn as underlined lines with no
+        // grey fill, a raised SAVE with 2px corners, the tab line in #4285f4
+        css.c2017 = css.c2017.concat([
+            '#ugf-cal-edit .title.big { font: 24px Roboto, arial, sans-serif; color: #212121; background: transparent; border-radius: 0; border-bottom: 1px solid #e0e0e0; padding: 10px 0 8px 0; }',
+            '#ugf-cal-edit .title.big:focus { border-bottom: 2px solid #4285f4; }',
+            '#ugf-cal-edit .etop .save { background: #4285f4; border-radius: 2px; font: 500 14px Roboto, arial, sans-serif; padding: 0 16px; box-shadow: 0 2px 2px 0 rgba(0,0,0,.14), 0 3px 1px -2px rgba(0,0,0,.12), 0 1px 5px 0 rgba(0,0,0,.2); }',
+            '#ugf-cal-edit .when input, #ugf-cal-edit select, #ugf-cal-edit .mrow input, #ugf-cal-edit .mrow textarea { background: transparent; border-radius: 0; border-bottom: 1px solid #e0e0e0; color: #212121; font-family: Roboto, arial, sans-serif; }',
+            '#ugf-cal-edit .when input:focus, #ugf-cal-edit .mrow input:focus, #ugf-cal-edit .mrow textarea:focus { background: transparent; border-bottom: 2px solid #4285f4; }',
+            '#ugf-cal-edit .etabs { border-bottom-color: #e0e0e0; } #ugf-cal-edit .etabs span { font: 500 14px Roboto, arial, sans-serif; color: #757575; text-transform: uppercase; } #ugf-cal-edit .etabs span.on { color: #4285f4; border-bottom-color: #4285f4; }'
         ]);
         css.c2022 = css.c2019;
         return common.concat(css[era] || css.c2013).join("\n");
