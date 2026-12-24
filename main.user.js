@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Gplex Extended - Fixed and extended version of the legendary Gplex Old Google script
 // @namespace    http://tampermonkey.net/
-// @version      10.1.304
+// @version      10.2.311
 // @description  1997-2024 Old Google Frontend, now with Gmail, Google Maps, Google Calendar, Google News, Google Translate, Google Docs, Google Sheets, Google Slides, Google Forms, Google Drive, Google Photos, Google Keep, Google Play and Google Finance, plus YouTube (Gplex Extended for YouTube, rewritten from StarTube by lightbeam24, with the V3 extension)
 // @author       Ziptino9098, lightbeam24
 // @match        *://www.google.com/search*
@@ -87706,7 +87706,7 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
             return href ? '<a class="gp-more" href="' + esc(withKeep(href)) + '">See more</a>' : "";
         };
         const gpCluster = function(s, max) {
-            return '<div class="gp-cluster"><div class="gp-ch"><h2>' + esc(s.title) + "</h2>" + seeMore(s.more) + "</div>" +
+            return '<div class="gp-cluster' + (max && era === "p13" ? " gp-one" : "") + '"><div class="gp-ch"><h2>' + esc(s.title) + "</h2>" + seeMore(s.more) + "</div>" +
                 (s.sub ? '<div class="gp-csub">' + esc(s.sub) + "</div>" : "") + '<div class="gp-cards">' + s.apps.slice(0, max || 100).map(gpCard).join("") + "</div></div>";
         };
         // (9.1) the card store's footer (16 November 2013, 14 March 2014, 12 December 2014, 7 April 2015; About Google from late 2014)
@@ -87761,7 +87761,7 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
             const lead = route.kind === "dev" ? '<div class="gp-ptitle">' + esc(d.title) + "</div>" : "";
             return lead + d.secs.map(function(s) {
                 // (9.1) the card store's front had one row of six per list; Gplex's views show all of each
-                return gpCluster(s, route.page !== "home" || route.tab ? 0 : era === "p13" ? 6 : 10);
+                return gpCluster(s, route.page !== "home" || route.tab ? 0 : 10);
             }).join("");
         };
         const gpSearch = function(d) {
@@ -88081,7 +88081,7 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
                 P + ' .am-head .logo img { display: block; }',
                 P + ' .am-search { display: flex; width: 245px; height: 26px; border: 1px solid #b3b3b3; background: #fff; }',
                 P + ' .am-search input { flex: 1; border: 0; outline: 0; padding: 0 6px; font: 13px arial, sans-serif; color: #333; min-width: 0; }',
-                P + ' .am-search button { border: 0; background: none; color: #aaa; cursor: pointer; padding: 0 4px; display: flex; align-items: center; }',
+                P + ' .am-search button { min-height: 0; min-width: 0; border: 0; background: none; color: #aaa; cursor: pointer; padding: 0 4px; display: flex; align-items: center; }',
                 P + ' .am-rule { height: 5px; background: #a1b636; }',
                 P + ' .am-cols { display: flex; }',
                 P + ' .am-left { width: 245px; flex: 0 0 245px; border-right: 4px solid #e8e8e8; padding-bottom: 24px; }',
@@ -88156,10 +88156,19 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
             P + ' { font: 13px Roboto, arial, sans-serif; color: #333; background: #e5e5e5 !important; }',
             P + ' .gp-head { display: flex; align-items: center; height: 70px; padding: 0 20px 0 30px; background: #f1f1f1; border-bottom: 1px solid #e5e5e5; }',
             P + ' .gp-head .logo img { display: block; }',
-            P + ' .gp-search { display: flex; margin-left: 32px; flex: 0 1 600px; height: 32px; }',
-            P + ' .gp-search input { flex: 1; min-width: 0; border: 1px solid #d9d9d9; border-right: 0; padding: 0 10px; font: 16px Roboto, arial, sans-serif; color: #333; outline: none; background: #fff; }',
+            // (10.2) the search box. Google's page now gives every button min-height: 40px, which made ours taller than its box: reset.
+            // Sizes from dated screenshots, 1:1 (the archived pages lack the bar, a script of Google's drew it):
+            //   to mid 2013: The Next Web, 15 July 2013: a 512x29 box, 15 px, a 70x29 button on its own, in a 70 px bar
+            //   2014 on: Make Tech Easier, April 2014: a 590x30 box joined to a flat 60x30 button, in a 60 px bar
+            P + ' button { min-height: 0; min-width: 0; }',
+            P + ' .gp-search { display: flex; margin-left: 32px; flex: 0 1 650px; height: 30px; }',
+            P + ' .gp-search input { flex: 1; box-sizing: border-box; height: 100%; min-width: 0; margin: 0; border: 1px solid #d9d9d9; border-top-color: #c0c0c0; border-right: 0; border-radius: 0; padding: 0 8px; font: 16px Roboto, arial, sans-serif; color: #333; outline: none; background: #fff; }',
             P + ' .gp-search input:focus { border-color: #4d90fe; }',
-            P + ' .gp-search button { width: 70px; border: 1px solid #3079ed; background: linear-gradient(#4d90fe, #4787ed); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 0 2px 2px 0; }',
+            P + ' .gp-search button { box-sizing: border-box; flex: 0 0 60px; width: 60px; height: 100%; margin: 0; padding: 0; border: 0; background: #4285f4; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; border-radius: 0 2px 2px 0; }',
+            P + ' .gp-search button:hover { background: #3b78e7; }',
+            String(layout) === "2013" || String(layout) === "2013L" ? P + ' .gp-search { flex: 0 1 597px; height: 29px; } ' + P + ' .gp-search input { border-right: 1px solid #d9d9d9; margin-right: 15px; } ' +
+                P + ' .gp-search input:focus { box-shadow: inset 0 1px 2px rgba(0,0,0,.3); } ' + P + ' .gp-search button { flex-basis: 70px; width: 70px; border: 1px solid #3079ed; border-radius: 2px; background: linear-gradient(#4d90fe, #4787ed); } ' +
+                P + ' .gp-search button:hover { border-color: #2f5bb7; background: linear-gradient(#4d90fe, #357ae8); }' : era === "p13" || era === "p15" ? P + ' .gp-head { height: 60px; }' : "",
             P + ' .gp-search button .mi svg { fill: #fff; }',
             P + ' .gp-head .kcorner { margin-left: auto; }',
             P + ' .gp-body { display: flex; align-items: flex-start; min-height: calc(100% - 71px); }',
@@ -88253,6 +88262,8 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
                 P + ' .gp-cards { grid-template-columns: repeat(auto-fill, 160px); gap: 10px; } ' + P + ' .gp-card .ci { padding: 16px; }',
                 P + ' .gp-card .ct { text-overflow: clip; -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 45px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 45px), transparent); }',
                 P + ' .gp-card .cs { color: #aaa; }',
+                // (10.2) one row, whatever the window's width: a sixth card stood alone on a second row under about 1290 px
+                P + ' .gp-one .gp-cards { grid-template-rows: auto; grid-auto-rows: 0; row-gap: 0; overflow: hidden; padding-bottom: 3px; }',
                 P + ' .gp-card .cr { display: flex; align-items: center; justify-content: space-between; } ' + P + ' .gp-card .cp { margin-left: auto; color: #b3c833; font-size: 13px; font-weight: 400; line-height: 17px; text-transform: uppercase; }',
                 P + ' .gp-dbody .gp-h, ' + P + ' .gp-dbody .gp-cluster { border-top: 1px solid #d6d6d6; padding-top: 24px; }',
                 P + ' .gp-meta { display: block; max-width: none; font-size: 0; }',
@@ -88310,7 +88321,7 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
         css.push(
             P + ' { background: #eee !important; }',
             P + ' .gp-head { background: #fff; padding-left: 24px; }',
-            P + ' .gp-search input { background: #fff; border-color: #ddd; } ' + P + ' .gp-search button { width: 56px; background: #4285f4; border-color: #4285f4; border-radius: 0 3px 3px 0; }',
+            P + ' .gp-search input { background: #fff; border-color: #ddd; } ' + P + ' .gp-search button { flex-basis: 56px; width: 56px; border-radius: 0 3px 3px 0; }',
             P + ' .gp-nav { background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.2); } ' + P + ' .gp-navhead { font-size: 18px; }',
             P + ' .gp-navlist a { font-size: 17px; padding-left: 44px; } ' + P + ' .gp-navsub a { padding-left: 44px; }',
             P + ' .gp-card { box-shadow: 0 1px 3px rgba(0,0,0,.2); }',
