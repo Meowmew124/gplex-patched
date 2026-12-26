@@ -1,0 +1,127 @@
+/* The Assistant's chat (search/chat2016.js). Sizes and colours measured on a July 2016 recording of
+   Hangouts in Gmail (the window) and a 21 September 2016 one of the Assistant in Allo (what's in it). */
+
+/* Google's chat hides everything else on the page when it opens: Gplex's page and the window stay */
+html[gplex] body > #ugf { display: block !important; }
+html[ugf-as-page] body { padding-left: 0 !important; }
+html[ugf-as-page] body > header { display: none !important; }
+
+#ugf-as, #ugf-as *, #ugf-as-ask, #ugf-as-ask * { box-sizing: border-box; letter-spacing: normal; }
+#ugf-as, #ugf-as-ask { font: 13px/18px arial, sans-serif; color: #212121; text-align: left; }
+#ugf-as button, #ugf-as-ask button { font: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; }
+
+/* ---- the box under the overview ---- */
+#ugf-as-ask {
+    display: flex; align-items: center; position: relative; margin: -10px 0 12px; padding: 8px 12px 8px 14px;
+    background: #fff; border-top: 1px solid #ebebeb; box-shadow: 0 1px 4px 0 rgba(0,0,0,.2); clip-path: inset(0 -6px -6px -6px);
+}
+#ugf-as-ask .ugf-as-open { flex: none; width: 24px; height: 24px; line-height: 0 !important; margin-right: 10px !important; }
+
+/* ---- a text box and its Send ---- */
+.ugf-as-box textarea {
+    flex: 1; min-width: 0; height: 20px; max-height: 96px; margin: 0; padding: 1px 0; border: 0; outline: 0; resize: none; overflow-y: auto;
+    background: transparent; color: #212121; font: 13px/18px arial, sans-serif; box-shadow: none; appearance: none;
+}
+.ugf-as-box textarea::placeholder { color: #878787; opacity: 1; }
+.ugf-as-box .ugf-as-send { flex: none; width: 28px; height: 24px; margin-left: 6px !important; color: #bdbdbd; line-height: 0 !important; }
+.ugf-as-box.ready .ugf-as-send { color: #009bc3; }
+
+/* ---- the window ---- */
+#ugf-as { display: none; flex-direction: column; background: #edeff1; }
+#ugf-as.open { display: flex !important; }
+#ugf-as.docked {
+    position: fixed; right: 24px; bottom: 0; z-index: 2000; width: 360px; height: min(520px, calc(100vh - 70px));
+    box-shadow: 0 0 0 1px rgba(0,0,0,.12), 0 2px 10px rgba(0,0,0,.25); animation: ugf-as-up .2s ease-out;
+}
+@keyframes ugf-as-up { from { transform: translateY(100%); } }
+#ugf-as.small { height: 38px; }
+.ugf-as-bar {
+    flex: none; display: flex; align-items: center; height: 38px; padding: 0 6px 0 12px; background: #404040;
+    border-bottom: 2px solid #2daf0d; color: #fff; user-select: none; -moz-user-select: none;
+}
+#ugf-as.docked .ugf-as-bar { cursor: pointer; }
+.ugf-as-mark { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin-right: 8px; }
+.ugf-as-name { flex: 1; font-size: 13px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#ugf-as .ugf-as-act { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; color: #b5b5b5; text-decoration: none; }
+#ugf-as .ugf-as-act:hover { color: #fff; }
+
+.ugf-as-log { position: relative; flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 12px 12px 4px; overscroll-behavior: contain; }
+.ugf-as-msg { display: flex; margin: 0 0 12px; }
+.ugf-as-msg.you { justify-content: flex-end; padding-left: 52px; }
+.ugf-as-face { flex: none; width: 28px; margin-right: 6px; padding-top: 4px; line-height: 0; }
+.ugf-as-msg.it + .ugf-as-msg.it { margin-top: -9px; }
+.ugf-as-msg.it + .ugf-as-msg.it .ugf-as-face svg { display: none; }
+.ugf-as-parts { min-width: 0; max-width: 100%; display: flex; flex-direction: column; align-items: flex-start; }
+.ugf-as-msg.it .ugf-as-parts { flex: 1; }
+.ugf-as-bubble {
+    max-width: 100%; margin-bottom: 3px; padding: 7px 13px 8px; border-radius: 16px; background: #4285f4; color: #fff;
+    overflow-wrap: anywhere; animation: ugf-as-in .15s ease-out;
+}
+.ugf-as-msg.you .ugf-as-bubble { background: #009bc3; }
+.ugf-as-bubble a { color: #fff !important; text-decoration: underline; }
+@keyframes ugf-as-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* three dots growing one after the other while an answer comes */
+.ugf-as-dots { display: flex; align-items: center; gap: 7px; height: 34px; padding-left: 2px; }
+.ugf-as-dots i { width: 8px; height: 8px; border-radius: 50%; background: #4285f4; animation: ugf-as-dot 1.2s infinite ease-in-out both; }
+.ugf-as-dots i:nth-child(2) { animation-delay: .2s; }
+.ugf-as-dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes ugf-as-dot { 0%, 80%, 100% { transform: scale(.45); opacity: .75; } 35% { transform: scale(1); opacity: 1; } }
+
+/* white cards: the rest of a longer answer, and where it came from */
+.ugf-as-card { width: 100%; margin: 2px 0 5px; background: #fff; border-radius: 2px; box-shadow: 0 1px 2px rgba(0,0,0,.24), 0 0 1px rgba(0,0,0,.18); }
+.ugf-as-text { padding: 10px 12px; overflow-wrap: anywhere; }
+.ugf-as-text > * { margin: 0 0 8px; }
+.ugf-as-text > :last-child { margin-bottom: 0; }
+.ugf-as-text h4 { margin-top: 12px; font: bold 13px/18px arial, sans-serif; color: #212121; }
+.ugf-as-text h4:first-child { margin-top: 0; }
+.ugf-as-text ul, .ugf-as-text ol { padding: 0 0 0 18px; }
+.ugf-as-text ul { list-style: disc; }
+.ugf-as-text ol { list-style: decimal; }
+.ugf-as-text li { margin: 0 0 5px; padding: 0; list-style: inherit; }
+.ugf-as-text li ul, .ugf-as-text li ol { margin-top: 5px; }
+.ugf-as-text a { color: #1a0dab; text-decoration: none; }
+.ugf-as-text a:hover { text-decoration: underline; }
+.ugf-as-text pre { padding: 8px; background: #f5f5f5; font: 12px/16px monospace; white-space: pre; overflow-x: auto; }
+.ugf-as-text code { background: #f5f5f5; font: 12px/16px monospace; }
+.ugf-as-table { max-width: 100%; overflow-x: auto; }
+.ugf-as-table table { border-collapse: collapse; font-size: 12px; line-height: 16px; width: 100%; }
+.ugf-as-table th, .ugf-as-table td { padding: 5px 8px 5px 0; border-bottom: 1px solid #ebebeb; text-align: left; vertical-align: top; overflow-wrap: normal; }
+.ugf-as-table th { color: #757575; font-weight: normal; }
+.ugf-as-math { white-space: nowrap; }
+.ugf-as-math svg { display: inline-block; }
+.ugf-as-text > p > .ugf-as-math.block:only-child { display: block; padding: 4px 0; text-align: center; overflow-x: auto; font-size: 15px; }
+.ugf-as-pic { display: block; max-width: 100%; max-height: 220px; margin: 4px 0; }
+
+.ugf-as-sources a { display: block; padding: 8px 12px 9px; border-top: 1px solid #ebebeb; text-decoration: none; }
+.ugf-as-sources a:first-child { border-top: 0; }
+.ugf-as-sources a.extra { display: none; }
+.ugf-as-sources.open a.extra { display: block; }
+.ugf-as-sources a b, .ugf-as-sources a span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ugf-as-sources a b { font-weight: normal; color: #212121; }
+.ugf-as-sources a span { font-size: 12px; line-height: 16px; color: #006621; }
+.ugf-as-sources a:hover b { text-decoration: underline; }
+#ugf-as .ugf-as-all { display: block; width: 100%; padding: 8px 12px !important; border-top: 1px solid #ebebeb; color: #009bc3; text-align: left; }
+
+/* suggestions: one row to slide along, rising from the box */
+.ugf-as-tray { flex: none; display: none; gap: 6px; padding: 4px 12px 8px; overflow-x: auto; scrollbar-width: none; }
+.ugf-as-tray.on { display: flex; animation: ugf-as-in .2s ease-out; }
+.ugf-as-tray::-webkit-scrollbar { display: none; }
+#ugf-as .ugf-as-chip {
+    flex: none; display: flex; align-items: center; gap: 6px; max-width: 280px; height: 30px; padding: 0 13px; border: 1px solid #009bc3; border-radius: 15px;
+    background: #fff; color: #0088ab; font: 13px/28px arial, sans-serif; text-decoration: none; white-space: nowrap;
+}
+#ugf-as .ugf-as-chip span { overflow: hidden; text-overflow: ellipsis; }
+#ugf-as .ugf-as-chip svg { flex: none; }
+#ugf-as .ugf-as-chip:hover { background: #e5f5f9; }
+
+#ugf-as .ugf-as-box { flex: none; display: flex; align-items: center; min-height: 40px; margin: 0; padding: 9px 8px 9px 14px; background: #fff; border: 1px solid #cfd8dc; border-width: 1px 0 0; }
+#ugf-as .ugf-as-box:focus-within { box-shadow: inset 0 0 0 1px #b7cbe6; }
+.ugf-as-note { flex: none; padding: 0 14px 6px; background: #fff; color: #9e9e9e; font-size: 11px; line-height: 13px; }
+#ugf-as.small > :not(.ugf-as-bar) { display: none; }
+
+/* ---- AI Mode's own page ---- */
+html[ugf-as-page] #ugf-search-results, html[ugf-as-page] #ugf-footer { display: none !important; }
+#ugf-as.page { width: 640px; height: calc(100vh - 150px); min-height: 380px; margin: 12px 0 0; box-shadow: 0 1px 4px rgba(0,0,0,.2); }
+#ugf-as.page .ugf-as-log { padding: 16px 18px 4px; }
+#ugf-as.page .ugf-as-chip { max-width: 360px; }

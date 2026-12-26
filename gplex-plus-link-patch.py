@@ -36,6 +36,7 @@ SEARCH_ADDONS = [
     ("ugfTabs2016", "tabs2016.js", "2014-2016 search tabs chosen per search, the rest under More"),
     ("var ugfPanel2016 =", "images2016.js", "2014-2016 Google Images preview panel, as measured on recordings of it"),
     ("var ugfImagesFull =", "imagesfull.js", "Google Images: real pictures fetched ahead so the preview panel opens sharp"),
+    ("function ugfAssistant(", "chat2016.js", "AI chat as a 2016 Google Assistant window (under the AI Overview, and AI Mode's page)"),
 ]
 # what the Gplex+ buttons need to hear a setting saved in another tab
 PLUS_HEADERS = [("grant", "GM_addValueChangeListener")]
@@ -45,6 +46,17 @@ NOTIFY_HEADERS = [("connect", "www.youtube.com"), ("connect", "plus.loogle.mooo.
 # the Gmail fixes (gmail/edits.py): edits inside Gplex's Gmail code, which has no hooks to append to
 sys.path.insert(0, os.path.join(HERE, "gmail"))
 from edits import EDITS as GMAIL_EDITS, FEATURES as GMAIL_FEATURES, REQUIRES as GMAIL_REQUIRES  # noqa: E402
+
+
+def search_addon(name):
+    """A search/ module, with the stylesheet of the same name baked in if it has one."""
+    js = open(os.path.join(HERE, "search", name)).read().replace("\r\n", "\n").rstrip("\n")
+    css = os.path.join(HERE, "search", name[:-3] + ".css")
+    if os.path.exists(css):
+        js, n = re.subn(r'/\*__UGF_[A-Z]+_CSS__\*/ ""', lambda _: json.dumps(open(css).read().replace("\r\n", "\n")), js)
+        if n != 1:
+            sys.exit(name + " has lost its CSS placeholder")
+    return js
 
 
 def docs2014_block():
@@ -244,7 +256,7 @@ def main():
         if mark in text:
             print("already has " + what + "; not appended again")
         else:
-            text = text.rstrip("\n") + "\n\n" + open(os.path.join(HERE, "search", name)).read().replace("\r\n", "\n").rstrip("\n") + "\n"
+            text = text.rstrip("\n") + "\n\n" + search_addon(name) + "\n"
             print("appended  " + what)
     if NOTIFY_MARK in text:
         print("already has the notifications bell; not appended again")
