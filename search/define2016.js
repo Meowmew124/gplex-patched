@@ -6,8 +6,11 @@
 // 13px. It takes the overview's place; if a word isn't in any dictionary, the overview comes back.
 //
 // A plain word brings it up as well ("serendipity", as "flummox" did in Google's announcement of it),
-// when it is a word being looked up and not a company or a film: that is, when Google itself ranks a
-// dictionary among the first results. "apple", "amazon" and "python" have none there.
+// but not any word. Google never published its rule. What it has said, in its guidelines for the people
+// who grade results (section 24): a dictionary is right when the search likely means "what does it
+// mean", as "obsequious" does, and not for "common words that most people ... already understand", like
+// "rainbow" or "cafeteria". So here: a dictionary among Google's first three results, and a word that
+// books use less than 30 times in a million ("happy" is at 47, "tree" at 54, "literally" at 14).
 //
 // What's in it is real too: the entries (Oxford's, the ones the old card had), respelling, synonyms
 // and translations from Google Translate's dictionary; the recordings behind the speaker, still on
@@ -44,7 +47,7 @@
         return;
     }
     const DICTIONARIES = /(^|\.)(merriam-webster\.com|dictionary\.com|dictionary\.cambridge\.org|collinsdictionary\.com|vocabulary\.com|wiktionary\.org|oxfordlearnersdictionaries\.com|oed\.com|thefreedictionary\.com|ahdictionary\.com|ldoceonline\.com|yourdictionary\.com|wordreference\.com)$/;
-    // is a dictionary among Google's first seven results?
+    // how near the top a dictionary is among Google's first three results (0: it isn't)
     const lookedUp = function() {
         return new Promise(function(answer) {
             const t0 = Date.now();
@@ -59,12 +62,13 @@
                     seen[a.hostname + a.pathname] = true;
                     hosts.push(a.hostname);
                 });
-                if (hosts.slice(0, 7).some(function(h) {
+                const at = hosts.slice(0, 3).findIndex(function(h) {
                     return DICTIONARIES.test(h);
-                })) {
-                    answer(true);
-                } else if (hosts.length >= 7 && document.readyState !== "loading" || Date.now() - t0 > 8000) {
-                    answer(false);
+                });
+                if (at > -1) {
+                    answer(at + 1);
+                } else if (hosts.length > 2 || Date.now() - t0 > 8000) {
+                    answer(0);
                 } else {
                     setTimeout(look, 100);
                 }
@@ -463,17 +467,32 @@
         go();
         s.style.removeProperty("display");
     };
+    // how often books used the word, each year from 1800 to 2010 (null if Google Books can't be asked)
+    const counted = {};
+    const counts = function(w) {
+        counted[w] = counted[w] || new Promise(function(done) {
+            const ask = typeof GM_xmlhttpRequest === "function" ? GM_xmlhttpRequest : typeof GM === "object" && GM && GM.xmlHttpRequest;
+            if (!ask) {
+                done(null);
+                return;
+            }
+            const none = function() {
+                done(null);
+            };
+            ask({ method: "GET", url: "https://books.google.com/ngrams/json?content=" + encodeURIComponent(w) + "&year_start=1800&year_end=2010&corpus=en&smoothing=3",
+                timeout: 9000, onerror: none, ontimeout: none, onload: function(r) {
+                    try {
+                        done((JSON.parse(r.responseText)[0] || {}).timeseries || []);
+                    } catch (e) {
+                        done(null);
+                    }
+                } });
+        });
+        return counted[w];
+    };
     const overTime = function(s, w) {
-        const url = "https://books.google.com/ngrams/json?content=" + encodeURIComponent(w) + "&year_start=1800&year_end=2010&corpus=en&smoothing=3";
-        const ask = typeof GM_xmlhttpRequest === "function" ? GM_xmlhttpRequest : typeof GM === "object" && GM && GM.xmlHttpRequest;
-        if (!ask) {
-            return;
-        }
-        ask({ method: "GET", url: url, timeout: 9000, onload: function(r) {
-            let v = [];
-            try {
-                v = (JSON.parse(r.responseText)[0] || {}).timeseries || [];
-            } catch (e) {}
+        counts(w).then(function(v) {
+            v = v || [];
             const top = Math.max.apply(null, v.concat(0));
             if (v.length < 50 || !top) {
                 return;
@@ -491,7 +510,7 @@
             });
             svg("text", { x: 0, y: 0, transform: "translate(10 " + (H - 24) + ") rotate(-90)" }, g).textContent = "Mentions";
             s.style.removeProperty("display");
-        } });
+        });
     };
 
     const draw = function(e, dots) {
@@ -627,10 +646,19 @@
     if (asked) {
         answer();
     } else {
-        lookedUp().then(function(yes) {
-            if (yes) {
-                answer();
+        lookedUp().then(function(place) {
+            if (!place) {
+                return;
             }
+            const late = new Promise(function(r) {
+                setTimeout(r, 2500, null);
+            });
+            Promise.race([counts(word), late]).then(function(v) {
+                // (uncounted: only if a dictionary comes first of all)
+                if (v ? !v.length || v[v.length - 1] < 30e-6 : place === 1) {
+                    answer();
+                }
+            });
         });
     }
 })();
