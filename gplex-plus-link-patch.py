@@ -37,6 +37,7 @@ SEARCH_ADDONS = [
     ("var ugfPanel2016 =", "images2016.js", "2014-2016 Google Images preview panel, as measured on recordings of it"),
     ("var ugfImagesFull =", "imagesfull.js", "Google Images: real pictures fetched ahead so the preview panel opens sharp"),
     ("function ugfAssistant(", "chat2016.js", "AI chat as a 2016 Google Assistant window (under the AI Overview, and AI Mode's page)"),
+    ("function ugfDefine2016(", "define2016.js", "2013-2016 dictionary card for \"define\" searches, in the AI Overview's place"),
 ]
 # what the Gplex+ buttons need to hear a setting saved in another tab
 PLUS_HEADERS = [("grant", "GM_addValueChangeListener")]
@@ -252,6 +253,7 @@ def main():
         for key, value in PLUS_HEADERS:
             text = add_header(text, key, value)
         print("appended  live Gplex+ buttons (link and name follow the settings at once, in every tab)")
+    text = add_header(text, "connect", "books.google.com")
     for mark, name, what in SEARCH_ADDONS:
         if mark in text:
             print("already has " + what + "; not appended again")
