@@ -5,6 +5,7 @@ html[ugf-define][layout^="201"] #ugf-search-results-neuro-playground { display: 
     width: 556px; max-width: calc(100vw - 32px); margin: 2px 0 22px -8px; background: #fff; box-shadow: 0 1px 4px 0 rgba(0,0,0,.2);
     font: 13px/16px arial, sans-serif; color: #212121; text-align: left;
 }
+#ugf-df.beside { width: 504px; margin-right: 16px; }
 #ugf-df a { color: #1a0dab; text-decoration: none; cursor: pointer; }
 #ugf-df a:hover { text-decoration: underline; }
 #ugf-df button { margin: 0; padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }

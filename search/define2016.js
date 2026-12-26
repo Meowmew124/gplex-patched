@@ -518,6 +518,13 @@
     };
 
     const CSS = /*__UGF_DEFINE_CSS__*/ "";
+    // (Gplex's column is narrower than Google's was: with an info panel beside it, the card is only as
+    // wide as the other results, which the panel is laid out next to)
+    const fit = function(card) {
+        const side = document.getElementById("ugf-right");
+        const r = side && side.getBoundingClientRect();
+        card.classList.toggle("beside", !!r && r.width > 60 && r.height > 40);
+    };
     const place = function(card) {
         const put = function() {
             const host = document.getElementById("ugf-search-results-neuro-playground");
@@ -525,6 +532,12 @@
                 return false;
             }
             host.parentNode.insertBefore(card, host);
+            [0, 300, 1000, 2500, 5000].forEach(function(ms) {
+                setTimeout(fit, ms, card);
+            });
+            window.addEventListener("resize", function() {
+                fit(card);
+            });
             return true;
         };
         if (!put()) {
