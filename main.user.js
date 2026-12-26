@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Gplex Extended - Fixed and extended version of the legendary Gplex Old Google script
 // @namespace    http://tampermonkey.net/
-// @version      10.2.321
+// @version      10.2.322
 // @description  1997-2024 Old Google Frontend, now with Gmail, Google Maps, Google Calendar, Google News, Google Translate, Google Docs, Google Sheets, Google Slides, Google Forms, Google Drive, Google Photos, Google Keep, Google Play and Google Finance, plus YouTube (Gplex Extended for YouTube, rewritten from StarTube by lightbeam24, with the V3 extension)
 // @author       Ziptino9098, lightbeam24
 // @match        *://www.google.com/search*
@@ -104524,6 +104524,10 @@ var ugfImagesFull = (function() {
 // "fortuitous" with its Origin, Translate and Use over time. 556px wide, the word at 32px, text at
 // 13px. It takes the overview's place; if a word isn't in any dictionary, the overview comes back.
 //
+// A plain word brings it up as well ("serendipity", as "flummox" did in Google's announcement of it),
+// when it is a word being looked up and not a company or a film: that is, when Google itself ranks a
+// dictionary among the first results. "apple", "amazon" and "python" have none there.
+//
 // What's in it is real too: the entries (Oxford's, the ones the old card had), respelling, synonyms
 // and translations from Google Translate's dictionary; the recordings behind the speaker, still on
 // Google's server; the chart from Google Books' Ngram counts. The syllable dots and the origin come
@@ -104549,10 +104553,44 @@ var ugfImagesFull = (function() {
         }
         return "";
     };
-    const word = args.get("tbm") || args.get("udm") || +args.get("start") > 0 ? "" : wanted(args.get("q") || "");
+    const other = args.get("tbm") || args.get("udm") || +args.get("start") > 0;
+    const query = (args.get("q") || "").replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
+    const asked = other ? "" : wanted(query);
+    // nothing but a word, or a phrase short enough to be an entry ("status quo")
+    const plain = !other && !asked && /^[a-z\u00c0-\u024f][a-z\u00c0-\u024f' -]{1,30}$/.test(query) && query.split(" ").length < 4 ? query : "";
+    const word = asked || plain;
     if (!word) {
         return;
     }
+    const DICTIONARIES = /(^|\.)(merriam-webster\.com|dictionary\.com|dictionary\.cambridge\.org|collinsdictionary\.com|vocabulary\.com|wiktionary\.org|oxfordlearnersdictionaries\.com|oed\.com|thefreedictionary\.com|ahdictionary\.com|ldoceonline\.com|yourdictionary\.com|wordreference\.com)$/;
+    // is a dictionary among Google's first seven results?
+    const lookedUp = function() {
+        return new Promise(function(answer) {
+            const t0 = Date.now();
+            const look = function() {
+                const hosts = [];
+                const seen = {};
+                document.querySelectorAll("#rso a[href] h3").forEach(function(h) {
+                    const a = h.closest("a");
+                    if (a.closest("#ugf") || !/^https?:$/.test(a.protocol) || /(^|\.)google\./.test(a.hostname) || seen[a.hostname + a.pathname]) {
+                        return;
+                    }
+                    seen[a.hostname + a.pathname] = true;
+                    hosts.push(a.hostname);
+                });
+                if (hosts.slice(0, 7).some(function(h) {
+                    return DICTIONARIES.test(h);
+                })) {
+                    answer(true);
+                } else if (hosts.length >= 7 && document.readyState !== "loading" || Date.now() - t0 > 8000) {
+                    answer(false);
+                } else {
+                    setTimeout(look, 100);
+                }
+            };
+            look();
+        });
+    };
 
     const el = function(tag, cls, text) {
         const e = document.createElement(tag);
@@ -105074,33 +105112,46 @@ var ugfImagesFull = (function() {
         st.textContent = CSS;
         (document.head || html).appendChild(st);
     };
-    // the overview waits while the word is looked up, and comes back if there is no entry
-    html.setAttribute("ugf-define", "");
     if (document.head) {
         start();
     } else {
         document.addEventListener("DOMContentLoaded", start);
     }
-    const dots = syllables(word);
-    google(word).catch(function() {
-        return null;
-    }).then(function(e) {
-        return e || wiktionary(word);
-    }).then(function(e) {
-        if (!e) {
-            html.removeAttribute("ugf-define");
-            return;
-        }
-        // (the syllables, if they are here by now or nearly)
-        const soon = new Promise(function(r) {
-            setTimeout(r, 400, "");
-        });
-        return Promise.race([e.word === word ? dots : syllables(e.word), soon]).then(function(d) {
-            place(draw(e, d));
-        });
-    }).catch(function() {
+    // the overview waits while the word is looked up, and comes back if there is no entry
+    const back = function() {
         html.removeAttribute("ugf-define");
-    });
+    };
+    const answer = function() {
+        html.setAttribute("ugf-define", "");
+        const dots = syllables(word);
+        return google(word).catch(function() {
+            return null;
+        }).then(function(e) {
+            // (Wiktionary has an entry for nearly anything: only when a meaning was asked for)
+            return e || (asked ? wiktionary(word) : null);
+        }).then(function(e) {
+            if (!e) {
+                back();
+                return;
+            }
+            // (the syllables, if they are here by now or nearly)
+            const soon = new Promise(function(r) {
+                setTimeout(r, 400, "");
+            });
+            return Promise.race([e.word === word ? dots : syllables(e.word), soon]).then(function(d) {
+                place(draw(e, d));
+            });
+        }).catch(back);
+    };
+    if (asked) {
+        answer();
+    } else {
+        lookedUp().then(function(yes) {
+            if (yes) {
+                answer();
+            }
+        });
+    }
 })();
 
 // ---- Gplex notifications (gplex-patched) ------------------------------------------
