@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Gplex Extended - Fixed and extended version of the legendary Gplex Old Google script
 // @namespace    http://tampermonkey.net/
-// @version      11.1.326
+// @version      11.2.331
 // @description  1997-2024 Old Google Frontend, now with Gmail, Google Maps, Google Calendar, Google News, Google Translate, Google Docs, Google Sheets, Google Slides, Google Forms, Google Drive, Google Photos, Google Keep, Google Play and Google Finance, plus YouTube (Gplex Extended for YouTube, drawn by Gplex itself from YouTube's own data)
 // @author       Ziptino9098, lightbeam24
 // @match        *://www.google.com/search*
@@ -69441,7 +69441,9 @@ function ugfAppVeilOff() {
         const p = (window.location.pathname || "/").replace(/\/+$/, "");
         const q = new URLSearchParams(window.location.search);
         if (!(/^\/store\/apps\/details(\/[^/]+)?$/.test(p) && q.get("id")) && !(p === "/store/search" && q.get("q") && /^(apps)?$/.test(q.get("c") || "")) &&
-                !/^\/store\/apps\/category\/[A-Z_]+$/.test(p) && !(/^\/store\/apps\/dev(eloper)?$/.test(p) && q.get("id")) && !/^\/store\/(apps|games)(\/top)?$/.test(p)) {
+                !/^\/store\/apps\/category\/[A-Z_]+$/.test(p) && !(/^\/store\/apps\/dev(eloper)?$/.test(p) && q.get("id")) && !/^\/store\/(apps|games)(\/top)?$/.test(p) &&
+                !/^\/(apps|library\/games|movies|books|wishlist|books\/wishlist)$/.test(p) && !/^\/store\/(movies|books)(\/category\/\w+)?$/.test(p) && !(/^\/store\/(movies|tv|books|audiobooks)(\/\w+)?\/details(\/[^/]+)?$/.test(p) && q.get("id")) &&
+                !(p === "/store/search" && q.get("q") && /^(movies|books)$/.test(q.get("c") || ""))) {
             return;
         }
         const st = document.createElement("style");
@@ -72322,7 +72324,7 @@ ugfInstantHashLoad();
         if (gv(SITE === "keep" ? "UGF_KEEP_ON" : "UGF_ACCOUNT_ON", "true") === "false") {
             return;
         }
-        const L = ugfSharedLayout(gv);
+        const L = SITE === "keep" && !(parseInt(ugfSharedLayout(gv), 10) >= 2013) ? "2013" : ugfSharedLayout(gv);
         const PHONE = ugfPhoneLayout();
         const A = {"check":UGF_D.i62,"nav09":UGF_D.i61,"logo10":UGF_D.i54,"logo13":UGF_D.i55,"logo15":UGF_D.i56,"fav1999":UGF_FAVICON_1999,"fav2009":UGF_FAVICON_2009_G,"fav2010":UGF_FAVICON_2010,"fav2012":UGF_FAVICON_2012,"fav2015":UGF_FAVICON_2015,"mi":{"apps":"<svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24\" viewBox=\"0 0 24 24\" width=\"24\"><path d=\"M0 0h24v24H0z\" fill=\"none\"/><path d=\"M4 8h4V4H4v4zm6 12h4v-4h-4v4zm-6 0h4v-4H4v4zm0-6h4v-4H4v4zm6 0h4v-4h-4v4zm6-10v4h4V4h-4zm-6 4h4V4h-4v4zm6 6h4v-4h-4v4zm0 6h4v-4h-4v4z\"/></svg>","lock_outline":"<svg xmlns=\"http://www.w3.org/2000/svg\" enable-background=\"new 0 0 24 24\" height=\"24\" viewBox=\"0 0 24 24\" width=\"24\"><g><rect fill=\"none\" height=\"24\" width=\"24\" x=\"0\"/></g><g><g><g><path d=\"M12,17c1.1,0,2-0.9,2-2s-0.9-2-2-2s-2,0.9-2,2S10.9,17,12,17z M18,8h-1V6c0-2.76-2.24-5-5-5S7,3.24,7,6v2H6 c-1.1,0-2,0.9-2,2v10c0,1.1,0.9,2,2,2h12c1.1,0,2-0.9,2-2V10C20,8.9,19.1,8,18,8z M8.9,6c0-1.71,1.39-3.1,3.1-3.1 s3.1,1.39,3.1,3.1v2H8.9V6z M18,20H6V10h12V20z\"/></g></g></g></svg>","people_outline":"<svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24\" viewBox=\"0 0 24 24\" width=\"24\"><path d=\"M0 0h24v24H0z\" fill=\"none\"/><path d=\"M16.5 13c-1.2 0-3.07.34-4.5 1-1.43-.67-3.3-1-4.5-1C5.33 13 1 14.08 1 16.25V19h22v-2.75c0-2.17-4.33-3.25-6.5-3.25zm-4 4.5h-10v-1.25c0-.54 2.56-1.75 5-1.75s5 1.21 5 1.75v1.25zm9 0H14v-1.25c0-.46-.2-.86-.52-1.22.88-.3 1.96-.53 3.02-.53 2.44 0 5 1.21 5 1.75v1.25zM7.5 12c1.93 0 3.5-1.57 3.5-3.5S9.43 5 7.5 5 4 6.57 4 8.5 5.57 12 7.5 12zm0-5.5c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm9 5.5c1.93 0 3.5-1.57 3.5-3.5S18.43 5 16.5 5 13 6.57 13 8.5s1.57 3.5 3.5 3.5zm0-5.5c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2z\"/></svg>","settings":"<svg xmlns=\"http://www.w3.org/2000/svg\" enable-background=\"new 0 0 24 24\" height=\"24\" viewBox=\"0 0 24 24\" width=\"24\"><rect fill=\"none\" height=\"24\" width=\"24\"/><path d=\"M19.5,12c0-0.23-0.01-0.45-0.03-0.68l2.57-1.94l-2.75-4.76l-2.96,1.25c-0.37-0.26-0.76-0.49-1.17-0.68L14.75,2h-5.5 l-0.4,3.19c-0.41,0.19-0.8,0.42-1.17,0.68L4.71,4.62L1.96,9.38l2.57,1.94C4.51,11.55,4.5,11.77,4.5,12s0.01,0.45,0.03,0.68 l-2.57,1.94l2.75,4.76l2.96-1.25c0.37,0.26,0.76,0.49,1.17,0.68L9.25,22h5.5l0.4-3.19c0.41-0.19,0.8-0.42,1.17-0.68l2.96,1.25 l2.75-4.76l-2.57-1.94C19.49,12.45,19.5,12.23,19.5,12z M12.04,15.5c-1.93,0-3.5-1.57-3.5-3.5s1.57-3.5,3.5-3.5s3.5,1.57,3.5,3.5 S13.97,15.5,12.04,15.5z\"/></svg>","check":"<svg xmlns=\"http://www.w3.org/2000/svg\" height=\"24\" viewBox=\"0 0 24 24\" width=\"24\"><path d=\"M0 0h24v24H0z\" fill=\"none\"/><path d=\"M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z\"/></svg>"},"maps14":"data:image/png;base64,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","maps15":"data:image/png;base64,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","chrome14":UGF_D.i64,"accCss":"#ugf-gmail-accfence { position: fixed; inset: 0; z-index: 1400; } #ugf-gmail-accmenu { position: absolute; width: 300px; z-index: 1401; background: #fff; font: 13px arial, sans-serif; color: #222; border: 1px solid #ccc; box-shadow: 0 2px 10px rgba(0,0,0,.2); } #ugf-gmail-accmenu[chrome=\"m2018\"] { border: 0; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.2), 0 0 0 1px rgba(0,0,0,.05); font-family: \"Google Sans\", Roboto, arial, sans-serif; overflow: hidden; } #ugf-gmail-accmenu[chrome=\"m2013\"] { border-color: #ccc; border-radius: 2px; box-shadow: 0 2px 10px rgba(0,0,0,.2); } #ugf-gmail-accmenu .head { display: flex; gap: 12px; padding: 16px; border-bottom: 1px solid #eee; align-items: flex-start; } #ugf-gmail-accmenu .head img, #ugf-gmail-accmenu .head .letter { width: 64px; height: 64px; border-radius: 2px; flex: 0 0 64px; object-fit: cover; display: block; } #ugf-gmail-accmenu[chrome=\"m2018\"] .head img, #ugf-gmail-accmenu[chrome=\"m2018\"] .head .letter, #ugf-gmail-accmenu[chrome=\"m2013\"] .head img, #ugf-gmail-accmenu[chrome=\"m2013\"] .head .letter { border-radius: 50%; } #ugf-gmail-accmenu .head .letter { background: #c62828; color: #fff; font-size: 30px; display: flex; align-items: center; justify-content: center; text-transform: uppercase; } #ugf-gmail-accmenu .meta { min-width: 0; display: flex; flex-direction: column; gap: 2px; } #ugf-gmail-accmenu .meta b { font-size: 14px; } #ugf-gmail-accmenu .meta span { color: #777; font-size: 12px; overflow: hidden; text-overflow: ellipsis; } #ugf-gmail-accmenu .meta a { font-size: 12px; margin-top: 6px; color: #1a73e8; } #ugf-gmail-accmenu .acts { display: flex; gap: 8px; padding: 12px 16px; background: #fafafa; border-bottom: 1px solid #eee; } #ugf-gmail-accmenu .acts a { flex: 1 1 auto; text-align: center; border: 1px solid #dcdcdc; border-radius: 2px; background: linear-gradient(#f5f5f5, #f1f1f1); color: #444; font: bold 11px arial, sans-serif; line-height: 25px; text-decoration: none; } #ugf-gmail-accmenu .acts a:hover { border-color: #c6c6c6; text-decoration: none; } #ugf-gmail-accmenu[chrome=\"m2018\"] .acts a { border-radius: 18px; font: 500 13px \"Google Sans\", Roboto, arial, sans-serif; line-height: 32px; background: #fff; } #ugf-gmail-accmenu .foot { display: flex; gap: 14px; justify-content: center; padding: 10px 16px; font-size: 11px; } #ugf-gmail-accmenu .foot a { color: #777; } #ugf-gmail-accmenu[chrome=\"classic\"] { border-radius: 0; }"};
         const OLD = /^(1997|1998|1999|2000|2001|2002|2003|2005|2006|2007|retro)$/.test(L);
@@ -72335,11 +72337,7 @@ ugfInstantHashLoad();
         let era = L === "2022" ? "ma22" : L === "2019" ? "ma19"
             : ["2015", "2015L", "2015N", "2016", "2016C", "2016L", "2017", "2018", "2018M"].indexOf(L) > -1 ? "ma15"
             : ["2011", "2012", "2013", "2013L", "2014"].indexOf(L) > -1 ? "ma11" : "ma07";
-        // (8.39) Keep began on 20 March 2013: the layouts before it leave Keep as Google draws it today, as the
-        // Workspace sites are left before their start
-        if (SITE === "keep" && (OLD || parseInt(L, 10) < 2013)) {
-            return;
-        }
+        // (8.39) Keep began on 20 March 2013. (11.2) The layouts before it show that first Keep (they left it as Google draws it today)
         // (7.2.30) Keep went Material on the web on 17 November 2014: Late 2014 has the Keep of 2015
         const KV = SITE === "keep" && L === "2014" ? ugf2014V() : "";
         if (KV === "2014N") {
@@ -73873,6 +73871,8 @@ ugfInstantHashLoad();
                 KFIT(29);
                 add(FORM, "max-width: " + (K13A ? "285px" : "512px") + " !important; margin-right: 86px !important; background: #fff !important; border: 1px solid #d9d9d9 !important; border-top-color: #c0c0c0 !important; border-radius: 1px !important;");
                 add(FORM + ":focus-within", "border-color: #4d90fe !important;");
+                add(FORM + ' button:has(path[d^="M20.49"])', "display: none !important;");
+                add(FORM + " input", "padding-left: 9px !important;");
                 add(FORM + "::after", KBTN + " left: calc(100% + 15px); width: 70px; background-color: #4d90fe !important; border: 1px solid #3079ed; border-radius: 2px !important;");
                 add(FORM + " input", "color: #222 !important; font: 16px arial, sans-serif !important;");
             } else if (K14) {
@@ -73889,6 +73889,8 @@ ugfInstantHashLoad();
                 add(HB + ' :is(form[role="search"], #gbwa, a[href*="SignOutOptions"])', "transform: translateY(-60px) !important;");
                 KFIT(36);
                 add(FORM, "margin-right: 72px !important; background: #fff !important; border: 1px solid #d9d9d9 !important; border-radius: 2px 0 0 2px !important;");
+                add(FORM + ' button:has(path[d^="M20.49"])', "display: none !important;");
+                add(FORM + " input", "padding-left: 9px !important;");
                 add(FORM + "::after", KBTN + " left: 100%; width: 72px; background-color: #4285f4 !important; border-radius: 0 2px 2px 0 !important;");
                 add(FORM + " svg", "fill: #757575 !important;");
                 add(FORM + " input", "color: #222 !important; font: 16px arial, sans-serif !important;");
@@ -75622,7 +75624,7 @@ function ugfPeriodSkin(y) {
 }
 // (6.1.2) Gplex matches every google.com page so that Google's error page can be given the
 // period's look anywhere; the rest of Gplex still runs only on the pages it always has
-const UGF_OWN_PAGES = ["about.google/products*", "about.google/intl/*/products*", "www.google.com/search*", "www.google.com/", "www.google.com/?*", "www.google.com/#*", "www.google.com/webhp*", "www.google.com/imghp*", "www.google.com/videohp*", "www.google.com/shopping*", "www.google.com/advanced_search*", "www.google.com/preferences*", "mail.google.com/mail/*", "www.google.com/maps*", "maps.google.com/*", "calendar.google.com/calendar/*", "news.google.com/*", "translate.google.com/*", "docs.google.com/document/*", "docs.google.com/spreadsheets/*", "docs.google.com/presentation/*", "docs.google.com/forms/*", "docs.google.com/drawings/*", "drive.google.com/*", "meet.google.com/*", "chat.google.com/*", "sites.google.com/*", "voice.google.com/*", "contacts.google.com/*", "classroom.google.com/*", "photos.google.com/*", "books.google.com/", "books.google.com/?*", "books.google.com/books*", "books.google.com/bkshp*", "accounts.google.com/v3/signin/*", "accounts.google.com/signin/*", "accounts.google.com/ServiceLogin*", "accounts.google.com/AccountChooser*", "accounts.google.com/InteractiveLogin*", "accounts.google.com/lifecycle/steps/signup/*", "accounts.google.com/signup*", "accounts.google.com/SignUp*", "myaccount.google.com/*", "keep.google.com/*", "play.google.com/store*", "www.google.com/finance*", "www.google.com/gplex", "www.google.com/Gplex"];
+const UGF_OWN_PAGES = ["about.google/products*", "about.google/intl/*/products*", "www.google.com/search*", "www.google.com/", "www.google.com/?*", "www.google.com/#*", "www.google.com/webhp*", "www.google.com/imghp*", "www.google.com/videohp*", "www.google.com/shopping*", "www.google.com/advanced_search*", "www.google.com/preferences*", "mail.google.com/mail/*", "www.google.com/maps*", "maps.google.com/*", "calendar.google.com/calendar/*", "news.google.com/*", "translate.google.com/*", "docs.google.com/document/*", "docs.google.com/spreadsheets/*", "docs.google.com/presentation/*", "docs.google.com/forms/*", "docs.google.com/drawings/*", "drive.google.com/*", "meet.google.com/*", "chat.google.com/*", "sites.google.com/*", "voice.google.com/*", "contacts.google.com/*", "classroom.google.com/*", "photos.google.com/*", "books.google.com/", "books.google.com/?*", "books.google.com/books*", "books.google.com/bkshp*", "accounts.google.com/v3/signin/*", "accounts.google.com/signin/*", "accounts.google.com/ServiceLogin*", "accounts.google.com/AccountChooser*", "accounts.google.com/InteractiveLogin*", "accounts.google.com/lifecycle/steps/signup/*", "accounts.google.com/signup*", "accounts.google.com/SignUp*", "myaccount.google.com/*", "keep.google.com/*", "play.google.com/store*", "play.google.com/apps*", "play.google.com/library/games*", "play.google.com/movies*", "play.google.com/books", "play.google.com/books?*", "play.google.com/books/wishlist*", "play.google.com/wishlist*", "www.google.com/finance*", "www.google.com/gplex", "www.google.com/Gplex"];
 function ugfOwnPage() {
     const u = window.location.host + window.location.pathname + window.location.search;
     return UGF_OWN_PAGES.some(function(m) {
@@ -75695,6 +75697,20 @@ function ugfUpKind(host, path) {
     }
     if (h === "voice.google.com" && /^\/(u\/\d+\/)?settings(\/|$)/.test(p)) {
         return "voice";
+    }
+    // (11.2) and the pages Contacts, Classroom, Photos, News, Translate and Play still leave as Google's: they were today's
+    // Material 3 inside a period layout
+    const own = document.querySelector("#ugf-contacts, #ugf-classroom, #ugf-photos, #ugf-news, #ugf-tr, #ugf-play");
+    const q = window.location.search || "";
+    const left = !host && !(own && !own.hidden && own.offsetHeight > 0) && (
+        h === "contacts.google.com" ? /^\/(u\/\d+\/)?(new|trash|suggestions|import|directory)(\/|$)/.test(p) :
+            h === "classroom.google.com" ? /^\/(u\/\d+\/)?(?!(u|h|c)(\/|$))\w/.test(p) :
+                h === "photos.google.com" ? /^\/(u\/\d+\/)?(people|settings|quotamanagement|documents|screenshots|unsupportedvideos|devicefolders|utilities|things|places|printstore|print|partnersharing|sharedlinks)(\/|$)/.test(p) :
+                    h === "news.google.com" ? /^\/(u\/\d+\/)?(my|settings|showcase)(\/|$)/.test(p) :
+                        h === "translate.google.com" ? /^\/(saved|history|details)(\/|$)/.test(p) || (ugfUpKind.img = ugfUpKind.img || /[?&]op=images/.test(q)) :
+                            h === "play.google.com" && /^\/(store\/(account|giftcards|redeem|paymentmethods|myplayactivity|pass|points|subscriptions)|library)(\/|$)/.test(p));
+    if (left) {
+        return "left";
     }
     if (["meet.google.com", "chat.google.com", "contacts.google.com", "classroom.google.com", "sites.google.com"].indexOf(h) > -1) {
         return "app";
@@ -75982,21 +75998,26 @@ function ugfUpMenus(L, era) {
 (function ugfUnthemedPages() {
     try {
         // (9.1.4) by host, not by page: Drive, Calendar and Voice reach their settings inside the page as well
-        const first = ugfUpKind() || { "drive.google.com": "dset", "calendar.google.com": "cal", "voice.google.com": "voice" }[window.location.host];
+        const first = ugfUpKind() || { "drive.google.com": "dset", "calendar.google.com": "cal", "voice.google.com": "voice", "photos.google.com": "left", "news.google.com": "left", "translate.google.com": "left", "play.google.com": "left" }[window.location.host];
         // (9.1.4) (frames: Tasks, and the Help Center's own panel inside a product's page)
         if (!first || (window.top !== window.self && first !== "tasks" && first !== "help") || /[?&]gplex=false\b/.test(window.location.search || "")) {
             return;
         }
         // (9.1.4) Tasks in a frame goes with the product it is shown in (its origin=)
         const from = (/[?&]origin=https?%3A%2F%2F([a-z.]+)/i.exec(window.location.search || "") || [])[1] || "";
-        const on = { help: "UGF_WORKSPACE_ON", dset: "UGF_DRIVE_ON", cal: "UGF_CAL_ON", voice: "UGF_WORKSPACE_ON", app: "UGF_WORKSPACE_ON",
+        const on = { left: { "photos.google.com": "UGF_PHOTOS_ON", "news.google.com": "UGF_NEWS_ON", "translate.google.com": "UGF_TRANSLATE_ON", "play.google.com": "UGF_PLAY_ON" }[window.location.host] || "UGF_WORKSPACE_ON", help: "UGF_WORKSPACE_ON", dset: "UGF_DRIVE_ON", cal: "UGF_CAL_ON", voice: "UGF_WORKSPACE_ON", app: "UGF_WORKSPACE_ON",
             tasks: { "calendar.google.com": "UGF_CAL_ON", "mail.google.com": "UGF_GMAIL_ON", "drive.google.com": "UGF_DRIVE_ON", "docs.google.com": "UGF_DOCS_ON" }[from] || "UGF_WORKSPACE_ON" };
         const L = ugfSharedLayout(ugfWsValue);
         const era = ugfUpEra(L);
         // (9.1.4) Meet, Chat, Contacts, Classroom and Sites are drawn by Gplex before 2022: only 2022 is theirs here
-        if (first === "app" && era !== "p") {
+        if (first === "app" && era !== "p" && !/^(contacts|classroom)\./.test(window.location.host)) {
             return;
         }
+        // (11.2) (what Gplex draws itself is no page of this module's before 2022)
+        const kindNow = function() {
+            const k = ugfUpKind();
+            return k === "app" && era !== "p" ? "" : k;
+        };
         if (ugfWsValue(on[first], "true") === "false") {
             return;
         }
@@ -76072,7 +76093,7 @@ function ugfUpMenus(L, era) {
                 return;
             }
             const out = [];
-            if (FONT.test(s.fontFamily)) {
+            if (FONT.test(s.fontFamily) && !/^\s*google_logo/.test(e.textContent || "")) {
                 out.push(["ugf-up-f", /^H[1-6]$/.test(e.tagName) || e.getAttribute("role") === "heading" || parseFloat(s.fontSize) >= 20 ? "h" : "b"]);
             }
             const rad = Math.max(parseFloat(s.borderTopLeftRadius) || 0, parseFloat(s.borderTopRightRadius) || 0, parseFloat(s.borderBottomRightRadius) || 0);
@@ -76152,7 +76173,7 @@ function ugfUpMenus(L, era) {
             }
             busy = true;
             try {
-                const kind = ugfUpKind();
+                const kind = kindNow();
                 const skin = !!kind && kind !== "app" && era !== "p";
                 // (9.1.4) gplex-up-on: a page this module dresses (its menus, the Help assistant); gplex-up-ai: its Gemini goes
                 const ai = !!kind && !(kind === "help" && AI_HELP.test(window.location.pathname));
@@ -76303,9 +76324,9 @@ function ugfUpMenus(L, era) {
             }).observe(document.body, { childList: true, subtree: true, attributes: true,
                 attributeFilter: ["class", "aria-selected", "aria-current", "aria-checked", "aria-pressed", "aria-expanded", "style"] });
             // (9.1.4) these are one-page apps: the address changes without a new page
-            let was = !!ugfUpKind();
+            let was = !!kindNow();
             setInterval(function() {
-                const k = ugfUpKind();
+                const k = kindNow();
                 // (9.1.4) and back from them (Google's own arrow, inside the page): loaded again, so Gplex draws the product
                 if (was && !k && (first === "cal" || first === "dset" || first === "voice" && era !== "p")) {
                     window.location.reload();
@@ -97233,6 +97254,8 @@ html:not([layout="2010"]):not([layout="2011"]):not([layout="2012"]):not([layout=
         ugfGmailMain();
         return;
     }
+    // (11.2) settings and editors as pages of their time, over Google's (it follows the address by itself)
+    setTimeout(ugfPgStart, 0);
     // Google Calendar: Gplex's own Calendar page, or Google's where Gplex does not
     // take over (the event editor, settings) or with Gplex for Calendar switched off
     if (ugfOnCalendar) {
@@ -119098,6 +119121,11 @@ html[layout="2015"] #ugf-gmail[chrome="m2013"] .ugf-gmail-files .gx-card.gx-pdf 
                         out.photo = u[0];
                     }
                 }
+                // (11.2)
+                const wiz = out.email ? null : t.match(/"oPEP7c":"([^"\\]{5,120})"/);
+                if (wiz && re.test(wiz[1])) {
+                    out.email = wiz[1];
+                }
                 at = out.email ? -1 : t.indexOf('"docs-offline-ue":"');
                 if (at > -1) {
                     const v = t.slice(at + 19, at + 120).split('"')[0];
@@ -119108,6 +119136,28 @@ html[layout="2015"] #ugf-gmail[chrome="m2013"] .ugf-gmail-files .gx-card.gx-pdf 
             }
         } catch (e) {}
         return out;
+    }
+    // (11.2) a letter drawn for a photo that comes later: the photo takes its place
+    function ugfWhoPhoto() {
+        if (ugfWhoPhoto.on) {
+            return;
+        }
+        ugfWhoPhoto.on = true;
+        let n = 0;
+        const t = setInterval(function() {
+            const l = document.querySelectorAll(".pfp.letter.mine");
+            if (++n > 60) {
+                clearInterval(t);
+            } else if (l.length && ugfGmailIdentity().photo) {
+                l.forEach(function(e) {
+                    const s = document.createElement("span");
+                    s.innerHTML = ugfTT(ugfGmailAvatar());
+                    if (s.firstElementChild) {
+                        e.replaceWith(s.firstElementChild);
+                    }
+                });
+            }
+        }, 700);
     }
     // (9.1.4) the corners drawn while no identity was known say Sign in (a[href*=ServiceLogin]): true when such a corner can
     // now be drawn signed in, or drawn with the letter for a photo that is now known, for the pages that redraw it
@@ -119302,7 +119352,8 @@ html[layout="2015"] #ugf-gmail[chrome="m2013"] .ugf-gmail-files .gx-card.gx-pdf 
         if (id.photo) {
             return '<img class="pfp" src="' + ugfEscapeHtml(id.photo) + '" alt="' + ugfEscapeHtml(id.name) + '">';
         }
-        return '<span class="pfp letter">' + ugfEscapeHtml((id.first || id.email || "?").charAt(0)) + "</span>";
+        ugfWhoPhoto();
+        return '<span class="pfp letter mine">' + ugfEscapeHtml((id.first || id.email || "?").charAt(0)) + "</span>";
     }
     function ugfGmailPre2014() {
         return ["2013", "2013L"].indexOf(String(layout || "")) > -1;
@@ -133780,14 +133831,15 @@ html[layout="2015"] #ugf-gmail[chrome="m2013"] .ugf-gmail-files .gx-card.gx-pdf 
                 : v.view === "with" ? b + "my-drive#shared-with/" + v.id : v.view === "opened" ? b + "recent" : v.view === start || v.view === "my-drive" ? b + "my-drive"
                     : ["all", "owned", "hidden", "loose", "home"].indexOf(v.view) > -1 ? b + "my-drive#" + tag : b + v.view;
         };
+        const READ_OFF = ["computers", "spam", "shared-drives"];
         const nav = function(v, over) {
             const to = address(v);
-            const was = window.location.pathname + window.location.search;
-            window.history[over ? "replaceState" : "pushState"](null, "", to);
-            // Google's page underneath goes along
-            if (!docs && window.location.pathname + window.location.search !== was) {
-                window.dispatchEvent(new PopStateEvent("popstate", { state: null }));
+            // (11.2) the lists read off Google's page underneath need that page itself: loaded
+            if (!docs && READ_OFF.indexOf(v.view) > -1) {
+                window.location.assign(to);
+                return;
             }
+            window.history[over ? "replaceState" : "pushState"](null, "", to);
             sync();
         };
 
@@ -134050,7 +134102,7 @@ html[layout="2015"] #ugf-gmail[chrome="m2013"] .ugf-gmail-files .gx-card.gx-pdf 
                         shared: it.shared, parents: [], perms: [], can: {}, size: 0, used: 0, google: false, modified: 0 };
                 });
                 const key = JSON.stringify(rows);
-                if (rows.length || Date.now() - t0 > 6000) {
+                if (rows.length || Date.now() - t0 > 3500) {
                     if (key !== state.gkey || !state.loaded) {
                         state.gkey = key;
                         state.loaded = true;
@@ -134403,8 +134455,8 @@ html[layout="2015"] #ugf-gmail[chrome="m2013"] .ugf-gmail-files .gx-card.gx-pdf 
                     if (isOpen("fold", true)) {
                         h += (y08 ? "" : '<div class="ni in' + (v.view === "loose" ? " sel" : "") + '" data-go="loose">' + sp(0) + "<span>Items not in folders</span></div>") + (F && F.kids.root ? branch(F.kids.root, 0) : y08 ? none("No folders") : "");
                     }
-                    h += '<div class="ni g" data-tw="types" data-d="0">' + tg("types") + "<span>Items by type</span></div>" + (isOpen("types") || v.view === "type" ? typeRows("in") : "") +
-                        '<div class="ni g" data-tw="with" data-d="0">' + tg("with") + "<span>Shared with...</span></div>" + (isOpen("with") || v.view === "with" ? (state.people ? state.people.map(function(p) {
+                    h += '<div class="ni g" data-tw="types" data-d="' + (v.view === "type" ? 1 : 0) + '">' + tg("types", v.view === "type") + "<span>Items by type</span></div>" + (isOpen("types", v.view === "type") ? typeRows("in") : "") +
+                        '<div class="ni g" data-tw="with" data-d="' + (v.view === "with" ? 1 : 0) + '">' + tg("with", v.view === "with") + "<span>Shared with...</span></div>" + (isOpen("with", v.view === "with") ? (state.people ? state.people.map(function(p) {
                             return '<div class="ni in' + (v.view === "with" && v.id === p.mail ? " sel" : "") + '" data-go="with" data-id="' + esc(p.mail) + '">' + sp(176) + "<span>" + esc(p.name) + "</span></div>";
                         }).join("") || '<div class="none">Nobody yet</div>' : '<div class="none">Loading...</div>') : "");
                 }
@@ -134414,7 +134466,7 @@ html[layout="2015"] #ugf-gmail[chrome="m2013"] .ugf-gmail-files .gx-card.gx-pdf 
                 }).join("");
                 if (classic) {
                     const saved = savedList();
-                    h += '<div class="ni" data-tw="types" data-d="0"><span>Items by type ' + (isOpen("types") || v.view === "type" ? "&#9652;" : "&#9662;") + "</span></div>" + (isOpen("types") || v.view === "type" ? typeRows("in") : "") +
+                    h += '<div class="ni" data-tw="types" data-d="' + (v.view === "type" ? 1 : 0) + '"><span>Items by type ' + (isOpen("types", v.view === "type") ? "&#9652;" : "&#9662;") + "</span></div>" + (isOpen("types", v.view === "type") ? typeRows("in") : "") +
                         '<div class="ni" data-tw="saved" data-d="0"><span>More searches ' + (isOpen("saved") ? "&#9652;" : "&#9662;") + "</span></div>" + (isOpen("saved") ? '<div class="ni in" data-go="loose"><span>Not in folders</span></div>' + saved.map(function(q) {
                             return '<div class="ni in" data-go="search" data-id="' + esc(q) + '"><span>' + esc(q) + "</span></div>";
                         }).join("") : "") + '<div class="hr"></div>';
@@ -136958,9 +137010,17 @@ html[layout="2015"] #ugf-gmail[chrome="m2013"] .ugf-gmail-files .gx-card.gx-pdf 
                 }
             });
         }
-        window.addEventListener("popstate", function() {
+        // (Back and Forward: Google's page does not hear of them, it would go to its home)
+        window.addEventListener("popstate", function(ev) {
+            if (!docs && !shell.hidden) {
+                ev.stopImmediatePropagation();
+                if (READ_OFF.indexOf(place().view) > -1 && !same(place(), state.view)) {
+                    window.location.reload();
+                    return;
+                }
+            }
             setTimeout(sync, 0);
-        });
+        }, true);
         window.addEventListener("hashchange", function() {
             sync();
         });
@@ -138588,8 +138648,12 @@ html[layout="2015"] #ugf-gmail[chrome="m2013"] .ugf-gmail-files .gx-card.gx-pdf 
         if ((m = p.match(/^\/search\/([^/]+)\/?$/))) {
             return { view: "search", token: m[1] };
         }
-        if ((m = p.match(/^\/(archive|trash|sharing|people)\/?$/)) && (m[1] !== "people" || ugfPhEra() === "pw10")) {
-            return { view: m[1] };
+        // (11.2) Google sends /sharing to /updates now
+        if (/^\/updates\/?$/.test(p)) {
+            return { view: "sharing" };
+        }
+        if ((m = p.match(/^\/(archive|trash|sharing|people|settings)\/?$/)) && (!/^(people|settings)$/.test(m[1]) || ugfPgLook())) {
+            return { view: m[1] };   // (11.2) people and settings too
         }
         return { view: "" };
     }
@@ -138925,6 +138989,10 @@ html[layout="2015"] #ugf-gmail[chrome="m2013"] .ugf-gmail-files .gx-card.gx-pdf 
     // heading. Never one with a call's buttons (a ringing call of Meet's Calls comes up on the home too: it must be seen) or
     // with anything to fill in.
     function ugfMeetPromo(d) {
+        // (11.2) the camera question is no notice
+        if (d.querySelector('usermedia, permission, img[src*="permissions_flow"]') || /do you want people to (see|hear)|^\s*click allow|(camera|microphone)[^.]{0,40}blocked/i.test(d.textContent || "")) {
+            return false;
+        }
         const btns = Array.prototype.map.call(d.querySelectorAll("button, [role=button]"), ugfDvText);
         if (btns.some(function(t) {
             return /\b(answer|decline|accept|reject|ignore|join|pick up|hang up|call back|end call)\b/i.test(t);
@@ -138957,7 +139025,7 @@ html[layout="2015"] #ugf-gmail[chrome="m2013"] .ugf-gmail-files .gx-card.gx-pdf 
             console.log("[Gplex] Meet: layout " + ugfLayoutLabel() + (era ? " (" + era + ")" : "") + (UGF_VERSION ? ", Gplex " + UGF_VERSION : "") + ": " + s);
         };
         const notDrawn = function() {
-            return where() + " is a meeting or a screen Gplex does not draw, left as Google's";
+            return where() + " is not Meet's home";
         };
         const drawing = function() {
             return "drawing " + { h15: "Hangouts' video-call page of 2015-2016", m17: "Hangouts Meet of 2017", m18: "Hangouts Meet of 2018-2019",
@@ -138976,13 +139044,19 @@ html[layout="2015"] #ugf-gmail[chrome="m2013"] .ugf-gmail-files .gx-card.gx-pdf 
             return;
         }
         say(ugfMeetHome() ? drawing() : notDrawn());
+        ugfMeetTint();
         let page = null;
         let gaveUp = "";
         let logged = where();
         // (9.1.4) ticks in a row without a screen that gets the light skin
         let skinMiss = 0;
+        // (11.2) the drawn call or joining screen, and the address where drawing it failed
+        let call = null;
+        let callOff = "";
+        // (11.2) the boxes Google puts up round a meeting
+        let ask = null;
         ugfAppVeil("Meet", function() {
-            return ugfMeetHome() && !page && gaveUp !== where();
+            return ugfMeetHome() ? !page && gaveUp !== where() : !call && callOff !== where() && !ugfDvSkinPage.stop && !(ask && ask.open());
         });
         // (8.39) Meet is a single-page app: follow its address, drawing on the home only; (8.40) giving up holds for the
         // address it happened on, and coming back to the home after a call tries again
@@ -138998,7 +139072,40 @@ html[layout="2015"] #ugf-gmail[chrome="m2013"] .ugf-gmail-files .gx-card.gx-pdf 
             // (9.1.4) Calls and the screens with "Return to home screen" are left as Google's: in the era's light skin, only while
             // that screen stands (looked at every tick; off after a second without it: a call started again on the same address,
             // Rejoin, is Google's own, untouched)
-            if (!ugfMeetHome() && ugfMeetSkinWanted()) {
+            // (11.2) a meeting: the call, or the screen before it, in the period's look (a failure leaves that meeting as Google's)
+            if (!ugfMeetHome()) {
+                ugfMeetTab(ugfMeetCallEra());
+                if (!ask) {
+                    ask = ugfMeetAsk(ugfMeetCallEra(), say);
+                } else {
+                    ask.sync();
+                }
+            } else if (ask) {
+                ask.undo();
+                ask = null;
+            }
+            const at = callOff === path ? "" : ugfMeetCallAt();
+            if (call && call.at !== at) {
+                call.undo();
+                call = null;
+            }
+            if (at) {
+                try {
+                    if (call) {
+                        call.update();
+                    } else {
+                        call = ugfMeetCallDraw(ugfMeetCallEra(), at, say);
+                    }
+                } catch (e) {
+                    if (call) {
+                        call.undo();
+                        call = null;
+                    }
+                    callOff = path;
+                    say(e + ", this meeting is left as Google's");
+                }
+            }
+            if (!at && !ugfMeetHome() && ugfMeetSkinWanted()) {
                 skinMiss = 0;
                 if (!ugfDvSkinPage.stop) {
                     say(path + " is left as Google's, in the period's type and corners");
@@ -139045,6 +139152,5147 @@ html[layout="2015"] #ugf-gmail[chrome="m2013"] .ugf-gmail-files .gx-card.gx-pdf 
         };
         tick();
         setInterval(tick, 500);
+    }
+    // ---- (11.2) Meet: the screen before a meeting and the call itself, as they looked in the layout's years. Google's page keeps
+    // working underneath: its preview and its stage (the videos) are the ones on show, put where the period had them; its bars are
+    // see-through, and Gplex's own controls press Google's. Evidence: work/allprod/evidence/meetcall (dated pictures).
+    //   c11 to 2011: Google Hangouts of July 2011, the silver toolbar  c12 2012: January 2012, the two bars along the top
+    //   c13 2013: March 2013, the left toolbar                         c14 Late 2013 to Early 2015: June 2014, the black toolbar
+    //   c15 Late 2015, 2016: Hangouts of November 2015                 m17 2017, 2018: Hangouts Meet, the 80px bar
+    //   m18 2018M: December 2018, the 88px bar and the tabs            m19 2019: spring 2020, "Turn on captions" and "Present now"
+    function ugfMeetCallEra() {
+        const era = ugfMeetEra();
+        const l = String(layout || "");
+        const y = parseInt(l, 10);
+        return era !== "h15" ? era : !ugfMeetEarly() ? "c15" : y <= 2011 ? "c11" : y === 2012 ? "c12" : l === "2013" || l === "2013L" ? "c13" : "c14";
+    }
+    // Google's control: by its jsname or panel number, else by its icon's word; the one on show, never Gplex's
+    function ugfMeetCallEl(k) {
+        const by = { mic: ["[jsname=hw0c9]", /^mic(_none|_off)?$/], cam: ["[jsname=psRWwc]", /^videocam(_off)?$/], leave: ["[jsname=CQylAd]", /^call_end$/],
+            present: ["[jsname=hNGZQc]", /^(computer_arrow_up|present_to_all|screen_share)$/], more: ["[jsname=NakZHc]", /^more_vert$/],
+            chat: ['button[data-panel-id="2"]', /^chat(_bubble)?$/], details: ['button[data-panel-id="5"]', /^info$/], people: ['[jsname=ocqpFe], button[data-panel-id="1"]', /^(people|group)$/],
+            cc: ["", /^(translate_cc|closed_caption|closed_caption_off|subtitles)$/], hand: ["[jsname=FpSaz]", /^(back_hand|front_hand)$/] }[k];
+        const shown = function(b) {
+            return !ugfMeetMine(b) && !b.closest("#ugf-mc, [role=menu], [role=dialog]") && b.getClientRects().length > 0 && b.getBoundingClientRect().width > 4;
+        };
+        const all = by[0] ? Array.prototype.filter.call(document.querySelectorAll(by[0]), shown) : [];
+        return all[0] || Array.prototype.find.call(document.querySelectorAll("button, [role=button]"), function(b) {
+            return shown(b) && by[1].test(ugfMeetIconWords(b));
+        }) || null;
+    }
+    // "call" (its hang-up button is there), "join" (the preview with its microphone button, and nothing to fill in), else ""
+    function ugfMeetCallAt() {
+        if (ugfMeetHome() || /[?&]calling=1(&|$)/.test(window.location.search || "")) {
+            return "";
+        }
+        const leave = document.querySelector("[jsname=CQylAd]");
+        if (leave && leave.isConnected || ugfMeetCallEl("leave")) {
+            return "call";
+        }
+        if (ugfMeetCallLeft()) {
+            return "left";
+        }
+        const pv = ugfMeetCallPreview();
+        const mic = pv && ugfMeetCallEl("mic");
+        const right = mic ? ugfMeetCallRight() : null;
+        // (a visitor who is not signed in is asked for a name: drawn too; anything else to fill in is another screen)
+        const name = right ? ugfMeetCallNameField() : null;
+        return right && !Array.prototype.some.call(document.querySelectorAll("input:not([type=hidden]):not([type=checkbox]), textarea"), function(i) {
+            return i !== name && !i.closest("#ugf-mc, #ugf-mca, [role=dialog], [id^='ugf-'], [id^='gpx-']") && ugfDvShown(i);
+        }) ? "join" : "";
+    }
+    function ugfMeetCallNameField() {
+        const r = ugfMeetCallRight();
+        const all = r ? Array.prototype.filter.call(r.box.querySelectorAll("input[type=text], input:not([type])"), function(i) {
+            return i.getClientRects().length > 0;
+        }) : [];
+        return all.length === 1 ? all[0] : null;
+    }
+    function ugfMeetCallPreview() {
+        const p = document.querySelector("[jsname=GMMjCf]");
+        return p && p.getClientRects().length ? p : null;
+    }
+    // the column beside the preview: the box round the heading ("Ready to join?") and the Join button
+    function ugfMeetCallRight() {
+        const h = Array.prototype.find.call(document.querySelectorAll("[role=heading], h1, h2"), function(x) {
+            return !x.closest("#ugf-mc, [role=dialog], [jsname=GMMjCf], [id^='ugf-']") && x.getClientRects().length > 0;
+        });
+        let box = h ? h.parentElement : null;
+        const pv = ugfMeetCallPreview();
+        while (box && box.parentElement && !box.parentElement.contains(pv)) {
+            box = box.parentElement;
+        }
+        if (box && pv && !box.contains(pv)) {
+            return { head: h, box: box };
+        }
+        // ("Getting ready..." has no heading: the column is what stands beside the preview, in the first box round both)
+        for (let up = pv; up && up !== document.body; up = up.parentElement) {
+            const side = Array.prototype.find.call(up.parentElement ? up.parentElement.children : [], function(x) {
+                const q = x.getBoundingClientRect();
+                return x !== up && q.width > 200 && q.height > 60 && q.left >= pv.getBoundingClientRect().left && /\S/.test(ugfMeetCallText(x, null).join(""));
+            });
+            if (side && !Array.prototype.every.call(side.querySelectorAll("button"), function(b) {
+                return /^(mic|videocam|volume)/.test(ugfMeetIconWords(b));
+            }) || side && !side.querySelector("button")) {
+                return { head: null, box: side };
+            }
+        }
+        return null;
+    }
+    // the words on show in a box, each once, without its buttons', icons' and tooltips' (and those of the part given)
+    function ugfMeetCallText(box, but) {
+        const out = [];
+        const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+            const p = n.parentElement;
+            const t = String(n.nodeValue || "").replace(/\s+/g, " ").trim();
+            // (the whole page is aria-hidden while a dialog stands over it)
+            const hid = p.closest("[aria-hidden=true]");
+            if (t && !(but && but.contains(p)) && !p.closest("button, [role=button], i, svg, [role=tooltip], script, style, label, [role=menu], [role=dialog], [role=region]") && !(hid && box.contains(hid)) &&
+                p.getClientRects().length > 0 && out.indexOf(t) < 0) {
+                out.push(t);
+            }
+        }
+        return out;
+    }
+    // what the column says: its heading, its line, and its buttons as Google has them
+    function ugfMeetCallSays() {
+        const r = ugfMeetCallRight();
+        if (!r) {
+            return { head: "", line: "", btns: [] };
+        }
+        const btns = Array.prototype.filter.call(r.box.querySelectorAll("button, [role=button]"), function(b) {
+            return b.getClientRects().length > 0 && ugfMeetWords(b);
+        });
+        const line = ugfMeetCallText(r.box, r.head);
+        // (the heading's own words, once: a copy for its tooltip stands beside them)
+        const head = r.head ? ugfMeetCallText(r.head, null).join(" ") : line.shift() || "";
+        return { head: head, line: line.join(" ").slice(0, 160), btns: btns };
+    }
+    // the account, as Google's page before the meeting writes it (its e-mail address and picture in the header)
+    function ugfMeetCallWho() {
+        const w = ugfCalWho();
+        const pv = ugfMeetCallPreview();
+        const out = { email: w.email || "", name: w.name || "", photo: "" };
+        const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n && !out.email; n = walk.nextNode()) {
+            const t = String(n.nodeValue || "").trim();
+            if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t) && !n.parentElement.closest("script, style, #ugf-mc, [role=dialog]")) {
+                out.email = t;
+            }
+        }
+        Array.prototype.forEach.call(document.images, function(i) {
+            const r = i.getBoundingClientRect();
+            if (!out.photo && !(pv && pv.contains(i)) && !i.closest("[id^='ugf-'], [id^='gpx-']") && /googleusercontent\.com/.test(i.src) && r.width >= 20 && r.top < 90) {
+                out.photo = i.src;
+            }
+        });
+        return out;
+    }
+    // the room the period's stage had: top, right, bottom, left (panel: with a panel open beside it)
+    function ugfMeetCallRoom(era, panel) {
+        const r = { c11: [104, 16, 106, 16], c12: [82, 0, 0, 0], c13: [50, 0, 28, 60], c14: [60, 0, 0, 54], c15: [0, 0, 0, 0], m17: [0, 0, 80, 0], m18: [0, 0, 88, 0], m19: [0, 0, 88, 0] }[era];
+        return !panel || era === "m17" || era === "m18" ? r : era === "c11" ? [r[0], r[1], r[2], 278] : era === "c12" ? [r[0], r[1], r[2], 200] : era === "c15" ? r : [r[0], era === "m19" ? 320 : 200, r[2], r[3]];
+    }
+    function ugfMeetCallPeople() {
+        const b = ugfMeetCallEl("people");
+        const m = b ? String(b.textContent || "").match(/\d+/) : null;
+        return m ? m[0] : "1";
+    }
+    // the meeting's name, when it has one (its code is not a name)
+    function ugfMeetCallName() {
+        const t = String(document.title || "").replace(/^\s*meet\s*[-–—:]\s*/i, "").trim();
+        return !t || /^(google )?meet$/i.test(t) || /^[a-z]{3}-[a-z]{4}-[a-z]{3}$/i.test(t) ? "" : t;
+    }
+    // More options, then the item of its menu with this icon or these words
+    async function ugfMeetCallMenu(icon, words) {
+        ugfDvPress(ugfMeetCallEl("more"));
+        const it = await ugfDvWait(function() {
+            return Array.prototype.find.call(document.querySelectorAll("[role=menu] [role=menuitem]"), function(m) {
+                return m.getClientRects().length > 0 && (icon.test(ugfMeetIconWords(m)) || words.test(ugfMeetWords(m)));
+            });
+        }, 2500);
+        if (it) {
+            ugfDvPress(it);
+        } else {
+            console.log("[Gplex] Meet: Google's menu has no " + words.source);
+        }
+    }
+    // Google's menu, opened by one of Gplex's buttons, is moved to that button: above or below it, whichever has the room
+    async function ugfMeetCallMenuAt(btn) {
+        const m = await ugfDvWait(function() {
+            return Array.prototype.find.call(document.querySelectorAll("[role=menu]"), function(x) {
+                return !x.closest("#ugf-mc") && x.getClientRects().length > 0 && x.getBoundingClientRect().height > 60;
+            });
+        }, 2500);
+        if (!m) {
+            return;
+        }
+        // the box to move is the one Google positions
+        let host = m;
+        while (host.parentElement && host.parentElement !== document.body && !/^(absolute|fixed)$/.test(getComputedStyle(host).position)) {
+            host = host.parentElement;
+        }
+        const place = function() {
+            if (!m.isConnected || !btn.isConnected || !m.getClientRects().length) {
+                return;
+            }
+            const b = btn.getBoundingClientRect();
+            const q = m.getBoundingClientRect();
+            const now = String(host.style.translate || "0px 0px").split(" ").map(parseFloat);
+            const x = Math.max(8, Math.min(window.innerWidth - q.width - 8, b.left + b.width / 2 > window.innerWidth / 2 ? b.right - q.width : b.left));
+            const under = b.bottom + 4;
+            const over = b.top - 4 - q.height;
+            const y = Math.max(8, Math.min(window.innerHeight - q.height - 8, under + q.height <= window.innerHeight - 8 || over < 8 ? under : over));
+            const v = Math.round((now[0] || 0) + x - q.left) + "px " + Math.round((now[1] || 0) + y - q.top) + "px";
+            if (Math.abs(x - q.left) > 1 || Math.abs(y - q.top) > 1) {
+                host.style.translate = v;
+            }
+        };
+        place();
+        // (it opens with a growing motion, so its size is only right after it)
+        setTimeout(place, 180);
+        setTimeout(place, 450);
+        const gone = function() {
+            if (m.isConnected && m.getClientRects().length && getComputedStyle(m).visibility !== "hidden") {
+                setTimeout(gone, 500);
+            } else {
+                host.style.translate = "";
+            }
+        };
+        setTimeout(gone, 900);
+    }
+    // "Present" before joining is in Google's "Other ways to join"
+    async function ugfMeetCallPresent() {
+        const says = ugfMeetCallSays();
+        const own = says.btns.find(function(b) {
+            return /present/i.test(ugfMeetWords(b));
+        });
+        if (own) {
+            ugfDvPress(own);
+            return;
+        }
+        const other = says.btns.find(function(b) {
+            return b.getAttribute("aria-haspopup") || b.hasAttribute("aria-expanded");
+        });
+        if (!other) {
+            // (Google offers it only once in the meeting: joined, then presented)
+            ugfDvPress(says.btns[0]);
+            const on = await ugfDvWait(function() {
+                return ugfMeetCallEl("leave") && ugfMeetCallEl("present");
+            }, 20000);
+            ugfDvPress(on);
+            return;
+        }
+        ugfDvPress(other);
+        const it = await ugfDvWait(function() {
+            return Array.prototype.find.call(document.querySelectorAll("[role=menu] [role=menuitem], [role=menu] li, [role=dialog] button, [role=listbox] [role=option]"), function(m) {
+                return m.getClientRects().length > 0 && (/present|share/i.test(ugfMeetWords(m)) || /present_to_all|computer_arrow_up|screen_share/.test(ugfMeetIconWords(m)));
+            });
+        }, 2500);
+        if (it) {
+            ugfDvPress(it);
+        } else {
+            console.log("[Gplex] Meet: Google offers no way to present before joining here");
+        }
+    }
+    function ugfMeetCallDraw(era, at, say) {
+        const html = document.documentElement;
+        const A = ugfMeetArt();
+        const I = ugfMeetCallArt();
+        const esc = ugfEsc;
+        const m = era.charAt(0) === "m";
+        const m19 = era === "m19";
+        const ic = function(n, size) {
+            return ugfMeetCallIcon(n, size || 24, era);
+        };
+        const pic = function(n) {
+            return '<img src="' + I[n] + '" alt="">';
+        };
+        const who = ugfMeetCallWho();
+        // (the page after the call has no picture of the account: the one read before it)
+        const old = ugfMeetCallDraw.who || {};
+        ["email", "name", "photo"].forEach(function(k) {
+            who[k] = who[k] || old[k] || "";
+        });
+        ugfMeetCallDraw.who = who;
+        const face = who.photo ? '<img class="pfp" src="' + esc(who.photo) + '" alt="">' : ugfGmailAvatar();
+        const style = document.createElement("style");
+        style.id = "ugf-mc-styles";
+        style.textContent = ugfMeetCallCss(era) + "\n" + ugfDvSkinCss("html[gplex-mc]", ugfMeetEra());
+        const font = document.createElement("link");
+        font.rel = "stylesheet";
+        font.href = "https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Google+Sans:wght@400;500&display=swap";
+        const box = document.createElement("div");
+        box.id = "ugf-mc";
+        box.setAttribute("era", era);
+        box.setAttribute("at", at);
+        const btn = function(k, cls, title, inner) {
+            return '<button type="button" class="' + cls + '" data-mc="' + k + '" title="' + title + '" aria-label="' + title + '">' + inner + "</button>";
+        };
+        const acct = '<div class="hd">' + (era === "c11" ? '<img class="gp" src="' + I.logo11 + '" alt="Google Hangouts">' : era === "c12" ? '<img class="gp" src="' + I.logo12 + '" alt="Google+ Hangouts">'
+            : era === "c13" || era === "c14" ? '<img class="gp" src="' + I.plus + '" alt="Google+">' : era === "c15" ? '<span class="gw">Google</span>' : '<img class="lg" src="' + A.logo + '" alt=""><span class="wd">Meet</span>') + '<span class="sp"></span>' +
+            (m && (who.email || who.name || who.photo) ? '<div class="ac"><div>' + esc(who.email || who.name || "") + '</div><a href="https://accounts.google.com/AccountChooser?continue=' +
+                encodeURIComponent(window.location.href) + '">Switch account</a></div>' + face : "") + "</div>";
+        const round = btn("mic", "rb mic", "Turn off microphone", ic("mic") + ic("mic_off")) + (at === "call" ? btn("leave", "rb leave", "Leave call", ic("call_end")) : "") +
+            btn("cam", "rb cam", "Turn off camera", ic("videocam") + ic("videocam_off"));
+        // Hangouts of 2013: the grey pictures at the top right, in both screens
+        const top13 = '<span class="t13">' + btn("mic", "g", "Mute microphone", pic("mic")) + btn("cam", "g", "Turn camera off", pic("cam")) +
+            btn("quality", "g", "Bandwidth and settings", pic("bars")) + btn("settings", "g", "Settings", pic("gear")) + btn(at === "call" ? "leave" : "home", "g", "Exit", pic("end")) + "</span>";
+        let h = "";
+        if (at === "left") {
+            const l = ugfMeetCallLeft();
+            const over = /^you(.ve)? left/i.test(ugfMeetWords(l.head));
+            // (a Hangouts window closed with its call: back to where calls start, when the call was left on purpose)
+            if (!m && over && Date.now() - (ugfMeetCallDraw.left || 0) < 15000) {
+                window.location.assign("https://meet.google.com/");
+            }
+            const order = l.btns.slice().sort(function(a, b) {
+                return /feedback/i.test(ugfMeetWords(a)) - /feedback/i.test(ugfMeetWords(b));
+            });
+            h = acct + '<div class="lf"><h1>' + esc(over ? (m ? "You've left the meeting" : "You left the video call") : ugfMeetWords(l.head)) + '</h1><div class="lb1">' + order.map(function(b) {
+                const w = ugfMeetWords(b);
+                return (/feedback/i.test(w) ? '</div><div class="lb2">' : "") + '<button type="button" class="' + (/feedback/i.test(w) ? "fb" : /rejoin|again/i.test(w) ? "rj" : "hm") + '" data-mc="gb" data-n="' + l.btns.indexOf(b) + '">' + esc(w) + "</button>";
+            }).join("") + "</div></div>";
+        } else if (at === "join") {
+            const go = '<div class="go"></div>';
+            if (era === "c11" || era === "c12") {
+                h = acct + '<div class="card"><h1>Check your hair and make sure your mic works!</h1><div class="frame"></div><div class="line"></div><div class="tools">' + (era === "c12" ? btn("mic", "tb mic", "Mute Mic", pic("mic12") + "<b>On</b>") + btn("cam", "tb cam", "Mute Video", pic("cam12") + "<b>On</b>")
+                    : btn("cam", "tb cam", "Mute Video", pic("cam12") + "<span></span>") + btn("mic", "tb mic", "Mute Mic", pic("mic12") + "<span></span>")) + "</div>" + go + "</div>";
+            } else if (era === "c13" || era === "c14") {
+                h = '<div class="win"><div class="hd"><img class="gp" src="' + I.plus + '" alt="Google+"><span class="sp"></span>' + top13 + '</div><div class="dark"><h1>You are about to join a hangout</h1>' +
+                    face + go + '</div><div class="line"></div></div>';
+            } else if (era === "c15") {
+                h = '<div class="shade"></div>' + acct + '<div class="mid"><h1></h1><div class="line"></div>' + go + '</div><div class="bt">' + round + "</div>";
+            } else if (era === "m19") {
+                h = acct + '<div class="bt">' + round + btn("more", "dots", "More options", ic("more_vert")) + '</div><div class="col"><h1></h1><div class="line"></div><div class="row">' + go +
+                    btn("present", "pr", "Present", ic("present") + "<span>Present</span>") + "</div></div>";
+            } else {
+                h = acct + '<div class="card"><div class="frame"></div><div class="bt">' + round + "</div>" + btn("more", "dots", "More options", ic("more_vert")) +
+                    '<h1></h1><div class="line"></div>' + go + '<div class="conf"><img src="' + I.cast + '" alt="" width="142" height="44"><div><div class="q">Are you in a conference room?</div>' +
+                    btn("present", "pm", "Present to meeting", "Present to meeting") + "</div></div></div>";
+            }
+        } else if (era === "c11") {
+            const t = function(k, icon, label) {
+                return btn(k, "tb " + k, label, pic(icon + "11") + "<span>" + label + "</span>");
+            };
+            h = '<div class="hd"><img class="gp" src="' + I.logo11 + '" alt="Google Hangouts"><span class="sp"></span><a href="#" data-mc="help">Help</a><a href="#" data-mc="report">Issues</a></div>' +
+                '<div class="bar">' + t("people", "invite", "Invite") + t("chat", "chat", "Chat") + '<span class="sp"></span>' + t("cam", "cam", "Mute Video") + t("mic", "mic", "Mute Mic") +
+                t("settings", "gear", "Settings") + t("leave", "exit", "Exit") + "</div>";
+        } else if (era === "c12") {
+            const t = function(k, icon, label) {
+                return btn(k, "r " + k, label, icon ? pic(icon + "12") : "<b>" + label + "</b>");
+            };
+            h = '<div class="hd"><img class="gp" src="' + I.logo12 + '" alt="Google+ Hangouts"><span class="sp"></span>' + btn("mic", "r mic", "Mute microphone", pic("mic12") + "<b>On</b>") +
+                btn("cam", "r cam", "Turn camera off", pic("cam12") + "<b>On</b>") + t("settings", "gear", "Settings") + t("leave", "", "Exit") + '</div><div class="tabs2">' + t("chat", "", "Chat") +
+                t("people", "", "Invite") + t("present", "", "Screenshare") + "</div>";
+        } else if (era === "c14") {
+            const t = function(k, icon, label) {
+                return btn(k, "g " + k, label, icon ? pic(icon + "14") : ic("person_add"));
+            };
+            h = '<div class="hd"><img class="gp" src="' + I.logo14 + '" alt="Google+"><div class="tl">' + t("people", "", "Invite people") + t("mic", "mic", "Mute microphone") + t("cam", "cam", "Turn camera off") +
+                t("quality", "bars", "Bandwidth and settings") + t("settings", "gear", "Settings") + t("leave", "end", "Leave call") + '</div></div><div class="side">' + btn("chat", "tb chat", "Chat", pic("chat14")) + btn("present", "tb present", "Screenshare", pic("share14")) + btn("more", "tb more", "More options", pic("more14")) + '<span class="sp"></span>' + btn("help", "tb help", "Help", pic("help")) + "</div>";
+        } else if (era === "c13") {
+            const t = function(k, icon, label) {
+                return btn(k, "tb " + k, label, pic(icon) + "<span>" + label + "</span>");
+            };
+            h = '<div class="hd"><span class="nm"></span><span class="sp"></span>' + top13 + '</div><div class="side">' + t("wide", "menu", "Hide labels") + t("people", "invite", "Invite people") +
+                t("chat", "chat", "Chat") + t("present", "share", "Screenshare") + t("more", "more", "More options") + '<span class="sp"></span>' + t("help", "help", "Help") + "</div>" +
+                '<img class="wm" src="' + I.plus + '" alt=""><a class="rep" href="#" data-mc="report">Report an issue</a>';
+        } else if (era === "c15") {
+            h = '<div class="shade"></div><div class="hd"><span class="gw">Google</span><span class="sp"></span>' + btn("people", "w", "Add people", ic("person_add")) + btn("settings", "w", "Settings", ic("settings")) +
+                btn("more", "w", "More options", ic("more_vert")) + '</div>' + (String(layout) === "2015N" ? '<span class="beta">BETA</span>' : btn("chat", "ct", "Chat", ic("chat_fill"))) + '<div class="only"><span>You are the only one here</span>' + btn("people", "inv", "Invite people", "Invite people") + '</div><div class="bt">' + round + "</div>";
+        } else {
+            const self = '<div class="self"><span class="sv"></span><span class="sn">You</span><span class="dt"><i></i><i></i><i></i></span></div>';
+            const tabs = (m19 ? "" : btn("people", "back", "Show everyone", ic("chevron_left", 20))) + '<div class="tb"><span class="tabs">' + btn("people", "tab people", "People", ic(era === "m17" ? "person" : "people") + '<sup class="n"></sup>') +
+                btn("chat", "tab chat", "Chat", ic("chat")) + (m19 ? self : "") + "</span>" + (m19 ? "" : self) + "</div>";
+            h = '<div class="tr">' + tabs + '</div><div class="bar">' + btn("details", "det", "Meeting details", '<span class="nm"></span>' + ic("expand_less")) + '<div class="bt">' + round + '</div><div class="rt">' +
+                (era === "m19" ? btn("cc", "lb cc", "Turn on captions", ic("cc") + "<span>Turn on captions</span>") : "") +
+                btn("present", "lb", era === "m17" ? "Present" : "Present now", ic("present") + "<span>" + (era === "m17" ? "Present" : "Present now") + "</span>") + btn("more", "dots", "More options", ic("more_vert")) + "</div></div>";
+        }
+        box.innerHTML = ugfTT(h);
+        const pan = at === "call" ? ugfMeetPan(era, box, who, say) : null;
+        // ---- what the controls do, through Google's own
+        box.addEventListener("click", function(ev) {
+            const b = ev.target.closest("[data-mc]");
+            if (!b) {
+                return;
+            }
+            const k = b.getAttribute("data-mc");
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (k === "leave") {
+                ugfMeetCallDraw.left = Date.now();
+            }
+            if (k === "gb") {
+                const l = ugfMeetCallLeft();
+                ugfDvPress(l && l.btns[+b.getAttribute("data-n")]);
+                return;
+            }
+            if (pan && pan.open(k === "quality" ? "settings" : k, b)) {
+                setTimeout(update, 60);
+                return;
+            }
+            if (k === "join") {
+                ugfDvPress(ugfMeetCallSays().btns[+b.getAttribute("data-n") || 0]);
+            } else if (k === "home") {
+                window.location.assign("https://meet.google.com/");
+            } else if (k === "wide") {
+                box.toggleAttribute("wide");
+            } else if (k === "settings" || k === "quality") {
+                ugfMeetCallMenu(/^settings/, /^settings$/i);
+            } else if (k === "help") {
+                ugfMeetCallMenu(/^(troubleshoot|help)/, /help|troubleshoot/i);
+            } else if (k === "report") {
+                ugfMeetCallMenu(/^feedback$/, /problem/i);
+            } else if (k === "present" && at === "join") {
+                ugfMeetCallPresent();
+            } else if ((k === "mic" || k === "cam") && ugfMeetAsk.pressed && ugfMeetAsk.pressed(k) || !ugfDvPress(ugfMeetCallEl(k))) {
+                console.log("[Gplex] Meet: Google's own " + k + " button was not found");
+            } else if (k === "more") {
+                ugfMeetCallMenuAt(b);
+            }
+            setTimeout(update, 250);
+        });
+        // ---- Google's state, read into Gplex's controls
+        let last = "";
+        const put = function(sel, text) {
+            box.querySelectorAll(sel).forEach(function(e) {
+                if (e.textContent !== text) {
+                    e.textContent = text;
+                }
+            });
+        };
+        const mark = function(el, name, v) {
+            if (el && el.getAttribute(name) !== v) {
+                el.setAttribute(name, v);
+            }
+        };
+        const update = function() {
+            // what Google puts up unasked (its notifications card) stays out of the period's screens
+            document.querySelectorAll("[role=dialog], [role=alertdialog]").forEach(function(d) {
+                if (!d.hasAttribute("ugf-mcx") && !d.closest("#ugf-mc") && d.getClientRects().length && ugfMeetPromo(d)) {
+                    mark(d, "ugf-mcx", "1");
+                    mark(ugfMeetTop(d), "ugf-mcx", "1");   // (with the grey veil round it)
+                }
+            });
+            const off = function(k) {
+                const e = ugfMeetCallEl(k);
+                return !e || e.getAttribute("data-is-muted") === "true" || /permission|blocked|problem/i.test(e.getAttribute("aria-label") || "") || !!e.closest("[jsname=GMMjCf]") && !!document.querySelector("[ugf-mcw]") || /_off/.test(ugfMeetIconWords(e));
+            };
+            ["mic", "cam"].forEach(function(k) {
+                const no = off(k);
+                const what = k === "mic" ? "microphone" : "camera";
+                box.querySelectorAll("[data-mc=" + k + "]").forEach(function(b) {
+                    b.classList.toggle("off", no);
+                    if (era !== "c11") {
+                        b.title = "Turn " + (no ? "on " : "off ") + what;
+                        b.setAttribute("aria-label", b.title);
+                    }
+                    const s = b.querySelector("span, b");
+                    if (s && (era === "c11" || era === "c12")) {
+                        const w = era === "c12" ? (no ? "Off" : "On") : (no ? "Unmute " : "Mute ") + (k === "mic" ? "Mic" : "Video");
+                        if (s.textContent !== w) {
+                            s.textContent = w;
+                        }
+                    }
+                });
+            });
+            if (at === "call") {
+                const n = ugfMeetCallPeople();
+                put(".n", n);
+                put(".nm", ugfMeetCallName() || (era === "c13" ? "Video call" : "Meeting details"));
+                fit();
+                pan.sync();
+                mark(document.querySelector("[jsname=CQylAd]"), "ugf-mch", "1");
+                mark(ugfMeetCallEl("more"), "ugf-mcm", "1");
+            } else if (at === "join") {
+                const pv = ugfMeetCallPreview();
+                if (pv) {
+                    mark(pv, "ugf-mcv", "1");
+                    // over the preview, only Google's buttons that Gplex draws itself (and its blur) are out of sight
+                    ["mic", "cam", "more"].forEach(function(k) {
+                        const b = ugfMeetCallEl(k);
+                        if (b && pv.contains(b)) {
+                            mark(b, "ugf-mch", "1");
+                        }
+                    });
+                    pv.querySelectorAll("button, [role=button]").forEach(function(b) {
+                        if (/^(blur_on|blur_circular|visual_effects)$/.test(ugfMeetIconWords(b).split(" ")[0])) {
+                            mark(b, "ugf-mch", "1");
+                        }
+                    });
+                    // the name written over the picture (what Google says of the camera is in an alert and stays)
+                    const walk = document.createTreeWalker(pv, NodeFilter.SHOW_TEXT);
+                    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+                        const e = n.parentElement;
+                        if (String(n.nodeValue || "").trim() && !e.closest("[role=alert], [role=dialog], [role=menu], button, [role=button], i, usermedia, a, [role=tooltip]")) {
+                            mark(e, "ugf-mch", "1");
+                        }
+                    }
+                    if (era !== "m19") {
+                        mark(pv.querySelector("[jsname=QgSmzd]"), "ugf-mch", "1");
+                    }
+                    mark(ugfMeetCallEl("more"), "ugf-mcm", "1");
+                }
+                const s = ugfMeetCallSays();
+                const gn = ugfMeetCallNameField();
+                let mine = box.querySelector(".gnm");
+                if (gn && !mine) {
+                    mine = document.createElement("div");
+                    mine.className = "gnm";
+                    mine.innerHTML = ugfTT('<input type="text" maxlength="60" placeholder="Your name" aria-label="Your name" autocomplete="off" spellcheck="false">');
+                    mine.firstChild.value = gn.value;
+                    mine.firstChild.addEventListener("input", function() {
+                        const g = ugfMeetCallNameField();
+                        if (g) {
+                            ugfMirType(g, mine.firstChild.value);
+                            mine.firstChild.focus();
+                        }
+                        setTimeout(update, 50);
+                    });
+                    ["keydown", "keypress", "keyup"].forEach(function(t) {
+                        mine.addEventListener(t, function(ev) {
+                            ev.stopPropagation();
+                            const j = box.querySelector(".go .jn");
+                            if (t === "keydown" && ev.key === "Enter" && j) {
+                                j.click();
+                            }
+                        });
+                    });
+                    const go = box.querySelector(".go");
+                    go.parentElement.insertBefore(mine, go);
+                    box.setAttribute("guest", "");
+                } else if (!gn && mine) {
+                    mine.remove();
+                    box.removeAttribute("guest");
+                }
+                const words = s.btns.map(ugfMeetWords);
+                const now = JSON.stringify([s.head, s.line, words, s.btns.map(function(b) {
+                    return b.disabled || b.getAttribute("aria-disabled") === "true";
+                })]);
+                if (now !== last) {
+                    last = now;
+                    if (m || era === "c15") {
+                        put("h1", s.head);
+                    }
+                    put(".line", s.line);
+                    let g = "";
+                    s.btns.forEach(function(b, i) {
+                        // (Present and the menu behind it are the period's own control; the first one is Join)
+                        if (b.getAttribute("aria-haspopup") || b.hasAttribute("aria-expanded") || i && /present|share|companion/i.test(words[i])) {
+                            return;
+                        }
+                        const w = g || !/^join now$/i.test(words[i]) ? words[i] : { c11: "Hang out", c12: "Hang out", c13: "Join", c14: "Join", c15: "Join", m17: "Join meeting", m18: "Join meeting" }[era] || words[i];
+                        g += '<button type="button" class="' + (g ? "alt" : "jn") + '" data-mc="join" data-n="' + i + '"' + (b.disabled || b.getAttribute("aria-disabled") === "true" ? " disabled" : "") + ">" + esc(w) + "</button>";
+                    });
+                    box.querySelector(".go").innerHTML = ugfTT(g);
+                    box.toggleAttribute("wait", !g);
+                }
+            }
+        };
+        // the stage: Google lays its tiles out for the room between its own bars and writes that room on it (inset); it is scaled
+        // to the period's room, in the middle of it, with nothing laid out anew
+        const fit = function() {
+            const main = document.querySelector("main");
+            const q = main && String(main.style.inset || "").match(/-?[\d.]+(?=px)|\b0\b/g);
+            if (!q || !q.length) {
+                return;
+            }
+            const g = [+q[0], +(q[1] || q[0]), +(q[2] || q[0]), +(q[3] || q[1] || q[0])];
+            const W = window.innerWidth;
+            const Hh = window.innerHeight;
+            const w = W - g[1] - g[3];
+            const hh = Hh - g[0] - g[2];
+            const t = ugfMeetCallRoom(era, html.hasAttribute("gplex-mcp")).slice();
+            t[2] += document.querySelector("#ugf-mc > .caps") ? 88 : 0;
+            // the tiles themselves stand in from the room's edges when there is one: measured, so one person fills the stage
+            const tiles = Array.prototype.filter.call(main.querySelectorAll("[data-participant-id]"), function(x) {
+                return x.offsetWidth > 80 && x.offsetHeight > 60 && !x.parentElement.closest("[data-participant-id]");
+            });
+            const one = tiles.length === 1 ? tiles[0] : null;
+            const bw = one ? one.offsetWidth : w;
+            const bh = one ? one.offsetHeight : hh;
+            const s = Math.min((W - t[1] - t[3]) / bw, (Hh - t[0] - t[2]) / bh, 3);
+            const x = t[3] + (W - t[1] - t[3] - w * s) / 2 - g[3];
+            const y = t[0] + (Hh - t[0] - t[2] - hh * s) / 2 - g[0];
+            const v = "translate(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px) scale(" + s.toFixed(4) + ")";
+            if (html.style.getPropertyValue("--ugf-mc-fit") !== v) {
+                html.style.setProperty("--ugf-mc-fit", v);
+                html.style.setProperty("--ugf-mc-x", (t[3] + (W - t[1] - t[3] - bw * s) / 2 + 12).toFixed() + "px");
+                html.style.setProperty("--ugf-mc-y", (t[0] + (Hh - t[0] - t[2] - bh * s) / 2 + 12).toFixed() + "px");
+            }
+            // with no camera: the plain dark tile of the years, not today's blurred glow; alone in the call, no name or badge on it
+            tiles.forEach(function(b) {
+                b.querySelectorAll("div:not([ugf-mcb])").forEach(function(e) {
+                    if (e.offsetWidth > b.offsetWidth * .8 && /url\("?blob:/.test(getComputedStyle(e).backgroundImage)) {
+                        e.setAttribute("ugf-mcb", "1");
+                    }
+                });
+                if (!m19) {
+                    b.querySelectorAll("i, span, div").forEach(function(e) {
+                        const t = e.childElementCount ? "" : String(e.textContent || "").trim();
+                        if (t && !e.closest("button, [role=button]")) {
+                            let x = e;
+                            while (x.parentElement !== b && x.parentElement.offsetWidth <= 44 && x.parentElement.offsetWidth > 0) {
+                                x = x.parentElement;   // (the badge's round ground)
+                            }
+                            x.toggleAttribute("ugf-mcn", !!one);
+                        }
+                    });
+                }
+            });
+            // the pill of today that comes up under the mouse (Reframe, Backgrounds and effects, More options): none of the years had it
+            main.querySelectorAll("[data-participant-id] :is(button, [role=button]):not([ugf-mct] *)").forEach(function(b) {
+                const tile = b.closest("[data-participant-id]");
+                let e = b;
+                while (e.parentElement !== tile && !e.parentElement.querySelector("video, img, canvas") && e.parentElement.offsetWidth < Math.max(tile.offsetWidth * .8, 1)) {
+                    e = e.parentElement;
+                }
+                e.setAttribute("ugf-mct", "1");
+            });
+            // square pictures: Google rounds a tile some boxes down
+            tiles.forEach(function(b) {
+                const over = [];
+                for (let e = b.parentElement; e && e !== main && over.length < 5; e = e.parentElement) {
+                    over.push(e);
+                }
+                const all = over.concat([b], Array.prototype.slice.call(b.querySelectorAll("div, video, canvas"), 0, 60));
+                all.forEach(function(e) {
+                    if (!e.hasAttribute("ugf-mcs") && e.offsetWidth > b.offsetWidth * .8 && e.offsetHeight > b.offsetHeight * .8 && e.offsetWidth < b.offsetWidth * 1.1 && (parseFloat(getComputedStyle(e).borderTopLeftRadius) > 0 || /round/.test(getComputedStyle(e).clipPath))) {
+                        e.setAttribute("ugf-mcs", "1");
+                    }
+                });
+            });
+        };
+        const undo = function() {
+            mo.disconnect();
+            if (pan) {
+                pan.undo();
+            }
+            window.removeEventListener("resize", update);
+            ["fit", "x", "y"].forEach(function(k) {
+                html.style.removeProperty("--ugf-mc-" + k);
+            });
+            box.remove();
+            style.remove();
+            font.remove();
+            ["gplex-mc", "gplex-mcs", "gplex-mcp"].forEach(function(a) {
+                html.removeAttribute(a);
+            });
+            document.querySelectorAll("[ugf-mch], [ugf-mcv], [ugf-mcm], [ugf-mcx], [ugf-mcs], [ugf-mcb], [ugf-mcn], [ugf-mct]").forEach(function(e) {
+                e.removeAttribute("ugf-mct");
+                e.removeAttribute("ugf-mcb");
+                e.removeAttribute("ugf-mcn");
+                e.removeAttribute("ugf-mcx");
+                e.removeAttribute("ugf-mcs");
+                e.removeAttribute("ugf-mch");
+                e.removeAttribute("ugf-mcv");
+                e.removeAttribute("ugf-mcm");
+            });
+        };
+        let due = false;
+        const mo = new MutationObserver(function(list) {
+            if (due || list.every(function(r) {
+                return box.contains(r.target) || String(r.attributeName || "").indexOf("ugf-") === 0;
+            })) {
+                return;
+            }
+            due = true;
+            requestAnimationFrame(function() {
+                due = false;
+                if (box.isConnected) {
+                    update();
+                }
+            });
+            setTimeout(function() {
+                due = false;
+            }, 400);
+        });
+        try {
+            (document.head || html).appendChild(style);
+            if (m || era === "c15") {
+                (document.head || html).appendChild(font);
+            }
+            update();
+            document.body.appendChild(box);
+            html.setAttribute("gplex-mc", era);
+            html.setAttribute("gplex-mcs", at);
+            update();
+            mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-is-muted", "aria-pressed", "aria-expanded", "aria-disabled", "disabled", "ugf-mch", "ugf-mcv"] });
+            window.addEventListener("resize", update);
+        } catch (e) {
+            undo();
+            throw e;
+        }
+        say((at === "call" ? "the call" : at === "left" ? "the screen after the meeting" : "the screen before the meeting") + " in the look of " + { c11: "Google Hangouts (July 2011)", c12: "Google+ Hangouts (January 2012)", c13: "Hangouts (March 2013)", c14: "Hangouts (June 2014)", c15: "Hangouts (November 2015)",
+            m17: "Hangouts Meet (2017)", m18: "Hangouts Meet (December 2018)", m19: "Google Meet (spring 2020)" }[era]);
+        return { at: at, update: update, undo: undo };
+    }
+    // Google's own icons: the filled Material ones to 2018, the outlined ones of 2020 (material.io, Google's icon set)
+    function ugfMeetCallIcon(n, size, era) {
+        const o = era === "m19";
+        const P = {
+            mic: o ? "M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm-1-9c0-.55.45-1 1-1s1 .45 1 1v6c0 .55-.45 1-1 1s-1-.45-1-1V5zm6 6c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"
+                : "M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z",
+            mic_off: "M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z",
+            videocam: o ? "M15 8v8H5V8h10m1-2H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4V7c0-.55-.45-1-1-1z" : "M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z",
+            videocam_off: "M21 6.5l-4 4V7c0-.55-.45-1-1-1H9.82L21 17.18V6.5zM3.27 2L2 3.27 4.73 6H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.21 0 .39-.08.54-.18L19.73 21 21 19.73 3.27 2z",
+            call_end: "M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z",
+            present: "M21 3H3c-1.11 0-2 .89-2 2v14c0 1.11.89 2 2 2h18c1.11 0 2-.89 2-2V5c0-1.11-.89-2-2-2zm0 16.02H3V4.98h18v14.04zM10 12H8l4-4 4 4h-2v4h-4v-4z",
+            cc: "M19 4H5c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H5V6h14v12zM7 15h3c.55 0 1-.45 1-1v-1H9.5v.5h-2v-3h2v.5H11v-1c0-.55-.45-1-1-1H7c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1zm7 0h3c.55 0 1-.45 1-1v-1h-1.5v.5h-2v-3h2v.5H18v-1c0-.55-.45-1-1-1h-3c-.55 0-1 .45-1 1v4c0 .55.45 1 1 1z",
+            more_vert: "M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z",
+            more_horiz: "M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z",
+            expand_less: "M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z", chevron_left: "M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z", chevron_right: "M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z",
+            person_add: "M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
+            settings: "M19.43 12.98c.04-.32.07-.64.07-.98s-.03-.66-.07-.98l2.11-1.65c.19-.15.24-.42.12-.64l-2-3.46c-.12-.22-.39-.3-.61-.22l-2.49 1c-.52-.4-1.08-.73-1.69-.98l-.38-2.65C14.46 2.18 14.25 2 14 2h-4c-.25 0-.46.18-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1c-.23-.09-.49 0-.61.22l-2 3.46c-.13.22-.07.49.12.64l2.11 1.65c-.04.32-.07.65-.07.98s.03.66.07.98l-2.11 1.65c-.19.15-.24.42-.12.64l2 3.46c.12.22.39.3.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.03.24.24.42.49.42h4c.25 0 .46-.18.49-.42l.38-2.65c.61-.25 1.17-.59 1.69-.98l2.49 1c.23.09.49 0 .61-.22l2-3.46c.12-.22.07-.49-.12-.64l-2.11-1.65zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z",
+            close: "M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",
+            people: o ? "M9 13.75c-2.34 0-7 1.17-7 3.5V19h14v-1.75c0-2.33-4.66-3.5-7-3.5zM4.34 17c.84-.58 2.87-1.25 4.66-1.25s3.82.67 4.66 1.25H4.34zM9 12c1.93 0 3.5-1.57 3.5-3.5S10.93 5 9 5 5.5 6.57 5.5 8.5 7.07 12 9 12zm0-5c.83 0 1.5.67 1.5 1.5S9.83 10 9 10s-1.5-.67-1.5-1.5S8.17 7 9 7zm7.04 6.81c1.16.84 1.96 1.96 1.96 3.44V19h4v-1.75c0-2.02-3.5-3.17-5.96-3.44zM15 12c1.93 0 3.5-1.57 3.5-3.5S16.93 5 15 5c-.54 0-1.04.13-1.5.35.63.89 1 1.98 1 3.15s-.37 2.26-1 3.15c.46.22.96.35 1.5.35z"
+                : "M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z",
+            chat: o ? "M4 4h16v12H5.17L4 17.17V4m0-2c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2H4zm2 10h12v2H6v-2zm0-3h12v2H6V9zm0-3h12v2H6V6z"
+                : "M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"
+        };
+        // (what the panels and menus use: Google's own files of these icons)
+        const G = {"people": ["<g></g><g><g/><g><path d=\"M16.67,13.13C18.04,14.06,19,15.32,19,17v3h4v-3C23,14.82,19.43,13.53,16.67,13.13z\"/><path d=\"M15,12c2.21,0,4-1.79,4-4c0-2.21-1.79-4-4-4c-0.47,0-0.91,0.1-1.33,0.24C14.5,5.27,15,6.58,15,8s-0.5,2.73-1.33,3.76 C14.09,11.9,14.53,12,15,12z\"/><path d=\"M9,12c2.21,0,4-1.79,4-4c0-2.21-1.79-4-4-4S5,5.79,5,8C5,10.21,6.79,12,9,12z M9,6c1.1,0,2,0.9,2,2c0,1.1-0.9,2-2,2 S7,9.1,7,8C7,6.9,7.9,6,9,6z\"/><path d=\"M9,13c-2.67,0-8,1.34-8,4v3h16v-3C17,14.34,11.67,13,9,13z M15,18H3l0-0.99C3.2,16.29,6.3,15,9,15s5.8,1.29,6,2V18z\"/></g></g>", "<g></g><g><g/><g><g><path d=\"M16.67,13.13C18.04,14.06,19,15.32,19,17v3h4v-3 C23,14.82,19.43,13.53,16.67,13.13z\" fill-rule=\"evenodd\"/></g><g><circle cx=\"9\" cy=\"8\" fill-rule=\"evenodd\" r=\"4\"/></g><g><path d=\"M15,12c2.21,0,4-1.79,4-4c0-2.21-1.79-4-4-4c-0.47,0-0.91,0.1-1.33,0.24 C14.5,5.27,15,6.58,15,8s-0.5,2.73-1.33,3.76C14.09,11.9,14.53,12,15,12z\" fill-rule=\"evenodd\"/></g><g><path d=\"M9,13c-2.67,0-8,1.34-8,4v3h16v-3C17,14.34,11.67,13,9,13z\" fill-rule=\"evenodd\"/></g></g></g>"], "people_fill": ["<g></g><g><g/><g><g><path d=\"M16.67,13.13C18.04,14.06,19,15.32,19,17v3h4v-3 C23,14.82,19.43,13.53,16.67,13.13z\" fill-rule=\"evenodd\"/></g><g><circle cx=\"9\" cy=\"8\" fill-rule=\"evenodd\" r=\"4\"/></g><g><path d=\"M15,12c2.21,0,4-1.79,4-4c0-2.21-1.79-4-4-4c-0.47,0-0.91,0.1-1.33,0.24 C14.5,5.27,15,6.58,15,8s-0.5,2.73-1.33,3.76C14.09,11.9,14.53,12,15,12z\" fill-rule=\"evenodd\"/></g><g><path d=\"M9,13c-2.67,0-8,1.34-8,4v3h16v-3C17,14.34,11.67,13,9,13z\" fill-rule=\"evenodd\"/></g></g></g>"], "person": ["<path d=\"M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z\"/>"], "chat_fill": ["<path d=\"M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z\"/>"], "person_add": ["<g></g><g><path d=\"M13,8c0-2.21-1.79-4-4-4S5,5.79,5,8s1.79,4,4,4S13,10.21,13,8z M11,8c0,1.1-0.9,2-2,2S7,9.1,7,8s0.9-2,2-2S11,6.9,11,8z M1,18v2h16v-2c0-2.66-5.33-4-8-4S1,15.34,1,18z M3,18c0.2-0.71,3.3-2,6-2c2.69,0,5.78,1.28,6,2H3z M20,15v-3h3v-2h-3V7h-2v3h-3v2 h3v3H20z\"/></g>", "<path d=\"M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z\"/>"], "info": ["<path d=\"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z\"/>"], "clip": ["<path d=\"M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z\"/>", "<path d=\"M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z\"/>"], "copy": ["<path d=\"M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm-1 4H8c-1.1 0-1.99.9-1.99 2L6 21c0 1.1.89 2 1.99 2H19c1.1 0 2-.9 2-2V11l-6-6zM8 21V7h6v5h5v9H8z\"/>"], "send": ["<path d=\"M4.01 6.03l7.51 3.22-7.52-1 .01-2.22m7.5 8.72L4 17.97v-2.22l7.51-1M2.01 3L2 10l15 2-15 2 .01 7L23 12 2.01 3z\"/>", "<path d=\"M2.01 21L23 12 2.01 3 2 10l15 2-15 2z\"/>"], "volume": ["<path d=\"M3 9v6h4l5 5V4L7 9H3zm7-.17v6.34L7.83 13H5v-2h2.83L10 8.83zM16.5 12c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77 0-4.28-2.99-7.86-7-8.77z\"/>", "<path d=\"M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z\"/>"], "feedback": ["<path d=\"M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17l-.59.59-.58.58V4h16v12zm-9-4h2v2h-2zm0-6h2v4h-2z\"/>", "<path d=\"M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-7 12h-2v-2h2v2zm0-4h-2V6h2v4z\"/>"], "help": ["<path d=\"M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z\"/>", "<path d=\"M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z\"/>"], "report": ["<path d=\"M15.73 3H8.27L3 8.27v7.46L8.27 21h7.46L21 15.73V8.27L15.73 3zM19 14.9L14.9 19H9.1L5 14.9V9.1L9.1 5h5.8L19 9.1v5.8z\"/><circle cx=\"12\" cy=\"16\" r=\"1\"/><path d=\"M11 7h2v7h-2z\"/>"], "fullscreen": ["<path d=\"M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z\"/>", "<path d=\"M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z\"/>"], "layout": ["<path d=\"M19 5v2h-4V5h4M9 5v6H5V5h4m10 8v6h-4v-6h4M9 17v2H5v-2h4M21 3h-8v6h8V3zM11 3H3v10h8V3zm10 8h-8v10h8V11zm-10 4H3v6h8v-6z\"/>"], "pin": ["<g id=\"Bounding_Box\"></g><g id=\"Master\"><path d=\"M14,4v5c0,1.12,0.37,2.16,1,3H9c0.65-0.86,1-1.9,1-3V4H14 M17,2H7C6.45,2,6,2.45,6,3c0,0.55,0.45,1,1,1c0,0,0,0,0,0l1,0v5 c0,1.66-1.34,3-3,3v2h5.97v7l1,1l1-1v-7H19v-2c0,0,0,0,0,0c-1.66,0-3-1.34-3-3V4l1,0c0,0,0,0,0,0c0.55,0,1-0.45,1-1 C18,2.45,17.55,2,17,2L17,2z\"/></g>", "<g id=\"Bounding_Box\"></g><g id=\"Master\"><path d=\"M16,9V4l1,0c0.55,0,1-0.45,1-1v0c0-0.55-0.45-1-1-1H7C6.45,2,6,2.45,6,3v0 c0,0.55,0.45,1,1,1l1,0v5c0,1.66-1.34,3-3,3h0v2h5.97v7l1,1l1-1v-7H19v-2h0C17.34,12,16,10.66,16,9z\" fill-rule=\"evenodd\"/></g>"], "remove": ["<path d=\"M7 11v2h10v-2H7zm5-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z\"/>", "<path d=\"M7 11v2h10v-2H7zm5-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z\"/>"], "check": ["<path d=\"M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z\"/>"], "speaker": ["<path d=\"M17 2H7c-1.1 0-2 .9-2 2v16c0 1.1.9 1.99 2 1.99L17 22c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM7 20V4h10v16H7zm5-11c1.1 0 2-.9 2-2s-.9-2-2-2c-1.11 0-2 .9-2 2s.89 2 2 2zm0 2c-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 6c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z\"/>"], "laptop": ["<defs><path id=\"a\" d=\"M0 0h24v24H0z\"/></defs><clipPath><use xlink:href=\"#a\" overflow=\"visible\"/></clipPath><path d=\"M20 18c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z\"/>"], "window": ["<path d=\"M3 5H1v16c0 1.1.9 2 2 2h16v-2H3V5zm18-4H7c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V3c0-1.1-.9-2-2-2zm0 16H7V3h14v14z\"/>"], "tab": ["<path d=\"M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h10v4h8v10z\"/>"], "expand_more": ["<path d=\"M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6-1.41-1.41z\"/>", "<path d=\"M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z\"/>"], "auto": ["<g></g><g><g><polygon points=\"19,9 20.25,6.25 23,5 20.25,3.75 19,1 17.75,3.75 15,5 17.75,6.25\"/><polygon points=\"19,15 17.75,17.75 15,19 17.75,20.25 19,23 20.25,20.25 23,19 20.25,17.75\"/><path d=\"M11.5,9.5L9,4L6.5,9.5L1,12l5.5,2.5L9,20l2.5-5.5L17,12L11.5,9.5z M9.99,12.99L9,15.17l-0.99-2.18L5.83,12l2.18-0.99 L9,8.83l0.99,2.18L12.17,12L9.99,12.99z\"/></g></g>"], "link": ["<path d=\"M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z\"/>"], "share": ["<path d=\"M20 18c1.1 0 1.99-.9 1.99-2L22 6c0-1.11-.9-2-2-2H4c-1.11 0-2 .89-2 2v10c0 1.1.89 2 2 2H0v2h24v-2h-4zm-7-3.53v-2.19c-2.78 0-4.61.85-6 2.72.56-2.67 2.11-5.33 6-5.87V7l4 3.73-4 3.74z\"/>"], "cc_fill": ["<path d=\"M19 4H5c-1.11 0-2 .9-2 2v12c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 7H9.5v-.5h-2v3h2V13H11v1c0 .55-.45 1-1 1H7c-.55 0-1-.45-1-1v-4c0-.55.45-1 1-1h3c.55 0 1 .45 1 1v1zm7 0h-1.5v-.5h-2v3h2V13H18v1c0 .55-.45 1-1 1h-3c-.55 0-1-.45-1-1v-4c0-.55.45-1 1-1h3c.55 0 1 .45 1 1v1z\"/>"]};
+        if (G[n]) {
+            return '<i class="mi ' + n + '"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="' + size + '" height="' + size + '">' + (o ? G[n][0] : G[n][1] || G[n][0]) + "</svg></i>";
+        }
+        return '<i class="mi ' + n + '"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="' + size + '" height="' + size + '"><path d="' + P[n] + '"/></svg></i>';
+    }
+    // the pictures of 2011 to 2014 and 2017, lifted from the dated screenshots
+    function ugfMeetCallArt() {
+        return {"menu": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAUCAYAAADskT9PAAAAtUlEQVR42uWVrQ4CMRCEPy7XEzWIA4HFkfD+om/AuyDuBBVUgFmSzeUoTaBdwSRN/8ROprPTTQgBS3QYI0fAA86KwA64ADfgLvPjy7GK/s35FTirfQJiDQX6D/dRPUdqTWCoVbTUhKlFF6wp4ICtmHCU9S8IDaUEkpjwaKWA7oSXIq5WJuQI7P8iinMKTKr/fS0Tlv4FqbUCXkx4UAZsGsUROAGzpQnnRThVJ+AsYrlrnf1LPAEP3S1dvcSRwQAAAABJRU5ErkJggg==", "invite": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAkCAYAAADhAJiYAAADP0lEQVR42s2YvW8TQRDFf5zXSewQWVYwQYgPiZKOBgShjKhoqBFIUAE1Bfk7ENBFKHTUFIgaCQokoKOgI4oCUQhWcJzYlxXNm2i0ujgf4CMjnbzyzt2+nXnzZu+OzM7Ocpgs45BZcOMm8AS4UMK6faAGdIEvwH1gBcgyYAQYA54BlxS1YV5jQFXAxoHzwGPhiAHoaXIaaAOjQ45OLmA5sKX1ZgxH5ni0WgIYszFFpKr1V4xCAYhyAGgAayUA2hCQuotaAPLMOTSBHyVVdt8BWVUgolVZ0MQ48LsEKRjVmhVgMwGYBReuReCYnIZpXZW8gTkBLGkuZi50DYd0N1sDbgFndd1Uheaa7yniKBXmZxU94sZd+UYj9X7VewW46B4I8Ba4DHxQtFvAcqI5Jr49PaMFdJL53C9e2eP1IgFj1gHmtKG2wIxKa3y6+gK25lS74st+v9YZMNd22nK8YP60Gy8mqcuAPByg0TYGzJ38191+L6DuKeSptYA7LjVLwC9FwmwJ+Ab8VCpzt2605polYHZrjgH4BFxzC80A703cgEmVda60mNVV8m35ZMl8PEiV1bTwS9cCxsQF2+mKFtxwUcAJ75R8Rp00hPQ8FAq6cl03NnXThieguydPfic07kj4FuU7ov/XtTHbQN3uDQO4VZeWtASkBxwFXgOvXIqCdjoN3NDvd93XFG8mJH6rdu5JThqFUcmc47h2dUYRqgPPgUdJCrx9Bp5qPA9c17Msumt6TiygxjZ/i6rMwEwq5BF4ADwcACa12/K3NAe32aICIu1lfnLZ6YntcP4AkjInEC3Hx/UCULtW1KTkPOoB3b/QuQawoHHVieqOoEIBwE2X5+YA4u/17eKUSG7rFWUl24nUuNcT05sFp6p951txjbPiAERX9qvi0JTrc1uOT5WE5NGTzVS1L6D9RHXTEG8VjG23luajrpWMyK+SnJsaArvd7f1VdYiH+XK6qWruJmfqaEdYO1O33UlvmIf8mLShLH3rwEn+sC06tY4KQMfoEByxrU2UYTVXJDXHpxAcwcoC4zWo5t7xSU+MX4FzJX2iSU8Kb4o4dAV4V/JnoAh8BO4aSB+hZeDqf/5elR+6L2h/AD4O4vpGqQtMAAAAAElFTkSuQmCC", "chat": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAhCAYAAAC4JqlRAAADwUlEQVR42q2XvY4cRRSFP7q73JrZ0TIGWciWIENCBCYgcehXcIxEzBPgB1jJARmBEzJeABICEsQDIISEkLBlAZJlIFjMjofxtJreLjs5hY6ve2ZXKzrpruqquveee+5PvXJ0dISeBAzsflIYj3vW5j3/Kh809j0EQaMOqoD6DOXO+1RBwdSEn5eB14CZFhUFWttc2/qpOUxpn2uBDvgDeAD0wFAF2N6QpQsT0GruVGvGc0BbFG60t5w1AtclvIouSBon4A7wXtHSEImC6uDOGtiatcWoDXAf+AT4ex8Hsqx/R5uSDvsXuDQh1JU51Xuu90xnDdrzfkAjv8RILTgADk14sg3FBeME/I2RdytFjoG/pMwaeCqlihEpKjDXwrWUeSRlmjPYneWugsJC40Pgqs5rpchgEdU2gTiNtG8UDUux9s0Lht0TIZjs/FNDrXcEigVX5POHpthFn0NxCb1PjfA1MMQoKISpgGtGxCchu1U7kkul9RvllGPB3tg6d8ELHBik8WDjaiK1NmGcZVkyctWWQ1JISsmViZmwtxDKdtCrF3TBM2AlY9LUgmZfofgfnrWInHfVkiZA2crqXt8F6hOz4kAHv27k7ey/s70YtD0vAnUgDJaEZjpkpe9jI95Se0dTaiEyrhVZwxTCkQODDpl7wRCj9z3/TBiykRJJSszOy4H6ApxY2PfGquBK6OzsD6Y4kMz6AvGJ1hxYwjq0mB40X1vmy6bQzmQWE1EXmpAcfPdUULYiVrbD69A/lKQ2twjIobTnWI4XVnZXJqwPXVInYaVxKf5e698suKU1Iz0dD5EDvdXrpTUkC4O5Evxl/Wjp1+fX1hn11ieM/q4CkRqFTGdaLhRyRbCX7EbjbJHj6BTXlPLchP7iBQ5sJPwX4EPgltqpJMEnRq7GBHSypgbeVv1PFkVb/ZtZkqsL12LC+c78+rWUuSJr58p+S4M5umQN/Cn+OIIlB/ymjniYasvnEvjQSNnrkOsiz2PgK+BzIVaFEC4p/CPgttDorAr+pEj6L8NGF1ThQpKAb/X9LvClhHuqLdWzs7lPpfDHwFsmYxUS3mRDQkhCWVZ/BvxuJXsbosfnZsBd4B7whbkVyxMvRcGUcAT7j/Ld4x13gngrKrB/A9wEvg/K5ikSTnW6j4Bf1Zh2QdgY1mYLRyx6fgA+EMGvhSSVm4my64T62fw8dXElZLve1veG5APgRtjTArk640q9CYIHu0H5BbWyiMEK0hAanWVwxVhN+NF7w2R9wr6rdjZknMwLE1bKs9eQ/Bzsuzfv9a134QAAAABJRU5ErkJggg==", "share": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACQAAAAgCAYAAAB6kdqOAAADzklEQVR42rWYTWsdVRjHfzk5ucNwvTEtIUjjwiK69hO4cOPGhYJSSulGREJdiOg2236B4stC0KVfwV1xVVAoheJepFBKKUmvl2GauYOb/5G/DzO5NzEOHM7MeXv+z/tzZuPw8BA9SX2v957//8lAB1RAC6QUFvShr4CpzacLAFFb3+m91XefhRJNJjVf2A4APg3gKsk21met78u4DwB8BhyI0I7ANJJSUeOLFYDqgTFf9wx4E3gCnADfAbc1N3NbycCnwGWBaI2TObAwrobaRK1I9cSaf+8Cf+q9Br4085jnYFxT4Cnwk/qZNm4CS63dXENtcTwFldYC+ZXR/5dRd0HkfwV1Lg1I0lzSeG9jiIGscxpgC9gO+7uBb4D+rF6zGRzgJRFvZFs18ANwLDXvCvQjMbm1ikA6x1zxxFZEegsNTwXuR0nqWLbxiqTUnBfQZiDuT2uqrUxiU+CKfX9v64+B56bWc0koAkwDamsthtyTC2Pzd6TKrDBSrRO6z6rGJABJxO4BD0/Z863iWzcSo/6zDfXi9Hep5eEKGh3wtfac24bSgD1hAewX4O4ZvPM68EbIi2sBykEKyG2zqekBcP8MYG4B14A9YF/nnmhuGnLloA1lA5EsdtRKHz/rexf4GHjLwCfgAzvrAHjXVHdFYJ5YOkmrAEV78Q2/qv8ceEdgGxG7FGzkAPhQAbKy9LCv9c8sYv+TU/MIiC21El1LILwP3DSu58p3hBR0C3hP8yVBFw+bSX3JTKJfx+2XIRjWwOvA+zqgVXbvFfRQpXAD+EjqLXlqD3gsML3UnW3/qV5WxNeZqHsFtutWAdQGfE8G2gCfKHclW9PbOScCsqP5yToVXw5uX2zlqjh/YartpJoS+J4rd7XKbfvAHwLcB9XGEnlQZZ2VDq2ITuUZEyXJSzp8LqYqL0MFeqa5RwLYmQDaULePSihJpJ3ajlV8LytJPtBhC1NLiSslROyIgW0xvVBf1m2P3GxSDtJayDC/0IYjs6MSsScCdlVAC4dHAlLq5rfFVB4IIc1AXpsBcy8vOmXrxqLytqljadJzcS9MKsX7Llv1SFDnPIC5beM5B8+6A3wTw7nZ1Mxiz1wEpyaJYk8b4dzKznRVzYyhDHTZJpPZTm0cZXv/TXaykKu3duvwZxnsc8NAOb35utm+HbhdFu4nwKuymaNwQRg7twpSr4JBFzopmwj7geDYmH0cAa+NEO5HCI/d5Vt799tsnwYCIUGsxdvGYpeXKq2VFVFCBK+LTFWEe/1pPx0YSKA+H6WyGDEB398NnXERfzMu9PkbGP05Ep12FPMAAAAASUVORK5CYII=", "more": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAOCAYAAABO3B6yAAAB3UlEQVR42nWVIW9UQRSFv928EU90xBNUbBAk6AoEFf0F/AGw2JpaRAVBIFvDX8CAIGmbkGxA1FTwO2iTbsWKR8JLmE2oObM5vQyTvLx9M3fuPffcc+/OlsslYfXABCSgaC8DY9j73369X1fSu4S9AvRz/l2ty2NwkkOgrnEnyaboGbT3AOw8ZNNbFl3DoQPqA+ihAbYCHIC19nbMzy8HMIbsJ0Oe9fuRBaoOa6ZrC+blrLZDg+ESGQDYAz4Cf4C/wIkxcCNnz4BvsrkFzoGnCriR/T7wFfit5wQ4sMRyLEGl9S3wwmr1EjgLWR0DzxWsl+M3QSfHAtEp6GvgMDA8zUIXJOAnsKtMJ2AhcI8N5HWD0h6YWRlu7ayyuwKeKM4Y1dubmEoQ2cbE5TXfabRYrflGtp2+OyXmGmAeKFkAn02l9fKVzirQL0H1WTbJMj6X7Z2AZuDUQKQIIEtk74FPCp6BS+BIZ5XGDwKR5PA78Mq6YgTeAT/kJ+nOhe5v2Z81JmFqTK0qpBx6Pa54Plh77lrwrc+uEagqu2piCplhc2Ey56OdL3S2trKtWhPXARTLvASxDAbEW7b+F6wCezdB3C7IB8NoHhhIjSmGtWSymT5Zxr0Bz8aKgyrG6HbdAxfLmnAsphetAAAAAElFTkSuQmCC", "help": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAaCAYAAACtv5zzAAACa0lEQVR42rWVIWwUURCGv7v0xJ1YxBpIamoqqKACRMWZYkgKCYirWFEEiCMBkioECBCIVoCgCSdagUG0BlHECSqKoKKCJqSiBnMJh3iiJ7piScD8j0xe3uNyCX3JJXuzszPzz/zzv1q/32eC0wAq84z5H74HYIrJTpV4TtrqE1TeCGz5GP+xCJrAPLAELAJzQAaUwBlwDPSBHeAkhSSVIAMK/dqyDfVhruRX9W4F2NLPhYFiCdrAHWBVAY+A96r0u2lPAdwWuufANLARoqlH+uqDj4DHatM6MDB+DngDXAceqNBH+u7ivxKsAl0Fvw/0ZJ8FPqn3P4DfwKZa1QNuKeldtSyaYFawm8AztQRV9A2YEfyfmscKsCaffRXUVJF5LMGSghwJvh92R7T7ClwDFoAXsnXkVwIfgEMV1I0luCnHLUPTkRIPRctKPvuaSR7wfl0ouzEWtQV/x1QFcCNcHuCpWDMwvM+Az0IQXbSGnIZjZGJTO3ACvDbvSyHO7D5MBQGyyML5tuRq1z39XwZ2IwWUQMvOwMMZmd5bWymbU/VO89qNoLwMnMr/b4JKhmMFLCKq6OfxS8kPTRF2NvOawZeQRaWEy2tQSh1bwAUVUkUk+q3k5CBG03eCv2hpZoI0tMFngeJaZjnt0qtYggHwUs9rErIwyTAI6ltXaIOnpQKDlBZtSDkzYNtsqj+XgFogjoWG3wL2TJHRPajEbacPt8X3HvDRSPECcAV4qIvIacmWw+HVEpd+Lsj+JvMFNM3lg+H7EymAM7MpYxdOLienXs5osTqi36lYlIuqB2qJS9A6ieC/nTrnfM49wR9RGqLCRiG4ggAAAABJRU5ErkJggg==", "mic": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAeCAYAAAAo5+5WAAAB7UlEQVR42t2WIUzDUBCGP8iKKKKIKgwGEjAYzBBDgGACzBQWFBIQCIIYFkEmwGAQmwASppkYYhMsCwjQIGbAVFCxmQowf5OXpi1dwgxNlnfbu/vff/f+u26s2+0yimecET3/D7gEPAFfwCOwEeNjDQt8BOwBs4CttQaUI2BBXPBYiiq+AEeBgcDCdUI+DlAEbqLBuRTGNjCIMLKBHdnTwLUyWQIOfwMOmX3o+4zBugg0xLQK5OU/n4VxyHBSDAF6wLFAAV607wFvwO4wl+cI+BmoGHXsA5+AK3vFyC6z3D6BS+BCKTdV9zzwCswZWWW+PAvYVvqWdLygstjAsvwGw+p4E+jIbgo01HOQBJgFuAH4Ai2IqSf2TuQuMgO7YtUCVlXrkLEvJaADn3SJicBmm3oCLRh7PYPtu6HxmThV5GL0a0XSD7vMld0GTmWvy/82iypawKLkdKkyLGp2eMC91pI+PlBPA7YUlJdzBbjSXjRwFThTzetqokTgOwV4wL5GZEHBbWNmnOv3QIAnvzXIATCl1q1Jr1UD0NKhZq3LKlkq8Juawjcus6PZ29fQcY2B9BCnhqTL8w27B2zJ/tbemg4L/vJl6ij9IO1dFwdsJ4CFZQoifkFW4EEMuG80iC+WgyzpRWucFDT5//8J/QDlHoAlwjIKlgAAAABJRU5ErkJggg==", "cam": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAYAAACpSkzOAAABs0lEQVR42uWWIU8DQRCFP0jPnKkpgv4DDAYDFgMGAwJTBBU1VFSjQGBAYGpAgMFgUBVgEOAaEGAwmJpWUMGZNSfAvE2ml971CG1DwiSbvcxt5828fTPXmXa7zTRslinZnwQKtMYKFA7xxVpptjAN6haBJ+Agreo0IKe9nFGhp3MVeNGZZWBO74p5K9oDLoBPoKv9S/uaziwDN3q+A9Z19giI8gI1FLBoMuwAdQXdBh7kfwUqOrevNWCFDKCyySoEesAhcCWQpiiOdUd9oKZ76vxEDGFCcTXgUpWeGX+gvSK/M/eUCeRV0zOAG0BL9+YpKplkIuBUIL7KkWLwvTKvH+0A98CmaLH90jcKLYmyohLILYZIga9FW1PBLF22sjclERpWwjxAVeBcdDVUYWSCOPliPZ9o76lS248DqgvtC/VHBThWMAvi516kdyUJ5UMMBFliCBKgu0ZdGErszHPyezm3gNtRIygynC5pKlgFOXMmNtQ5NbFPdEuUZzas0zTwlXSBlQSleayeVpFtzp4yfpcg3DjGeyGpDs2tqsCex/WFLQwZOw54nPSn3DEh+9//gn5l3/MlcXuT9YF8AAAAAElFTkSuQmCC", "bars": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABsAAAAYCAYAAAALQIb7AAABSUlEQVR42sWWoU8DMRSHv5GrqampQU2gZs7MzPBPzMygMRgMHovCYDB4NAaFZbkEjZ7CTHCm5gzmXfJo1tDdduWSS5t3zfv6fn3vXSdN01DqOaHgMwbMlID1kK4ErPvPM/PAdQnYDHgG7rWxGgG0Aq6A8/jDGLA7YAq0QBhDxpWaT4GtzE+HwnbVzwJ4B54iuwNsnKHVAal9Ke88lutYqa+juwDqnPoaAnPAUkHr3GJOwVJ9rZa6eVQAJ6PNhVUZLWcJ3EgyxGvbfWApGbWDHhSAj0gFf+gvxkfVv1ByzUS+PjIDfA2FzYEH4DWR+kak0zYfKRHUum3qzG6lp/kdkD6yNnLqZAxKfqsU6lKRncmCDfCm7J/iIABrZV+LzQLfagMvKqKNhk0SFx6b6ApG7dYkstdFCvyZjSGjZaWKud039c2RLjy//PwA6DxGShJnti8AAAAASUVORK5CYII=", "gear": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABkAAAAaCAYAAABCfffNAAACFklEQVR42s2WIU8kQRCFv7nQZk40Yg1n1pzBnMFg9gRmMfcjQIAAcVwCAg8JGMwhwKAxnMBwBoOAbIJZcRhOrAGzZgUjtg3mNalMemYhsIROJjsz21Wv61W9qsk6nQ7jXp94h5UCceY+f4VvVwWSA8E8F+a+BQyBB13/gLmSQ2/2hyqQouZkLRneyek08K3kcPCanORy6ICvOkwfmAW+1NANwEQFl1tAG7jQyZeASaAHNM3pfwj0XHYt4BpYtg6zRAlPA5fitxAFU/r1wI0Ap4zNvUAa2vcd6FbR5YDfxlkwhg64Bf4AJ8CVKAuis6FIATZHRfIgQy/n8f4QWC3t3QXWBeZ0xbLP6hK/aGiKVXNmAKx2NoAjvfMCiXQ97U2BnABrhmMH/Kop8wjSU0SLwH+7N6voXQ2jhxi6KwnVrqEcOlVf/zk6mVfYfV1tAbiEDlqmMJxsR4pxRcn0osEBC0Yb5Wi2TJQB+Cld1VbXXUkDKJpj5SqYPrUhp1FLMdoC+Fyn+BtzstxUyYLayF/TZuZ0gKH2D/Tf1ai2cggcmI4ald4HZkxbsSJtSvVeYGu2UFKKPwb2FfIRsKfocr3zBsCrdFdV+k4C7drcZc8cv01gp1Q5ATgFttVuXjQZfaJt98SzMzlqKMLbl07G8uAJxuDCTM6BALo1syTUJT61guZEZiIpEgDhLb9WigS9YZyfRIMP8d31CCsMlqblEAWoAAAAAElFTkSuQmCC", "end": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAAB0UlEQVR42sWWoVMCQRjFf9xwBixXrmCgkAxSMEhVg3+CVooFi0WDBg1eslgsFJKZYhCrBCwUihSzwSsQvIDlnbNzc3J7DMo3s7N3c7vve/ft27dbGAwGrDIc9aVVE5iumkBWuGp5I3Ne0RIoWvAHM+cVcwJuAjtqm0AV8PXtAxgDI6CvNloGAQ84BnaBOrCmZO/AAzDUuJraHnAIfAGvwDNwD4SLEDgAzoAtEekB5wKeF3XgRmTqwgmAx+TAwi8+4AFXQFMiClXqSBWwiYm2dwisa24buDSr4SQUG/dPQMt491XyUH+VtWQ1jZ0qeYzdEvZPLidFsR2goufQ8ImKiFQzCIQSaVmJJgmsinIARGk+EBgl8zSxpPdAwvOM8TMJzowecKu5ntFHwg7SliC246FRwjhxH9iWAMOEoscpCh8Dp8CRyESGHmrGzimZBKYqWwzQALoSTQN4M8b6xjqaXkDi+QXYF0ZXOGN9KwPTwpzT0LV0wE+R37C05mjeWeBa2mhTaz/TmvoS20z738aa3TQCtp7fBk5UTtdY40A6sT4nHPJHLNY74EK27Cr5dV6w4gIEzLtDV85YVfLoPwgkyXRSKmR9wXFYfuS6Xf0FgVzxDVGwdDy9QRVtAAAAAElFTkSuQmCC", "cast": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAI4AAAAsCAYAAACzKYDtAAAEHElEQVR42u2cwVHbQBSGP2d8jnEDGBogTgMYHzgTrhyCmeEMogEMNBBTgR0KCNBAMDSAhgJiSAMmFBBy0FPyLGywJK+ilfef0WB5LEba/fe9/9+3q9L61i4ORtEAloGaxc/wAAyA6/CLsutXY6gDF5YTJoprYAcYvHP9awzdgpEmjJ5dAEccc9GmXuDU61KVIVQj52fAvcXPswR81gOjPIeRoAL8FLGXFXrAlcXt1owQpzpvqeoU6AM/gGcRr60xEcLhDcy7xtkQsTcA2o5AjjiT4AM3wF3k+wpwJARqOVq8jXnTOPsRAbtBMC+xqgjUFS3k5fD+Wwkt/oPoLEecGWAojdkT8dcBVhTBKkKqPOmzvZQCd9ulqmTY5F8JQOMK+CC2WY/u05w5wrR6zrjGqYv7eLbouJ9Cn3jKVd2KINbYBk7U+V6BNE8lC+Icyci0CTXRJ9UYI/hICKdHczsSeTo5c1ulBEdmrspmW/paSO+Kq3qKEO42Elm2lfOq5FQoW+Gq7oDHHBPl/ZS/7Sl30QKOgUVFKl+OMK19l8+Hct3AUSYecTzyO2V+rex0HPSAS9E8oZu6AD6K47qS6BT+70aGxKkKacdFz+cprj8Zo98ySVVFd1Xakq8R1K7CtOVFUluITxnep5fSRR2alhtZzOMsq3QwLUwVIT2JINdCoqEcHvBN6ZtwtF6asrMZpfArW4mzqTokDn5JyjCVGhrAuUQb5PNPIXhNGt0XUul01cw4ZSdZjtFKMFBzR5yk4bZCsAbEpKZoCLHPlb7ZU/ft5yBq9BIQda0IxAlxE+O3C0qsZhHOQ+I8RtJriL6KODYtBV0BfqvzJxuJE2cysalscJb30Z7gRNqmHYohdMZEL+uI45A9tD7yVWTNJXGqjFZwG2rUvobLnGiKIiGJPvpvxOlOsK1Hb1x3INrGwRLMegIw6aRTxXWFXTClcU5i2sdV1xWOONNoGo1jR5wXGMrfNO7St5E4aci25HjDV4KZ86Rt0VXkKzxxtIC+m3OXNWSG64OLTpwSDnPrqhwccRwc7EhVRUa04Gjj/Y9oMFPE6cf4bRFdVNTRdAr2fP6sU9U+wRKKOFs3HsjXjsmZNCwv96cXBZcmUpWPffuxTGFbGnmxQM90Q1BXdBrHcNSpEawvqvFy23EcLAgR09T00rwVzCdY6Pa32l5a39p9zqARPcZP6G0y+gYJU6PE1igYLlM5YDaF4B5BHTH1ktysIk4Hh7hYJljoX58wGPrKhISRoC5kqxFs52kyulmxJYN1h5QLu8qShzcK3AF9C+95k6DepKPMkwzADpPrUH4kuoRk0TtWK0LIU1JsbS4L++Js1rdNZ9i4XnjAaAnmTDo5SeGyJ4cHfImkwcQouVfy5xZ1go2D7Rmm+rpkmF7aAfUH0mL1gzo/OvYAAAAASUVORK5CYII=", "plus": "data:image/png;base64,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", "invite11": "data:image/png;base64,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", "chat11": "data:image/png;base64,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", "cam11": "data:image/png;base64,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", "mic11": "data:image/png;base64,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", "gear11": "data:image/png;base64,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", "exit11": "data:image/png;base64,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", "logo11": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAH4AAAAqCAYAAAB1PO9pAAAWaklEQVR42u1ceXxV1Z3/nnPPfe/dl7xEgwYVEGvFoqItRQJmIxsEVFpaxSlawU+FYgUtdaQjMjpTO4LTMoOosWVq/Yij9dNqW2yVNQnZIURlLC6oWKFCR6JkkJeXt9xzz2/+uG+5bwsJCZb205PP/bzc7Sy/fTuX9QYlAACM8FfRiGWcL4+eKqZiV/D3lr1xMEoDImMMjLF0mNPwEkd//TnvaHDMJcN8bYTbh41wHl9HppZtfcM5f+d9IrIJlthpg3iRBkACOGNQSqUDhzEMK+pT+nOeMcbAokCzTnLUbIjJdJ2IktYb+z8jHFKeOfEyGXCaCVSR4DCGcDgsmjq6VnDBfSSVPLVDylSC66kqLVrjdukxTIBSEELR6xkBHuUmYlGBwAicYlIgAXfWH3IyEUeUOFlWicRARODsBH2eZqqU9YZMe5GMY0tj292arhcmbls6SR60kSQw9N+UwSEFQcgYESgz2DNrRs2a/kR/OgJYHMiV1y3yLf7G1ZcDwAt1m/a+0PhffpseyInRQYl5FX0+9Y2IaaKxo+M+jURhUIVbZldVP8/wV2InARBObuIMBXGUm2Z3UAX3fvpR5M+aCAqPlSuU1SsjLi+APgAn85vaEvddEfuKaZrQdT0DkcRRETdPCAzENPxm847qEV7t2fvvXACpaCNjOHPRyhtv2N7cCoA9VlVZegcnAs+gqugEhMBT7sWkSO28pb5/vmN+dV8oOE16Cl46kfF52iE+oe84SMogIAyCDE6fdtUaTdOSJBURIaNMGw7R42RKEFhcZvffttS3L3Ej/FjQ9C2trS6u4wAsIpiWuqW1tbVP4+xyp0iOS4iEJE9SF3H7S0UJIvYg2e+rKPE0vvCEv7515z4gPA1wR0fgUNHnBzr/v7iOT1C9RF9Y7XYi/Z712wovy5ejAMDlyzFOxUQi/kAw9r+rQDP+vL/38NJFXzno0kUap8dtEmkKRsHHPDl562vKrqoDFKAIGmfQBAu+9/6BcbcvnL8fZK+PCAhFpPFyY0fxV6pLGnRdByMFsChBMI5fb9lV3XXQvfehxRO7bVNBRfHOE/ZCipRQFJYKHIDCPeu3FU4e67n8upkVDYACSIExOu3cS5Ek8qLnEYv8LOqB/G5b65yqi71F6UbZMJ97C5LOz7wkBzvaOs2H6p5es+OF9X5EAetsTa2dK6SU+Ig8dYzZvEw8odOXLLx5vy0/gEjEQvvOXR8R0H2Gwd/eur2h3nB5N1TXlN8CKGza3PitnFz3T/NzxJM1Xzhe39y60/zgqDbpljlFex9/4qmLxo+78AmNa8X+QK8uhIBL9zSD8722OnAL07REx86O12ovyzvOGMZv3d4w4v2Dn45bumjOfiLrNPTjkw2oJFO76vpv+zw6K2JCFyz+p4uUc+ME95PObYQLMMEEBEfafeGKXwOg333rdXMp83ShMRQCwPzaL+8lYiCFNH/Z5kyG9t1dnxDX9k8rL7uisqL0H3Qj7/6QGV5Q39Tx6EvbO+dpgv186tSp3pqyKbeVlRTrwXBIH3VG5A8hScaFF4x5LxChurKyEldu3pnvmVJhp7/gJgA6ADBN0zt2vdoE7jpeXlZS2v5/Z35RSonx40Y+oehkg0kqidAJQ/MIU9/ngxAKw9nMqNYV6UZc4hoTXGjCPYoou89M4Hix8fXadKPBNv4UAWHTEn5/YITFXPvAFDgB0ytLfqjpAkLn83IMvsLt9h7RdV0CgFvXpMvI/X1fOIS2zlcflVIiYrl7iDEcs3LuAoBLc3snAAlODoVDJYzzwuamtqbivE82K5F3Q8W0kophs4GG+X0xXEjMjBQmo4jU48gWTKTED6QD2Xqm/mz9nPDLbfeTwSJ0Awz5emQJgK22rgZ++cKLxYWFZ/+UAYUAh2SujbbpRYXO2XkM42iURsaGQqE8J3giFm/ghNnSYnsBjoJc9gMCGjSvMBAA3urNfWNKfvhr8eelhEFqXMW0kot5nFMVYqqGnaQw5sTs3hgNqI+E26sAcBtmYGnvn1KLw4FQcwDPZHyOCSGyBUYqSq9aLYRAwH9s9lMbGy+3l8Ywd+6cjvJpZVdIJjb29vWOrCwvuk0IAcsMzQYljDSmrDwitk8p1mCaJn69aWd5rG/B1CW60DCj4sp1wutbFg4GS9radhE/9r+/snLOm33P7EsPw1Lx+ebn+d4L9Prx7O92TEwEgGhYQsN8iJKBD6ccJ0kyUwQuZRIi1W6I6u7BLMRwxuOd4V23rkkw11KG8GPn5Gp/2NzStbS2fGodohLBGdq3dO+Nsq/nF81tHW0Hg+o75wo+xyOA4ilfrgCAXbu7IoYZbn5hc3MNB4RXsxYTN5aSkphRPnUdMbautb3zUwB5mtdtMHuIQgDwIji51xT/onH+i7O96rXGts7fKmkeBrdQU15+x1BQrwboEjqjlMyBbpUawBoq4hkgGt49vmbVbTO6OQ2Mbquu/7HvniUlK6LiHoAFJbkfgpscVJBFdEnFAI0ySgvMqp5a99TGppaxZ7l/GQ71PrZ9+7bH3G7PEQK6NQAuw3gYIFw7rei5e9Zvaai5VD0w2oMlZsTcWzy12KXrtts6tWiyq7Gla3G+R84BgPp3QiNXLa7uBoDtO1ruc2vaEuJsLyeUqI8/+NXL2z++4WhA/luOy1cXDkj92uovNv/Lkw0NNZfmP6AIsAjdFcXFqz/LtIwT+afMciNIGRvsRKHKqKuY3KQJxaW/orhkdUPrrvnc7SoYmKXLk/Q+A+GWORV7AVxqj6XilnziOQVGwEOLZ3QDuC05aGTP3a1rclb11LrYvZoKe7wdbbve8rjE+OKiyVzXNYRNErt2d/aRpR69ZnrVOdxheTv7zw4TNSBBnkgzJ59nkn6ZzodTfaS3nCMDCk4l0qDvAJAgaUplBnsqpl612u3WJTTToToGSHjRiKMdR6f4wRmBQcXPQfb/tnGTfDgnb7+L5PsAAr3+SywSG2NhZF3XpGnK9QTVzWOqBOl9c1LgpDInfgYs5j+DAM6pbs5FExCsmFa2xuN2SRoindp+MnNwGE+WDoxBKRpQpNlOwSb3k+vNPeL393xte1PH2t4Q22J42XidrKVvv3twXFVZSZx4GKPoGmO6lWfJ1rF+OTsmyZxIpyyc32+eISlkrNJgNySO/yQUGhSXjjgKKNPsqSievNrjdkuH2NNPTt0wNDS1PdXQ1PZUujLhqKuru6hxR9Nbz2zZPDGbZ5AqPWLnsWvl5SXnCJexlAHC56FrmaXySktL9dsXzt/vlBiD4eb+6gRS71EWSRALMWdb04nGGxLHn+XxDPr9j3uONrjdbpmyJPNk56Dpojqbjjz37DHnBULmJT7jjFFgfA8cotcJjGSAcdshILt4gjOFWdVldakh43QdzjNyIgOPxh0S3GffYmmcPhD3LIZ0BY7mltbOyvKSKRntCacaY9rw6vhUjh8I1ReOOOPaB//z8VE0bGEEnqUfBilsT5C7DeGcmyKkaWVnmJeIopFfnhFcyZnEdA0fixrGMnrJz/HoweCUUonCD56OxlgY2jHHZ+tfm9gb7CtS0b7i885ocaQT1rDq+P5EDQPD0REAEx5j8sQrlqx9/Mn137v91oNDGcuBS5lq+TvNKhVOVBMRGDZubanNN/RlnGE8wBGx6LkZlcX3AjFDkGPbjrZVje/6Hp48Nnx5gddaxTTtPEVs3873xS0rF0w6zEiBGKDAsbm+eb7XJZYwoNDieoci6zBJklY4ePjq2so6YnZWsKX9lftcLtwMAJZJDSXFk79j6CLIQVBg+Kcf/kdhVdmUZV0fH65becMNhzmzQ84L7/pZwdyrxy15ftN7dU+sXdTz4Ib6USUX5b/2aa+GhvZX10IFzeNHj269bs7shlBEGu0dXT/ROJ8GAJZSzbu6/7Ry5Q03HGYOXX/SLMcAcZbHIwZSP5hMEAJM6OKyS76weO3jPx8LcMDSkfDtT0pPChXnIi1aoMEhvB4D4OCO6GAkEoGLgls4w/iIxZ6DxoQZCqxoaGp5yjnXSDi8YuaE8Ku5el+94ny/RbzFDAdrrhztPxSKSCO27vodHatIhjYQocdk/HkOGh8O9C4XOpvMXLpBDAiHw6Kzs+sTUpEVitg+i1gLGC1oaWnru/WunxWoKMdOmnDReDMUXHFp3rkTnCqjtmzsBCnNB66pvWIyAEwd63lQSgkQh87kPJ1jnteTOx7g6Ox6JWDKyAKLax2K2D6QXDCpsHDecOl4nYCg0wBh8Zo3RyGC4xwM2PTMI7Jl5//EI3iXXfKFxT/79e6nR+XrQxEzujTlyIbWrh/ZpMz1qIlu5ucaEwO9JhRYnOPdugvTqyuZy+WKygd+b2treyAcDi9Q4LfYdgAHiMHv7x19LKJ9+aaaKXtAHJvrd24l2buhufOV79aWFT0EABqXK3J9+YcqS6+aRWRz7rb6egKAGVXlaxSA5o6uByLhoPe4flbRTWVXdhERQhG5sKWlpe+mr03YbDE+RYvn/QHmydFt7e409hI8WlM57ZZtLbu7OfqWlxdPOUdjBCjCr36zpdxjcKb5Cm+rLP3S+pjci0TCSdG8FMSrwSZmzCvOOH/sPc/8N3ZvbA3293DRnDLjX6+f63+xoXNiQV7cINSZ0DG2QM53EtFAOD3m8oAxgCgYDAbB0Lc8yQqmTCU2doshPQaIsGTrItJckapWfXl5R64pLtrDyQKgUF0+6fn6xuYNHFo82NTXF4In13jORpACoMFjGIdgyYvi4wltidvlM68umdRFZIER4HGJoCbcGwJ9vQtqVr7oa3xwtj9hSSRnLYXXY4BMAJ7o0qy44cehomtl+Lin78/nj/bB4JElANbH7BF3fL0ZOJ4R0Bvwd/jyz6zmrH+xS2CSCd04O1+fW53/eVQt+Vy/bh0TXLTsfEVGkR7LwMWzdQzwDSZgA9i19tGkqPD5cg+Vl0wdk6zZ7WoaN/z1gCsJoQ9uqB81+fzcJS6NzYPGhMbVaJsIWMLyBsG02NPczm2BMcBw60FyShUAXq8XglvLFPB9gKNmA3x3jQyM9hru+th8ewO9ebne3AOpRrcMWe8DwJ3Tz5sG8JcAI1pOzoKDl3yE2xfO2d/Y1lkfOP5pzY7mNjItvnxmVfGauO2Szaq//quzGxpbOx/+yZPP7Mkk3rM4VI5iisxH7JkTuG76QKJ/SW4YOReiopE3y7ZlSUH1HTOjhBr7xZbGXXd/qZAOuTQ2L2Jpz4WVqGOaXt8PPMEp3ceOEaCffLODoZDe2toeqN/RsmrlBc3HheDY1vzBTRwKqY5OrPTbBp3MvM5+YHEiz6mi9KrpzMhbIIQwZcT/4+bW9oBpmtk5nsOOFv37/Xd1x9zdEUeR0ddOKZYwCJCQ6qR88ViolgmWei7SrfiEf6wy7FFwRs4SgFZAKBC/rnP6seE7w5xWOuVzMQW3o6l9fOo4TgmhonEBi6VG+RgeOXhu8/0X9x1RpjwILmFaYnlVedmamTUiLh9dIgMeOQMTwoBlwn9cHU7mxWTRbLj45Va4f88pHnaGwjXTJj/NmPb01sbmVf5A34rWjlc2V5ZPmcUdtX8iU3aHcaeylCagpxVKRAsoDOovLztwe0E/UdaJQCcOU2aLXHoSkA8Gg8jN9R1JOH0cQmfzERpcBI5zOzCz4sL37/Mf84+8+urac1jSuyouiYQutkQi4ZmRiDQ8LhEEFBQBLpe4GZaGm2ZO2eOsy/NqkWIF/lJsfi5Nq+7LsuRQvM90JqipLL+3tX3X3QQ1gTEOIhk3eUTWhAAjPLPl0WBzR5fu0O1BJpgBAEwqG2lSZbYBMpRVZdb/zEg5T3rPUnS431gBY3r/tgGLcpANRMPrgVRy9LpNh8b+/mNXz8rPH/hpsDfAsuxr07PAx4wRiGVSN2MMTc1dzypN67YrfZW5+4983coFkw4zpvD+gT9979yRI2d2dO753ev+cxf+/mNXz4oLPrwvHAyMdrndq3k0mjf36zNatja0wK2pe9ZtOrT+zmvGHGxs6VirpDmTUsLtlml2A0Br56s/qCov/v5DT20dNWmMZx7TXeItf+5zd15z+cGtzbu+ZfX5dW9ubktqBI9nr2UDPB63DJm0m6QpSZqSQQpI04Q0zdg1kqYELNi/UWt9AEgnSdLRR9DZX+xQUvmrSovW94t4skyQlUXNBKMIj8S5MGRqCyxp4mL25oF/LNxzXGOqmHtH3Jpq/DBSIGkG0yU0ASqSNA+Xy4W+QM+NYf8ny0L+nmXhwLHlXxzZc+jl+ub5RIRFC27cx0TuAlLhmovYWwfuGvn68XCwZ7nLnbN6RmXpvU63jZhreSgYYOP4mwc2b95CXJnLLN241U4yhRy6/Mo6ny/HDAeOL9+0aTNNPt+zBADMwKerx/HDB7Zs2kIUOPZzny/nUEnRpIVpDNcbMrMYUwQiGxzhcETMuukOw+me7d7YGrxwzDn6Hz980yyaM93YvfG14B0Lv1mck+OZFkN8Vs6XhDfePlz35nuv+//44UfxCWx65hF59TfvFJueeUQuXbHK+MmP7uuJ68cs+d/4BgkM7D5BQyQSwYsvNZYf84e7Fy2YvS/96fT3YrrfGWbdtqNtFSm54ijyi26sntRlx+EZgmHTaN+5u49rfHdl6dQpDLH3OH67palWAXJ2VXGDyyVsQ5Q5Q7tAJGLixZc2lwMG5n59RkuqHnfO7/nfbCsHgpj79a+2xAJULzfuqpV9oeDW1oNvPLF2UU8m+GRFPJEVpWqeUJapARpGSd1JaaG+Zdd3ue4ayUBGNgs+GIx0fGVG2Ua7dp+Sdsam7pFLT3IMNT/MsiQzBrmvnnHsaG77EJqGstKSMYwoHihW4Ghp3/UhoFBRMnVMEtCju3VSdwYn7AsVNbUzJ2myrsex4ydbsmZASRpbH/DkDlisnDHRIXMcQgi8/VFkI2Qkq9umpOm/prp4Y8ytYdFgS8xdSs1YE1SWyavBBp2S1pG+zz452ZOoQ888DhFBEb0RDkVGv9D8TjExBotpqNrwia+hdeePev2fjg6FsS417x4rCMmejuVJcM0aXIslbVLXkXV9AxT1J81QYNhU3/otoekXpRpqJE155MhHz9/8jev3DH1n6an98kVymXKGcYghIk2073zlg96+vgucyDEMA5bC6prK8nt5NHiSWnAx5HUSi7vhzn4HOs4gEH/iCcQGi5gSO5raf8CEx4DDP1cke2ZVl60hUjh9vg0xyCRwakEj47h12X0FtWWlEwDgmP+T7kULbtznrAnMFB84ZW2Au3WHFfFxSiOGp3+5aeLIkQVzbaeRA1Kh8d3jD6/+9vRuxtJ112cGmGFAfEaOOl12xw4Q8YOQk1kKHqK6JPYNGh7V3TfOrd1DkMFYpC8izb0PLZ7RzVlmg4WiiZC/CKD6yS2n7jkjzjKKUUquABiiClMZCW5AZexsYIbwKdtJI7iGt95+52lAQknTX1sx9Tn8DbS0mriU5NHQiZfjs9hSzRMUxcCH4atMTm64a8nCg5Fg797uIx+9pOs6WDTwShkpOXnBJ6TwU/UVqdTdtllcqnhNHWP9Iy7LPAfMwQ64DsQwHGi/cR0fQ7oaJj1FygZKKBIWQggpNB6DWPRjQYmNkDER6uSmE1qnw/XJkWx+8AD6TcsWZrJTHP058wz92gpDWNcpsOr/3v6W2v8Dgp1VewzL4ngAAAAASUVORK5CYII=", "mic12": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAUCAYAAACEYr13AAACpklEQVR42qWUv0scQRTHv7Mzt97ecVG481a5gBEtLJKATQpFCwtJoVUgjTYahBOtrcwfYAqDoFgqSAjIWVyaiHjnFaYQsYnNEsSQwiIpAibszs7+mJci2cPTdD4YmDfv8Zn3vo8ZRkS4jxm4p90foJRqOqurqz0AsL+/T/Pz8zQ1NUXT09NUr9c/Jzla6xYASzTQWoMxhrGxsZxt278YY/A8D0IIlEolDA4OPp2ZmTmPoghCiLsA3/dFOp2OAGB8fJy6urrgui7a2tqglMLe3h77bwsJYGFh4UGtVvuolEJ3dzeklDAMA0opZDIZBEGAo6Ojr2EYtgIY+wsuFAqiUqk8Pz4+/uD7PlzXRSqVQhiGkFKi0Wi83d3dfXSz/JYprKys/HAcBwBSQRDAsiwAgGmaiOMYRPTz4uICyYVNQBAETadQKEBrfZXNZsEYg5QSWmvkcjlwzh9ns9k7U2hWEMcxLMtCFEWv8vk8DMNAe3s7TNNEZ2cnXNd9adv2HYAwTRMAsLa21jMxMYGtrS2Uy+Vzx3GeSCnR19eHjo6OcHt7OzU6OorbGnAhRGlkZOT30NDQ9eXl5ZdisfhiZ2fH7u3thW3bcBwH1WqVDwwMoFwuZ4QQ0U0djOXl5atklJOTk+9PTk7yc3NziOMYm5ubyOVyWFxc/MQ5f2hZlrzdAogIWmtIKcU/tUFEqNVqx7Ozs1Sv16+JCEopeJ5nJfFkGVJKK4oipNPpyDAMHB4evqtUKnR6ejrseR7Ozs4eVKtVajQabyzLkhsbG/0tbyEMQzDGwDkHEeHg4OA153yAMVY0DKNfa/2NiL5zzp8NDw/3JqK3tEBEWFpaKiqlQESIoqh5frNs3/dxuwUQEcIwvBNYX1/vT/ZSSkFEiOMYQRC05LH7fml/AOdZjmTbiJfZAAAAAElFTkSuQmCC", "cam12": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABUAAAAPCAYAAAALWoRrAAACMklEQVR42pWUP0gcQRTGf7O7596ip3DFpkhxQU6wE4v0wcbGVNfKFUcaTZHSzsre5kC8VP4pIoiCiZ1ebyWCjY39ae5AA+6f2ZmXIqx4SdhLPviYGd7M9z4e7w0igoigtUZrTX4u4vb29my+j+N4KGYzAWvtH4EivrybpulQLEk0YgRHKYXv+wAcHx8vjRL1fZ80TQEolUqsra2FGxsbr8mhwEuSBN/36XQ6s9fX118PDg4oQpZlHB4eqt3d3flms3m5sLDw8fT0dB1QY2MeNgMvd3l3d/fj5uaGSqVSKPrw8ADA8vLy5fn5uezt7XF/fw+A1pqSW0KJyPODlZUVGQwGhaLVapXJyclXtVqt1+12McbkpVPWWhzl4KVpSvtzu9b73ov6/T4vk/wNt7e3zMzM9K6urvA8D2stExMTxHHslcvlDGHYaaPREM/zCkVd12Vubo5ut8v4+DhTU1P0+31OTk5UkiT4Yz5OlmVYawHwfX9kSwHU6/X3q6urKKUYDAaEYficVKzFy51lWcbj4yNBEBQ6TZKERqPxzRijyuWynJ2dcXFxQd5FRmc41lqMMWxubtamp6dxHKeQQRCwtbU167oui4uLKgzDN81mE2MMURQhokBEMMYgIhwdHS0ZYxhFrTVpmrKzszP/+2QZbX+JvvvwrvKvYyoiWGuHVhHh6ekpMEYQIxDHMXEcE0WRt/9l/621liK2O+16/gHlpWt9alWfk1qB/3E4iq3WelWM8BOwl1FCRiP54gAAAABJRU5ErkJggg==", "gear12": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAASCAYAAABWzo5XAAADFklEQVR42q1Uz0trRxT+Zu7E3HC5ojVG4RlfkfcHqPDEjWBsgnFRXSmCu2Yj2sIjSKSLrpQnLlSQLF1laxW0Rgi0JAhd9M8o3iI+4o8YzM2dO3dOFyX3advlO3DgMHPON/Odb84wIsKXMI4vZK+AfN8HAKRSKVspBaVUuLe9vf0GALTW/1kLggDwPA9EFPrU1JTdiS8uLn5aWFigTCZDZ2dn3/1fXrvdhlIKPBKJAAD29/ffAkCtVmsWCgUql8tkmuZ7zjmSySRs2z6oVCq0s7NDnufh6uqq6fs+otEoAIB1mr25uZnY3d39tLGxQdfX19BaI5lM4uHhAY1GA4ODg3h+fkaj0cD4+Diq1Wr35eWlisViLgAwpRQMwwh5n5+fU7lchuM4iEQiICJYlgUiQr1ex/DwMLLZLBYXF1m73RYAYJqm4i/lr9VqWgjxPREhGo1idHQUq6urH0qlEpucnMTIyAienp7Q09NTrFQqH03TVKVS6V1ILQgCSCmRz+fJcRxIKZFIJLCyslKcmZn5oaurCwAwOztLfX19eHx8BGMM5XKZdWo5EcEwDMRiMTiOg3g8DtM0wRiDECLRkdd13Vh/fz8AwLIsxONxpFIpu1MrGGNhs9fX13/0fX+nWq3i5uYGlUplqdVq/dxqtf6q1+u/SynBOUculwMRfchms81cLvfV0dHRfagaEeHg4ODt2NjYH4eHhwNaa9i2Ddd1IaVEb28vXNeFEAJLS0uYn59nL0XiQRD88w4YQz6f//P09HRACIHu7m4QEWzbBuccd3d3EEKg2WzCcRwopZBKpewOEJNSwjAMcP55WvL5PE1MTCAej/9SLBa/FUJgbW3t1vO8gdvbWwwNDf2aTqczRATGGIgIXAgBzjm01vB9H1JK7O3tseXlZUZEnxhjsCwLWuvf5ubm2P39/dfpdDrTYRHay/nxfT+Mi8Xiu05cKBQSJycns0QEKSWICMfHx98QEbTWIKLXQFrrEEBKCc/zwsR/+8tDiQghJaUUtNYIguDVjTp0gyCA1hpaa2xtbb0hIkxPT4c/xd+avgAknn5z/gAAAABJRU5ErkJggg==", "logo12": "data:image/png;base64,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", "mic14": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAeCAYAAAA7MK6iAAABeElEQVR42u2Wv0oDQRCHf2ejIGiVRhH/kKQKBAmIb+AD+ApWeQfBIi8RsQ3YWNoGEiy0s7DSQkQEQYuUJ4KfzRwsy15ym1xIkx8Muzdz7HdztzN7CaBFaEUL0hJcRC1JD5Iw65svTkDItoArG11/i7BSoJ6zVtDyAhe2WOrB++TrugzwKjCwBb+BffMfA6MxWc8MDsH3zN8AfuYJ9uEj4MD8zQC8VLAP/3Q2kQ8vHZzB7xz4tvkPgd95ggVsONm9AjtOif2VDc42loB1JzuAN2DXYkceOJ30IEXA2HwzsJM/nA1XjwEnE47FLJh4177qkl5sXpH0bvO1WXt108ZhTvxZUtXzPc5ySFza2LbxbMy9Twb/ktSQdDvNISGnVjPVzFcDeo6/Z3WefddqWeXUDcBDdh8DL1p3Ay/DE3uIms17DrQQPKaBdBivFDgvmnkMOPu+He8NDMxXiXntseC85hKyocXb0zSQmOYS0qmkm1AgWf7QL8Hz0j8kXDZhORfPGgAAAABJRU5ErkJggg==", "cam14": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB4AAAAdCAYAAAC9pNwMAAAAxUlEQVR42u3WMQ7CMAwF0F/UkZGjcBvYmTNyCk4BSw/CxtBKzNyC0SwgoshOHMVJl3zJUmpHeUOHZCAirJENVkqH9wBcC3gMvu/e+lJVJiK/HP3jgplpcc0muDR4CfiN5MzMOVuhL8JhzkqcQ6kE1uK/+c5Di2ENzqEmcArnUDM4hs+Kf18Eh/j07S0tYA6HgJvDIQ4BrwJr8GpwClfDD0N8yoFz65DAq8HZuPV15+On2F7rN9cVwBHAG8AztnHo7+oO18oHAFDBK6JJMVAAAAAASUVORK5CYII=", "bars14": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAYCAYAAADpnJ2CAAAAvElEQVR42u2WsQ3CMBBFn1HEDlQ0kVJliTSswx6MQoeQqDIBHZQ0bGIag06RI87x2VV+ZV2sfD29yI7z3lMzGypnLczNFjjKgSv40XTAFWgB9x02hcoGYIw9KEX4CmS/HmuHU1ft3EYLwpir6UvNHA7ALRCqkkv4Bnai8C/hEofS1T6FLpWwA85AryDJdngALqk0OYSPQKYlWeRQuuqtToQYoYUrtUMzV9rr6STKnmKuWd8V66LX0/qLUScfkQ43kaO8pjQAAAAASUVORK5CYII=", "gear14": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAdCAYAAAC5UQwxAAAA9klEQVR42u2WIQ7CQBBFXzkCrgGD4yK4KmxJOAISR8KBWo/kIqgSFBdA8DEjCNltdyldTH8yaTo7mb/p/L/bTBIpMSExRsJPLIE7IIu75QYjXAHTt/ep5QYhzIHCkS+itizJFzuLXNJB7XhaDfY8+Pq2kfVF6eqdeYzfALOegrwC85AZ7jrIamBjUbfUzYAyZIa5pCbiM5We2iZmhjhIq5baKoRMUpQt6i/Xgn34+PfRtv5yLUg0l5Si2XYYujKS0iGWzg36jH8BFqmMD3D8gT72sYf31iLJ4e0TU+WZaXCfGFvcgLMjfx7yxj8F5rzIxv/SkTAWL9YBHNGClOfOAAAAAElFTkSuQmCC", "end14": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAWCAYAAAChWZ5EAAACiklEQVR42u2WTUgUYRjHfzM7O7uuH4WujqbGBG6mSYQIEUhF0SEhjEKSqGMdBekWHTsEQULQpVMEQQoVJX1ABLsQZSYRUYdQQdMt13WVdb/c3fnooCu5uuuwFxF8LsPM+/H85vn4v68gyQ7ymYkIgLD6xcgxc3meKSyPCyaWTGSLTVolMXOxGJaYDUEHwGYIK+/bLQK5zKnrMsBTQ6sHmAMFIA0uADvEAdwQADhvEycBEja7ZgVAyBRhrhS87bywb7quxrM4M9VpOJ31upY8A1Be4pIA5qNRDUAscg7ZYovfy+rV5+rsxOjJx68nCwJ4mE60J6A2cqDu/t79jRV1LoelUJpZZR+X7Hwb/hwuGwtcden4r8iOj8t+NgG403HqS8me2jY1GgSgNL1UMADAeKlC7K9/+Pqr90fyAvSnkoenL57rOyqkTmQUAGDBaSccDhOsbL7tDM59PX76krelpztoCOIKuMGPe08qfd5Hx5Yqqlr59emGqqq4E8k1dT6kyx9qBl70XrY7RnIWoVFc2ko8tO7vZry+wY4F312AlsGXwezxlp7u4JiW9ALeZ5V4UNWudcVcVd2+YRdkQpIAt1u2lQnx9Bry4pRIkdp4tjk2vuJY5/9npt8bJEcIYOBgW5c7JiGRXuOoOJ0iBeXZCmlJB5qamiz3taIohelAOfjHdG1UE0UPQNReBEDI4bK0kc2AkZsPlJ9/3gHg0mwAVCRjAMzr5mgDTOUVIikc8iHhCQQC/I4kIBbx22ML/a6JhBd5U82i7da1QJ+R7NVqSzz6rt3tAFq1ckhRFKTQ7JsNdUCW5azTy8jRZlkLzfzZE0xhe5wFOwBSoQszN59cNWFavBLtpGDLAf4Bx3LgRN9vjw8AAAAASUVORK5CYII=", "logo14": "data:image/png;base64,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", "chat14": "data:image/png;base64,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", "share14": "data:image/png;base64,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", "more14": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABsAAAAMCAYAAACTB8Z2AAADN0lEQVR42mWUPUt0RxiGr5kzM+fDXY9aSFCCwhayLH4QkDRBIYidIpb+kNRvmV+QQIh9WsGARl9QUqexWLRdtFFx/Ti7ez5nUsg5BFLNMMM8PM891317WmuklGitsdbSarWIooiqqoiiCKUUzjm01lRVhTGGIAjwfZ+qqnDOoZQijmPyPCeOY8qyxBiDMaa5V0rhWWvxfR/nHAB5njdFpJRkWYZzDt/3UUphraWqKtI0RQhBGIYopXh/f8fzPIqiYHZ2lo+PD4QQtNttkiRBaw1SSqanpwFotVoYYxBCEMcxYRgyMzPTnAVBgJQS3/dpt9vNvtVqNYWllAD4vg+A53kEQYAQAlXLAxBFEUdHRy6OY25ubjg/PxdKKaamphiNRhhj2N/fd4uLi/T7fS4vL0WWZfi+j5SSJEk4ODhw3W6Xfr/PxcWF+K8yIggC8jxnaWnpx8PDw6/OOZxzeJ7H3d0dp6enwjnH8vLyDzs7O39HUfT5UAgGgwEnJydiMpkwPT3N9va2W1tbYzQaEccxT09PHB8fC2stUkqktRZrLd1u96tSiufnZ4bDIcPhkJWVlc+P9TyUUt/EcUyapry9vTEcDul0OmitG6k2NzcZDAaMx2P6/T7z8/P0er0/iqIAQFZVhed5vLy8/COlRAiBEIK5uTkeHx+pqgopJUVRDGZmZijLktFohBCCPM8bsD4+PsiyrCF4eXkZYwzPz88/CyEoyxIvCALKsuT19fW3OI6/9Ho9jDEURcHZ2dn3RVE8pGmKtfZBCPGl1+uxsLBAkiRcXV39en9//6dzjqqqeH9//3Z1dfW7KIrIsozr6+uH29vbn7TWn00FQdBQFscxW1tbr7u7u67T6ezDJ62tVquhbHt7e3xwcODW19d/ARoKlVIAbG5u/rW3t+c2NjZ+r5XSWhOGIaLGVAhBmqYopT5H9jycc4Rh2HjLGEOSJNRN1BMEQfA//0kpCYKg8WyWZYja5c45jDFMJhM8z2t8VaNbJ0G9AhRFQZ7nzfTOueYsiiLKsiRNU7TW+L6P5/s+NZrWWsIwbKIoyzJqqeriNQBpmjZB4JxjPB43kVcnD0C73aYoCqy1/AsTZqSXRWTjxgAAAABJRU5ErkJggg==", "fav11": "data:image/x-icon;base64,AAABAAEAEBAAAAEAIABoBAAAFgAAACgAAAAQAAAAIAAAAAEAIAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AJubm3guLi7/Ly8v/zExMf8yMjL/MjIy/zMzM/8yMjL/MjIy/zExMf8vLy//Li4u/y0tLf+enp50////AP///wAvLy//MTEx/zMzM/80NDT/NTU1/zY2Nv8mJib/JiYm/zU1Nf80NDT/MjIy/zAwMP8uLi7/LS0t/////wD///8AMjIy/zQ0NP82Njb/ODg4/zo6Ov87Ozv/09HR/9PR0f86Ojr/ODg4/zY2Nv80NDT/MjIy/y8vL/////8A////ADU1Nf84ODj/Ozs7/z09Pf8/Pz//QEBA/+Pi4v/j4uL/Pz8//z09Pf87Ozv/ODg4/zU1Nf8yMjL/////AP///wA5OTn/PDw8/z8/P/8tLS3/Ly8v/y8vL//o5+f/6Ofn/y8vL/8tLS3/LCws/zw8PP85OTn/NTU1/////wD///8APDw8/0BAQP9CQkL/7ezs/+3s7P/t7Oz/7ezs/+3s7P/t7Oz/7ezs/+3s7P8/Pz//Ozs7/zg4OP////8A////AD8/P/9CQkL/RUVF//Hx8f/x8fH/8fHx//Hx8f/x8fH/8fHx//Hx8f/x8fH/QkJC/z4+Pv86Ojr/////AP///wBAQED/RERE/0dHR/9JSUn/SUlJ/0lJSf/29fX/9vX1/0lJSf9JSUn/R0dH/0RERP9AQED/PDw8/////wD///8AQkJC/0ZGRv9ISEj/SUlJ/0lJSf9JSUn/+fn5//n5+f9ISEj/SEhI/0dHR/9GRkb/QkJC/z4+Pv////8A////AENDQ/9HR0f/SUlJ/0lJSf9JSUn/SUlJ//39/f/9/f3/SUlJ/0lJSf9JSUn/R0dH/0NDQ/8/Pz//////AP///wBERET/R0dH/0lJSf9JSUn/SUlJ/0lJSf9JSUn/SUlJ/0lJSf9JSUn/SUlJ/0dHR/9DQ0P/Pz8//////wD///8ANzc3/zo6Ov88PDz/PDw8/zw8PP88PDz/PDw8/zw8PP88PDz/PDw8/zw8PP86Ojr/Nzc3/zQ0NP////8A////AA8P1f8PD9X/Dw/V/+hpM//oaTP/6Gkz/+hpM/8lmQD/JZkA/yWZAP8mkwP/EbLu/xGy7v8Rsu7/////AP///wCHh+p+Dw/V/w8P1f/oaTP/6Gkz/+hpM//oaTP/JZkA/yWZAP8lmQD/JpQE/xGy7v8Rsu7/jNr2ef///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A////AP///wD///8A//8AAMADAACAAQAAgAEAAIABAACAAQAAgAEAAIABAACAAQAAgAEAAIABAACAAQAAgAEAAIABAADAAwAA//8AAA==", "fav14": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAGXRFWHRTb2Z0d2FyZQBBZG9iZSBJbWFnZVJlYWR5ccllPAAAAyRpVFh0WE1MOmNvbS5hZG9iZS54bXAAAAAAADw/eHBhY2tldCBiZWdpbj0i77u/IiBpZD0iVzVNME1wQ2VoaUh6cmVTek5UY3prYzlkIj8+IDx4OnhtcG1ldGEgeG1sbnM6eD0iYWRvYmU6bnM6bWV0YS8iIHg6eG1wdGs9IkFkb2JlIFhNUCBDb3JlIDUuMy1jMDExIDY2LjE0NTY2MSwgMjAxMi8wMi8wNi0xNDo1NjoyNyAgICAgICAgIj4gPHJkZjpSREYgeG1sbnM6cmRmPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5LzAyLzIyLXJkZi1zeW50YXgtbnMjIj4gPHJkZjpEZXNjcmlwdGlvbiByZGY6YWJvdXQ9IiIgeG1sbnM6eG1wPSJodHRwOi8vbnMuYWRvYmUuY29tL3hhcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIENTNiAoTWFjaW50b3NoKSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDpCRUMyQzY3OTNGRTYxMUUyODEwNUE0QkZCOTQ5QTMzNyIgeG1wTU06RG9jdW1lbnRJRD0ieG1wLmRpZDpCRUMyQzY3QTNGRTYxMUUyODEwNUE0QkZCOTQ5QTMzNyI+IDx4bXBNTTpEZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ4bXAuaWlkOkJFQzJDNjc3M0ZFNjExRTI4MTA1QTRCRkI5NDlBMzM3IiBzdFJlZjpkb2N1bWVudElEPSJ4bXAuZGlkOkJFQzJDNjc4M0ZFNjExRTI4MTA1QTRCRkI5NDlBMzM3Ii8+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+HTNDjAAAAuVJREFUeNpivOttyUBLwMRAYzD0LWDBJcFlYimSUcwiKs7AzIxVwY/L559VZpNpgVhpI4+967/PH19P6/p57RKvRwC/bygDExOppgMBI2YqEs2r5HXz/f/r18NIj38/f0AEOY0tJBv7gIw/L58/KUr59/E9mXHAxMXF6+oDcuPNK3DTgeD72RPfzp0AeVlcUnbyIvIjmc8ziIGREcj4++4tmtTbmRMgDGYhYaA1ZFrAKq8INUVAEE3q99NH/2F+YpWWIzeZ/vsHodkUVTBV//3yGWrZg7toUkpbjgERYQu+HtkH9QGfAIeGDnqSYGUDxfPb13/evSHTB9/OHIeHvnhVO3LSZJWUZeblA3rxZWsFRTn5aXnG/x/fIZEpN3ctp4EZ0Bpg0pKZvOD/79/PyjJ+3rpOvAWMWEtTJg4ukZwyLmMLJm5uoBqoP/7+fZIT8+vxQ+Rwx2P0PR8rnDn5349vr3oaIGyhhCyBkBhQxL56jmw6pWURQoWYBDQOJKR5nb0+792G5kZk3yCLEFua/rhxBRacjKKFNaJFtdTwAQuLQGAUsLxjlZRmZOdAluF18mSVkn1Wkka+BSKZJbzufowsLL9fPP28f8fPG1d/P3/KLCgkmlvBxM0DVADMH+JVbS/bqkhPRSwscjNXAssZYJHwvK7ox9ULaN6S7pnFrqIBYv///yDC/d/XL6TlA/HKNkgp9ryuEN10UA7+87Qg6ee925D44LawIzmjAWsxkON+/fxx9SIuDc9rC2BamUi0gImFEVI7MuNLu6Cq5v9/UKl16iiJFvz78//vX5DvmZkFY3AmEsHIRGD4AL1IZKXGnK8mC+ewKSixySmBKkgdAy4LO6BN/3/+/Pv5I9DJbHKK3LbOIjkVwLT799OHZ4Up///8Jj0VMTFJdU7n0NTFl++uXXpRVwQsS8gv7LjNbQUiE4FeYWRjg9dC/759ARai75bMIqkoxVmaDqmW3dWXr4e2DwACDAAxsxe2yTBijgAAAABJRU5ErkJggg==", "blkcam": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABfGlDQ1BJQ0MgUHJvZmlsZQAAeJx1kc8rRFEUxz8zQyNGo1hQFi9hNTRGiZQyk1DSNEb5tZl55oeaGa/3niRbZTtFiY1fC/4CtspaKSIlKwtrYsP0nDejRjLndu753O+953TvueCMZtSsUeWHbM7UI6NBZWZ2TnE/46KWBloYjKmGNhwOT1DRPu5w2PGmy65V+dy/VreYMFRw1AgPqZpuCo8JT6yams3bwk1qOrYofCrs0+WCwre2Hi/xi82pEn/ZrEcjIXA2CCupXxz/xWpazwrLy2nPZlbUn/vYL/EkctNTEtvEWzGIMEoQhXFGCNFHDwMy99FFgG5ZUSHfX8yfZFlyVZk11tBZIkUaE5+oK1I9ITEpekJGhjW7/3/7aiR7A6XqniBUP1nWWwe4t6CQt6zPQ8sqHIHrES5y5fzlA+h/Fz1f1tr3wbsBZ5dlLb4D55vQ/KDF9FhRcok7k0l4PYH6WWi8htr5Us9+9jm+h+i6fNUV7O5Bp5z3LnwDa5dn6Gu1oCoAAAKcSURBVHja7ZZdKN5xFMc/z9/LH6PNXjCvtYRyt5RcmtIuZJRLItRDG8UmRSjKnaTIy9OjuNiVC4UsWWlSiivlv5bl7TFvhRlj/4fnf3ZFWzy72PN241z+zvd3vt9zzu+cfnBnd+ZjMxWXVaQCb4FQD8Q/BNqHrH2bzgD+wCiQ6MEkk4AXtzmKyypyFA+T4yx+cVlFDjCi+KLvV+SAqviSHEDxJblXBdxG7jUBzsi9JeCJM/KrPeBpC/qX0ydj6LYKfLL2MeHC/ffuqoB/WhqJ+/uk2O2E1dc7xT3q7SXFbid6ehpU1X0tuFxcZLuxEZOfH9EtLQRmZ9/AhFZXE2E2Y9/aYre8HHTdvW/gzGJhv78fJTiY2IEBlPj4a19gdjYx7e04Tk6wlZZirK975hEe1NTwY3YWNSGBqMFBUFWUpCTirFZMQUFs1dZyMTPjwSnQdXZKStBtNu5nZfGgqYmY4WECY2PZ6+zkzGr1/Bgaq6tsmc0Y5+c8bWggND2do/FxjurqvLcH7JOTHI2NgckEhsFBR4d3F1FwUREP8/MxdB0UhZjeXkwRETf/g+BQgK9u3WwZGcR2dYEIG4WFnC0tEZySQqTFcgP7HD74A6+Ad//zKQ2FMODldUbR0cQNDeEfHs52Wxu/Rkb4ZrPxbGqK8NxczltbOW5uvr6fDOsuZatBsgaigWiqKt+np0VE5GhiQq7PQTYqK0UMQwxdl9WCgj993W4TsNfTIyIi5ysr8jkq6i8BGsi+xSIiIvbdXfmSmupeAZtVVSKGIZenp7KSmXmDXAPRQkLkZH5eREROFhZECwkRDbr9XBHwGh6jqm/u5eVxtrzM4cAA+ujo7eCLC37OzeEICOBiZwfH8TGOtbUFk4sViATaXQjx8Tc1xCmK1i8CtwAAAABJRU5ErkJggg==", "blkcamw": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABfGlDQ1BJQ0MgUHJvZmlsZQAAeJx1kc8rRFEUxz8zQyNGo1hQFi9hNTRGiZQyk1DSNEb5tZl55oeaGa/3niRbZTtFiY1fC/4CtspaKSIlKwtrYsP0nDejRjLndu753O+953TvueCMZtSsUeWHbM7UI6NBZWZ2TnE/46KWBloYjKmGNhwOT1DRPu5w2PGmy65V+dy/VreYMFRw1AgPqZpuCo8JT6yams3bwk1qOrYofCrs0+WCwre2Hi/xi82pEn/ZrEcjIXA2CCupXxz/xWpazwrLy2nPZlbUn/vYL/EkctNTEtvEWzGIMEoQhXFGCNFHDwMy99FFgG5ZUSHfX8yfZFlyVZk11tBZIkUaE5+oK1I9ITEpekJGhjW7/3/7aiR7A6XqniBUP1nWWwe4t6CQt6zPQ8sqHIHrES5y5fzlA+h/Fz1f1tr3wbsBZ5dlLb4D55vQ/KDF9FhRcok7k0l4PYH6WWi8htr5Us9+9jm+h+i6fNUV7O5Bp5z3LnwDa5dn6Gu1oCoAAAKFSURBVHja7ZZPSJNhHMc/75q9tupghYX9wUbYwFt48aaXUZCm4FFP0iFKLwVdokOFF+kQqAN38tJJQTApYnUQBMGb4Jsx0bVR/oHS0Vrb9H2/XXJocx7a5i5+4bk87/f3fL/P8z6/Lw8c4QhlhiGpHngInCrB+j+APsMwonkZksIqLT4eoH0blR7RfOKSUq5y/HdJt4FRwHSVUxzAVU7xQzWwn/ihGcgnvpMDKrF+CjD2Ez8sAwfCRZnhLqTYaxhMFlD/ulgn4G5o4Nr6Or5MhtOPH+flnQ0E8GUy1IRCYJrZG/rfuAqy/o7I3buSbctOJrXo92fnd0a0t1dyHKWWlrRQWysL9ARUNAMWaG1oSJKUikS0cOVKdn7R75edSGg7Hle4qSk7X3QDlmkqPjUlSdoMhWSZphbq6pSOxeRsbyvS3b2HX3wDoAWvV6loVJL07cUL/ZyZkSSt9PfncJ+ACsqBfF1w/NYtro6N4aqsBMNg480bVltaStcF/yLz9i0bExNgGOA4fH/58nCD6ERXF2fa23HSaXC5uBgIYFRX58Yw2C5gsajJ1tjIpVevQOJLZyfJuTlO+HycDwZzuDfgnRu4Azz6n0fpKTgN3MzuqKaGyyMjuKuq+Pb8OanRUb7GYnjfv6eqtZXfz54Rf/o0W38dIgXt1oLru1twMxSSJG1MTu657V/u3ZMcR046raWOjt3fBopmYG1wUJL0OxzWpwsXclpuPRiUJGVWV/W5vr64BqI9PZLjaDuRULi5OUfcAlkeTzYTfs7OyvJ4ZMHAsUIM3IdzmOaDk21tJOfn+TE8THp8fH/y1ha/pqexKyrYWlnBjsexl5dnjQJP4DzQV8ASH/4AHIVejtWJB00AAAAASUVORK5CYII=", "blkmic": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABfGlDQ1BJQ0MgUHJvZmlsZQAAeJx1kc8rRFEUxz8zQyNGo1hQFi9hNTRGiZQyk1DSNEb5tZl55oeaGa/3niRbZTtFiY1fC/4CtspaKSIlKwtrYsP0nDejRjLndu753O+953TvueCMZtSsUeWHbM7UI6NBZWZ2TnE/46KWBloYjKmGNhwOT1DRPu5w2PGmy65V+dy/VreYMFRw1AgPqZpuCo8JT6yams3bwk1qOrYofCrs0+WCwre2Hi/xi82pEn/ZrEcjIXA2CCupXxz/xWpazwrLy2nPZlbUn/vYL/EkctNTEtvEWzGIMEoQhXFGCNFHDwMy99FFgG5ZUSHfX8yfZFlyVZk11tBZIkUaE5+oK1I9ITEpekJGhjW7/3/7aiR7A6XqniBUP1nWWwe4t6CQt6zPQ8sqHIHrES5y5fzlA+h/Fz1f1tr3wbsBZ5dlLb4D55vQ/KDF9FhRcok7k0l4PYH6WWi8htr5Us9+9jm+h+i6fNUV7O5Bp5z3LnwDa5dn6Gu1oCoAAAOeSURBVHja7Zd/SJR3HMdfz13ecxdGu6Rzuzxb0ZqsPxZDUGH7YyiyFgpKxP5QjnyanX+k1hYygjWEYrFoKxz35O3rev4ZBFZDksEwkyJKEsZsa79c5ObqsIWbzh935n33xx63J+9O78wYY33hge/38/58P58Pn5/fR2ERy68FKoFGIN8k9QHHDaG3pytLWYTyD4CGJPBxQ+gN6cizp6n8NeC9eVgKNr+Q//2XX/R9lapMW5oOeDMFnjceSQj8WiADmEzBazOAyxD69FJ7wJliyOwm7yMJQapL/tsG8L834HEIHnvgvxOCZQla7ifAZvP4kiH0e+Z+2hS8UPuW1UJ/qgnuA3SA+xst0A5wWehfd0C9hXdMSWBAB1BmHp83hN5vwX4ANsyeLwqdzofz1IeJQmAdpUVzsFBCN+bns2F4mLxolBVNTUm1ZQWD5EWjeLu6QFWT5sDnln3VHOx9oHvuhft9fdzevx/Fbsd74ACO0tI4oZn19Xh27SI6NER4506IRJIacBH40dy/6NcCr8wC5ojdCrwLjFovTYRCDJ84gc3lIqe1FVtu7t+Yo7SUNYcOMTM2xs81NcRu3UpeBYbQY0CzhfSRXwt4LfiUIfS3gNVbodx6996ePYxeuoS6di1PtrWBqmLbuBGfEChOJ0N79zLd07Pwg8SvBRQzFCUm6TvgVUPoN618N+BZ4NsH6nr9ep7u6UH1+bhz8CArSkrILCggfOQII/v2xSWhMs8LyANctmT978DbQKsh9KlkBgA4tmxh3enT2JxOUBRGzp0jXFaWsAqUBZ5hucBnwHMW8l3gU+DqpNDlO9CW6K7n1Cmytm+HWIyB4uI4189XhtZ8+AkoBD62dLfVwOuAuJZEuau6mlUVFcQiEbDZWBMMong8i2vFhtDHDKHXmD3hrNkRk7fWoiJyjh0DKRmsqmKivx9XXh7ZodDDzQJD6L2G0CuBbKASuB73xPZ68RkGy9xu7hw+zFR7O7/U1jIzOoq7vJyVzc1LN238WuDMOpA3Zj9Vlb91dUkppRzp7PyHDnKwrk7KWEzGIhF5c9s2K9ayZNMw6+hRVhYXMzUwQFjTHsDGg0HuCoHicJDT0oJ906alHceZu3fjqatjZnycodpaZDgcx/NrQwN/9PaSkZ2N9+RJWL488ThOe6kqGT4fw6EQk1euMH3hQmK+iQlu79jBE42Nf/WKwkKi3d3p/x1bcwCoeEbouGHwZTi/CDHn/wTJu0JiZPvtkwAAAABJRU5ErkJggg==", "blkmicw": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABfGlDQ1BJQ0MgUHJvZmlsZQAAeJx1kc8rRFEUxz8zQyNGo1hQFi9hNTRGiZQyk1DSNEb5tZl55oeaGa/3niRbZTtFiY1fC/4CtspaKSIlKwtrYsP0nDejRjLndu753O+953TvueCMZtSsUeWHbM7UI6NBZWZ2TnE/46KWBloYjKmGNhwOT1DRPu5w2PGmy65V+dy/VreYMFRw1AgPqZpuCo8JT6yams3bwk1qOrYofCrs0+WCwre2Hi/xi82pEn/ZrEcjIXA2CCupXxz/xWpazwrLy2nPZlbUn/vYL/EkctNTEtvEWzGIMEoQhXFGCNFHDwMy99FFgG5ZUSHfX8yfZFlyVZk11tBZIkUaE5+oK1I9ITEpekJGhjW7/3/7aiR7A6XqniBUP1nWWwe4t6CQt6zPQ8sqHIHrES5y5fzlA+h/Fz1f1tr3wbsBZ5dlLb4D55vQ/KDF9FhRcok7k0l4PYH6WWi8htr5Us9+9jm+h+i6fNUV7O5Bp5z3LnwDa5dn6Gu1oCoAAAMZSURBVHja7ZdPSBRRHMe/z/6sCVESWElFSn+EDnUIyiBQAqlDh8JDQQUVHYISb14jig4RJGhBCx07RYEiHVoL7FBQJ6nZzRXT7f9C5aKM67g7nw6NMk6zuWYWUQ8ezHvvN7/fZ76/md97I/1EAw4CPYDt9R6gUb+jAVcp3FrnO/ghZm6H5xPgWREAz2bj08wi+CJJY5IWzGCal7TEGDNRjN+SWcCWFhFcnk1psU5L5itbfxpA/zzA/xT8V+DvScHCkJJ7S9I2b7jbGPPJu57wHM9Uvuk2ZrUl5SSpQypvgduStNGYFx1Sk892xIQAdEja7w23GmN6fWtJSRsmx9XGqGtuSrWHpeC577o2sBYNlXH7dm1Ip1XjOFra0lIw2orr11XjOKqMxaRIpOCuV+fbWh8Fd0Sge3KxSsLy+uCpU5DPk7dt+hsapuYne6qpCVyX7MAAifXrJ+fbwgBKgH4fxN7AeilwCchUBYJ8vHYNgOzgIIl166bm+xsayI+OkstkSNbV+e9pK6TCMR/AG6AyxGbxGWn/tCeNRMj09AAwHIthRSIkNm1i/PVr3FyOwZMng8oUBDDAfR9EAqgO2lnS5qDUiepqsqkUAO8uXGDkyRMA3l++/F1aCgJ4EBVA0gcxDDQBpT8CsCT69+0jb9vgugB87uwMC44ltRUsRMaYtKQ93+JIkpZJapWUAm4AJ85Ju8Lude7d05fOTskYyXX16cqVOR1ElwI3ATd4+qwKfypeHT2K6zjks1kA7HiceEXF7BTwKTFijDnh1YS7XkUsXFpra7WmtVUCDR05Iru3V0tqarQyGv1lR/Ny4ADQG1QgXlnJWF8fAG/Pn8eS6Nuxg1wmM22uqJewCJA7VYFPcDgWA+BLV9e0QEOnT4Pr4o6PM9DYOD8AH9vbARhLJomvWvVdvtPRKADOhw+83LLl1wKkzp4F1yU3Okqyvj78kysrm6oJI0+fYpWVYUltC+f8UkQiWrR2rdLRqMYeP9bEw4fhdratd8ePa3lzsyRp8c6dch48KP7XLEwBSQcuGqNyaahe6v4JN91fAYCiLpC2Qy0cAAAAAElFTkSuQmCC"};
+    }
+    // ---- (11.2) Meet: everything Google puts up as a box round a meeting, at any moment of it, as the layout's years had it. The camera
+    // question is the dialog of April 2020 ("Allow Meet to use your camera and microphone", asked for at once, with only Dismiss),
+    // the refusal its "Camera and microphone are blocked"; Hangouts' words are those of its help pages. Any other box keeps Google's
+    // words and controls, in the period's dialog. Evidence: work/allprod/evidence/meetcall/perm and panels/D.
+    function ugfMeetAsk(era, say) {
+        const esc = ugfEsc;
+        const html = document.documentElement;
+        const m = era.charAt(0) === "m";
+        const I = ugfMeetCallArt();
+        const app = m ? "Meet" : "Hangouts";
+        const box = document.createElement("div");
+        box.id = "ugf-mca";
+        box.setAttribute("era", era);
+        const style = document.createElement("style");
+        style.id = "ugf-mca-styles";
+        style.textContent = ugfMeetAskCss(era);
+        const later = new WeakSet();   // questions Gplex has passed on to the browser already
+        const closed = new WeakSet();  // boxes with no way out of Google's own, put away with Dismiss
+        let denied = { audio: false, video: false };
+        let now = null;                // { d, sig, items, el }
+        const seen = function(e) {
+            return e.getClientRects().length > 0 && e.offsetWidth > 20;
+        };
+        const words = function(d) {
+            return (d.innerText || d.textContent || "").replace(/\s+/g, " ").trim();
+        };
+        // what the question is about; null: another kind of box
+        const media = function(d) {
+            const t = words(d);
+            const pic = d.querySelector('img[src*="permissions_flow"], usermedia, permission');
+            if (!pic && !/^click allow\b/i.test(t) && !/do you want people to (see|hear)/i.test(t) && !/(camera|microphone)[^.]{0,40}\b(blocked|not allowed)\b/i.test(t)) {
+                return null;
+            }
+            const head = (d.querySelector("h1, h2, [role=heading]") || d).textContent || "";
+            const v = /\bsee\b|camera/i.test(head) || !/\bhear\b|microphone/i.test(head) && /camera/i.test(t);
+            const a = /\bhear\b|microphone/i.test(head) || !/\bsee\b|camera/i.test(head) && /microphone/i.test(t);
+            return { video: v || !a, audio: a || !v, blocked: /\bblocked\b|not allowed/i.test(t), clicked: /^click allow\b/i.test(t) };
+        };
+        const button = function(d, re) {
+            return Array.prototype.find.call(d.querySelectorAll("button, [role=button]"), function(b) {
+                return re.test(ugfMeetWords(b)) || re.test(b.getAttribute("aria-label") || "");
+            }) || null;
+        };
+        const state = async function(q) {
+            const out = { audio: "", video: "" };
+            for (const k of ["audio", "video"]) {
+                if (q[k]) {
+                    try {
+                        out[k] = (await navigator.permissions.query({ name: k === "audio" ? "microphone" : "camera" })).state;
+                    } catch (e) {}
+                }
+            }
+            return out;
+        };
+        // as Meet did: the browser is asked at once. Google's own button does it; where the browser draws that button itself (Chrome's
+        // <usermedia>, which only a real click works), Gplex asks, and Google's page hears of the answer
+        const request = async function(d, q) {
+            if (later.has(d)) {
+                return;
+            }
+            later.add(d);
+            const st = await state(q);
+            denied = { audio: q.audio && st.audio === "denied", video: q.video && st.video === "denied" };
+            if (denied.audio || denied.video || q.blocked) {
+                if (!denied.audio && !denied.video) {
+                    denied = { audio: q.audio, video: q.video };
+                }
+                sync();
+                return;
+            }
+            if (q.clicked) {
+                return;
+            }
+            const g = button(d, /^(use|allow) (microphone|camera)/i);
+            if (g) {
+                ugfDvPress(g);
+                return;
+            }
+            try {
+                const s = await navigator.mediaDevices.getUserMedia({ audio: q.audio, video: q.video });
+                s.getTracks().forEach(function(t) {
+                    t.stop();
+                });
+                say("the browser allows " + (q.audio && q.video ? "the camera and the microphone" : q.video ? "the camera" : "the microphone"));
+                await ugfDvSleep(1500);
+                if (d.isConnected && seen(d)) {
+                    leave(d);
+                    await ugfDvSleep(500);
+                }
+                turnOn(q);
+            } catch (e) {
+                say("the browser does not allow it (" + e.name + ")");
+                if (/NotAllowed|Security/.test(e.name)) {
+                    denied = { audio: q.audio, video: q.video };
+                    sync();
+                } else {
+                    leave(d);
+                }
+            }
+        };
+        const leave = function(d) {
+            const b = button(d, /^(continue without|not now|dismiss|got it|close( dialog)?$)/i);
+            if (b) {
+                ugfDvPress(b);
+            } else {
+                closed.add(d);
+            }
+            setTimeout(sync, 60);
+            setTimeout(sync, 500);
+        };
+        const what = function(q, and) {
+            return q.audio && q.video ? "camera " + (and || "and") + " microphone" : q.video ? "camera" : "microphone";
+        };
+        const blockedIcon = function(q, white) {
+            return '<img class="bl" src="' + I[(q.video ? "blkcam" : "blkmic") + (white ? "w" : "")] + '" alt="blocked">';
+        };
+        const question = function(q) {
+            const no = denied.audio || denied.video || q.blocked;
+            const w = what(q);
+            if (q.why) {
+                // the browser may, and still there is no picture: said, with what to do (Google says nothing in one of these)
+                const mac = /Mac/.test(navigator.platform || "");
+                const win = /Win/.test(navigator.platform || "");
+                const c = q.video ? "camera" : "microphone";
+                const C = c.charAt(0).toUpperCase() + c.slice(1);
+                return { cls: "perm no", foot: ["Dismiss"], head: q.why === "none" ? "No " + c + " found" : q.why === "busy" ? C + " unavailable" : C + " is blocked", body: "<p>" + (q.why === "none" ? "Check that your " + c + " is plugged in, then refresh this page."
+                    : q.why === "busy" ? "Close other apps that might be using your " + c + ", then try again."
+                    : "Your computer isn't letting this browser use your " + c + ". " + (mac ? "Open System Settings, then Privacy &amp; Security, then " + C + ". Turn on your browser there and restart it."
+                        : win ? "Open Settings, then Privacy, then " + C + ". Allow apps to use it and restart your browser." : "Check your computer's privacy settings and restart your browser.")) + "</p>" };
+            }
+            return no ? { cls: "perm no", head: w.charAt(0).toUpperCase() + w.slice(1) + (q.audio && q.video ? " are blocked" : " is blocked"),
+                body: "<p>" + app + " requires access to your " + w + ". Click the " + (q.video ? "camera" : "microphone") + " blocked icon " + blockedIcon(q) + " in your browser's address bar.</p>", foot: ["Dismiss"] }
+                : { cls: "perm", head: m ? "Allow Meet to use your " + w : "Allow Hangouts to use your " + w, body: "<p>" + (m ? "Meet needs access to your " + w + " so that other participants can " +
+                    (q.audio && q.video ? "see and hear you" : q.video ? "see you" : "hear you") + ". Meet will ask you to confirm this decision on each browser and computer you use."
+                    : "Hangouts video calls need to use your computer's " + w + ". At the top of the window, click <b>Allow</b>.") + "</p>", foot: ["Dismiss"] };
+        };
+        // any other box: Google's words and controls
+        const other = function(items) {
+            const out = { cls: "any", head: "", body: "", foot: [] };
+            let end = items.length;
+            while (end && items[end - 1].t === "button") {
+                end--;
+            }
+            const h = items.find(function(x) {
+                return x.t === "head";
+            }) || items.find(function(x) {
+                return x.t === "p";
+            });
+            items.forEach(function(x, i) {
+                const at = ' data-i="' + i + '"' + (x.off ? " disabled" : "");
+                if (x === h) {
+                    out.head = x.text;
+                } else if (x.t === "head") {
+                    out.body += "<h3>" + esc(x.text) + "</h3>";
+                } else if (x.t === "p") {
+                    out.body += "<p>" + esc(x.text) + "</p>";
+                } else if (x.t === "check" || x.t === "radio") {
+                    out.body += '<label><input type="' + (x.t === "check" ? "checkbox" : "radio") + '"' + at + (x.on ? " checked" : "") + "> " + esc(x.name) + "</label>";
+                } else if (x.t === "text") {
+                    out.body += '<input type="text" class="tx"' + at + ' placeholder="' + esc(x.name) + '" value="' + esc(x.value) + '">';
+                } else if (x.t === "link") {
+                    out.body += '<a href="' + esc(x.href) + '" target="_blank" rel="noopener">' + esc(x.name) + "</a> ";
+                } else if (x.t === "button" || x.t === "tab") {
+                    if (/^(close( dialog)?|back)$/i.test(x.name || x.says)) {
+                        out.x = i;
+                    } else if (i >= end) {
+                        out.foot.push([x.name || x.says, i, x.off]);
+                    } else if (x.name || x.says) {
+                        out.body += '<button type="button" class="in"' + at + ">" + esc(x.name || x.says) + "</button> ";
+                    }
+                }
+            });
+            return out;
+        };
+        const put = function(d, q) {
+            const items = q ? [] : ugfMirRead(d);
+            if (!q && (!items.length || items.some(function(x) {
+                return x.t === "list";
+            }))) {
+                return false;
+            }
+            const c = q ? question(q) : other(items);
+            const f = c.foot.map(function(b, i) {
+                const n = c.foot.length;
+                // (Material had its main button last, Google+ first)
+                return q ? '<button type="button" class="b1" data-k="dismiss">' + b + "</button>" : '<button type="button" class="' + (m || era === "c15" || n === 1 || i === n - 1 ? "b1" : "b2") + '" data-i="' + b[1] + '"' + (b[2] ? " disabled" : "") + ">" + esc(b[0]) + "</button>";
+            });
+            const h = '<div class="dg" role="dialog" aria-modal="true" aria-label="' + esc(c.head) + '"><div class="dh"><h2>' + esc(c.head) + "</h2>" + (c.x === undefined ? "" : '<button type="button" class="dx" data-i="' + c.x + '" title="Close" aria-label="Close">' + ugfMeetCallIcon("close", m ? 24 : 18, era) + "</button>") +
+                '</div><div class="db">' + c.body + "</div>" + (f.length ? '<div class="df">' + (m || era === "c15" ? f : f.reverse()).join("") + "</div>" : "") + "</div>";
+            if (now && now.d === d && now.sig === h) {
+                now.items = items;
+                return true;
+            }
+            const typing = now && now.d === d && now.el.contains(document.activeElement) && document.activeElement.matches("input[type=text]") ? document.activeElement.getAttribute("data-i") : null;
+            if (typing !== null && now.sig.replace(/ value="[^"]*"/g, "").replace(/ disabled/g, "") === h.replace(/ value="[^"]*"/g, "").replace(/ disabled/g, "")) {
+                // (only what was typed, or a button come alive: the field stays as it is)
+                now.items = items;
+                now.el.querySelectorAll("button[data-i]").forEach(function(b) {
+                    b.disabled = !!(items[+b.getAttribute("data-i")] || {}).off;
+                });
+                return true;
+            }
+            const el = document.createElement("div");
+            el.className = "scr " + c.cls;
+            el.innerHTML = ugfTT(h);
+            const fresh = !now || now.d !== d;
+            if (now) {
+                now.el.remove();
+            }
+            box.appendChild(el);
+            now = { d: d, sig: h, items: items, el: el };
+            if (fresh) {
+                say("Google's box \"" + (c.head || "").slice(0, 60) + "\" drawn as the period's");
+                (el.querySelector("input[type=text], .df .b1, button") || el).focus({ preventScroll: true });
+            }
+            return true;
+        };
+        // what of Google's goes out of sight: the box with its veil, or the box alone when the rest of the page is in there too
+        const hide = function(d) {
+            const top = ugfMeetTop(d);
+            if (!top.hasAttribute("ugf-mcd")) {
+                top.setAttribute("ugf-mcd", "1");
+            }
+        };
+        const boxes = function() {
+            return Array.prototype.filter.call(document.querySelectorAll("[role=dialog], [role=alertdialog]"), function(d) {
+                return !d.closest("#ugf-mc, #ugf-mca, #ugf-meet, [ugf-mcx]") && seen(d) && !d.querySelector("[role=dialog]") &&
+                    // those the call's own panels work
+                    !d.matches("[jsname=DkF5Cf]") && !d.querySelector("[jsname=DkF5Cf], [data-device-type], [jsname=nV0Ddb], iframe, video, canvas, [role=listbox], [role=tab]") && !ugfMeetPromo(d);
+            });
+        };
+        // the words over the preview (and in the call) once the question was put away
+        const over = function() {
+            let at = null;
+            const b = Array.prototype.find.call(document.querySelectorAll("button, usermedia"), function(x) {
+                return !x.closest("[role=dialog], #ugf-mc, #ugf-mca") && seen(x) && (x.tagName === "USERMEDIA" || /^allow (microphone|camera)/i.test(ugfMeetWords(x)));
+            });
+            const pv = ugfMeetCallPreview();
+            if (b) {
+                const a = b.closest("[role=alert]") || b.parentElement;
+                a.setAttribute("ugf-mch", "1");
+                a.setAttribute("ugf-mcw", "1");
+                at = pv && pv.contains(b) ? pv : document.querySelector("main") || a;
+            }
+            let el = box.querySelector(".ov");
+            if (!at || now) {
+                if (el) {
+                    el.remove();
+                }
+                return;
+            }
+            const r = at.getBoundingClientRect();
+            const q = { audio: denied.audio, video: denied.video };
+            // (the round buttons stand in the lower part of the card of 2017 and 2018; Google+'s preview is a small one)
+            const low = era === "m17" || era === "m18" ? 88 : 0;
+            const small = r.width < 340;
+            const t = q.audio || q.video ? "<b>Your " + what(q) + (q.audio && q.video ? " are" : " is") + " blocked</b><br>" + app + " requires access to your " + what(q) + ". Click the " + (q.video ? "camera" : "microphone") + " blocked icon " + blockedIcon(q, true) + " in your browser's address bar and then refresh." : "Camera is off";
+            const say1 = small ? t.replace(/<br>.*/, "") : t;
+            const css = "left:" + r.left.toFixed() + "px;top:" + r.top.toFixed() + "px;width:" + r.width.toFixed() + "px;height:" + (r.height - low).toFixed() + "px" + (small || low ? ";font-size:" + (small ? "13px" : "14px") + ";line-height:18px" : "");
+            if (!el) {
+                el = document.createElement("div");
+                el.className = "ov";
+                box.appendChild(el);
+            }
+            if (el.getAttribute("style") !== css) {
+                el.setAttribute("style", css);
+            }
+            if (el.getAttribute("t") !== say1) {
+                el.setAttribute("t", say1);
+                el.innerHTML = ugfTT("<span>" + say1 + "</span>");
+            }
+        };
+        // ---- the camera and the microphone themselves
+        let asked = false;             // the browser was asked in this meeting
+        let own = null;                // { d, q }: a box of Gplex's own, with none of Google's behind it
+        let click = null;              // Google's "Click Allow", waiting for the browser's answer
+        let since = 0;
+        let gone = false;
+        const label = function(k) {
+            const e = ugfMeetCallEl(k);
+            return e ? e.getAttribute("aria-label") || "" : "";
+        };
+        const bad = function(k) {
+            return /permission|blocked|problem/i.test(label(k));
+        };
+        const isOff = function(k) {
+            const e = ugfMeetCallEl(k);
+            return !!e && (e.getAttribute("data-is-muted") === "true" || bad(k));
+        };
+        const mine = function(q) {
+            own = q ? { d: document.createElement("div"), q: q } : null;
+            sync();
+        };
+        const why = function(name, st) {
+            return /NotFound|Overconstrained/.test(name) ? "none" : /NotReadable|Abort|TrackStart/.test(name) ? "busy" : st === "granted" ? "os" : "";
+        };
+        // the browser asked by Gplex; true: allowed
+        const probe = async function(q) {
+            try {
+                const s = await navigator.mediaDevices.getUserMedia({ audio: q.audio, video: q.video });
+                s.getTracks().forEach(function(t) {
+                    t.stop();
+                });
+                return true;
+            } catch (e) {
+                const st = await state(q);
+                const w = why(e.name, q.video ? st.video : st.audio);
+                say("no " + what(q, "or") + " (" + e.name + ", " + (st.video || st.audio) + ")");
+                if (gone) {
+                    return false;
+                }
+                if (!w) {
+                    denied = { audio: q.audio, video: q.video };
+                }
+                mine({ audio: q.audio, video: q.video, why: w });
+                return false;
+            }
+        };
+        // allowed just now: on, as they were in Meet and Hangouts from the start (Google's 2026 page can leave them off)
+        const turnOn = async function(q, check) {
+            if (check) {
+                const st = await state(q);
+                if (q.audio && st.audio !== "granted" || q.video && st.video !== "granted") {
+                    return;
+                }
+            }
+            denied = { audio: false, video: false };
+            for (const k of ["cam", "mic"]) {
+                if (!gone && q[k === "cam" ? "video" : "audio"] && isOff(k) && !hand[k]) {
+                    ugfDvPress(ugfMeetCallEl(k));
+                    await ugfDvSleep(900);
+                }
+            }
+            sync();
+        };
+        // a meeting Google opens without asking (it remembers an earlier "continue without"): old Meet asked in every one
+        const first = function() {
+            if (asked || now || !(bad("cam") || bad("mic")) || !ugfMeetCallAt()) {
+                since = 0;
+                return;
+            }
+            if (!since) {
+                since = Date.now();
+                setTimeout(sync, 1600);
+            }
+            if (Date.now() - since < 1500) {
+                return;
+            }
+            asked = true;
+            const q = { audio: bad("mic"), video: bad("cam") };
+            state(q).then(async function(st) {
+                // (a computer without a camera is asked for its microphone only)
+                const has = (await navigator.mediaDevices.enumerateDevices().catch(function() {
+                    return [];
+                })).map(function(x) {
+                    return x.kind;
+                });
+                if (has.length) {
+                    q.audio = q.audio && has.indexOf("audioinput") >= 0;
+                    q.video = q.video && has.indexOf("videoinput") >= 0;
+                }
+                if (st.audio !== "prompt" && st.video !== "prompt" || !q.audio && !q.video) {
+                    return;
+                }
+                if (gone || now || q.audio && st.audio === "denied" || q.video && st.video === "denied") {
+                    return;
+                }
+                mine(q);
+                if (await probe(q) && !gone) {
+                    say("the browser allows the " + what(q));
+                    mine(null);
+                    await ugfDvSleep(500);
+                    turnOn(q);
+                }
+            });
+        };
+        // the user pressed one of them: when it stays off and Google says nothing, the reason is found out and said
+        const hand = {};
+        ugfMeetAsk.pressed = function(k) {
+            const was = isOff(k);
+            hand[k] = Date.now();
+            asked = true;
+            if (!was) {
+                return;
+            }
+            const at = hand[k];
+            setTimeout(async function() {
+                if (gone || now || hand[k] !== at || !isOff(k)) {
+                    return;
+                }
+                const q = { audio: k === "mic", video: k === "cam" };
+                if (await probe(q) && !gone && isOff(k) && hand[k] === at) {
+                    ugfDvPress(ugfMeetCallEl(k));
+                }
+            }, 1800);
+        };
+        const sync = function() {
+            if (!document.body) {
+                return;
+            }
+            if (!box.isConnected) {
+                (document.head || html).appendChild(style);
+                document.body.appendChild(box);
+            }
+            // (a panel of the call has one of Google's boxes open out of sight, and shows it itself)
+            const busy = html.hasAttribute("gplex-mcq") || !!document.querySelector("#ugf-mc > .scr");
+            const all = boxes().filter(function(x) {
+                return !busy || !!media(x);   // (the camera question goes before everything)
+            });
+            all.filter(function(d) {
+                return closed.has(d);
+            }).forEach(hide);
+            const d = all.filter(function(x) {
+                return !closed.has(x);
+            }).pop();
+            const q = d ? media(d) : null;
+            let ok = false;
+            if (q) {
+                own = null;
+            }
+            const over1 = !!own && !q;   // (Gplex's own box goes before the cards of the call)
+            try {
+                ok = !over1 && !!d && put(d, q);
+            } catch (e) {
+                say(e + ", this box is left as Google's");
+            }
+            if (ok) {
+                hide(d);
+                if (q) {
+                    asked = true;
+                    if (q.clicked && !click) {
+                        click = { q: q, d: d };
+                    }
+                    request(d, q);
+                }
+            } else if (over1) {
+                put(own.d, own.q);
+            } else if (now) {
+                now.el.remove();
+                now = null;
+            }
+            // (Firefox: Google's box goes once Allow was pressed)
+            if (click && d !== click.d && !closed.has(click.d)) {
+                const was = click.q;
+                click = null;
+                setTimeout(function() {
+                    turnOn(was, true);
+                }, 1800);
+            }
+            first();
+            over();
+        };
+        box.addEventListener("click", function(ev) {
+            const b = ev.target.closest("button");
+            if (!b || !now) {
+                return;
+            }
+            ev.stopPropagation();
+            if (b.getAttribute("data-k") === "dismiss") {
+                if (own && now.d === own.d) {
+                    mine(null);
+                    return;
+                }
+                click = null;
+                leave(now.d);
+                return;
+            }
+            const x = now.items[+b.getAttribute("data-i")];
+            if (x) {
+                ugfMirPress(x.el);
+            }
+            [80, 400, 1200].forEach(function(t) {
+                setTimeout(sync, t);
+            });
+        });
+        box.addEventListener("change", function(ev) {
+            const x = now && now.items[+ev.target.getAttribute("data-i")];
+            if (x && ev.target.type !== "text") {
+                ugfMirPress(x.el);
+                setTimeout(sync, 200);
+            }
+        });
+        box.addEventListener("input", function(ev) {
+            const x = now && now.items[+ev.target.getAttribute("data-i")];
+            if (x && ev.target.type === "text") {
+                const f = ev.target;
+                ugfMirType(x.el, f.value);
+                f.focus({ preventScroll: true });
+            }
+        });
+        // Google keeps the keyboard inside its own box, and has keys of its own (D, E, spacebar)
+        const onFocus = function(ev) {
+            if (now && box.contains(ev.target)) {
+                ev.stopImmediatePropagation();
+            }
+        };
+        const onKey = function(ev) {
+            if (!now || !box.contains(ev.target)) {
+                return;
+            }
+            ev.stopPropagation();
+            if (ev.type === "keydown" && ev.key === "Escape") {
+                const x = box.querySelector(".dx, [data-k=dismiss]");
+                if (x) {
+                    x.click();
+                }
+            }
+        };
+        window.addEventListener("focusin", onFocus, true);
+        ["keydown", "keypress", "keyup"].forEach(function(t) {
+            box.addEventListener(t, onKey);
+        });
+        const mo = new MutationObserver(function(list) {
+            if (list.some(function(r) {
+                return !box.contains(r.target);
+            })) {
+                sync();
+            }
+        });
+        const watch = function() {
+            if (document.body) {
+                sync();
+                mo.observe(document.body, { childList: true, subtree: true });
+            } else {
+                setTimeout(watch, 30);
+            }
+        };
+        watch();
+        return { sync: sync, open: function() {
+            return !!now;
+        }, undo: function() {
+            gone = true;
+            ugfMeetAsk.pressed = null;
+            mo.disconnect();
+            window.removeEventListener("focusin", onFocus, true);
+            box.remove();
+            style.remove();
+            document.querySelectorAll("[ugf-mcd], [ugf-mcw]").forEach(function(e) {
+                e.removeAttribute("ugf-mcd");
+                if (e.hasAttribute("ugf-mcw")) {
+                    e.removeAttribute("ugf-mcw");
+                    e.removeAttribute("ugf-mch");
+                }
+            });
+        } };
+    }
+    // the largest box round a dialog that holds nothing else of the page
+    function ugfMeetTop(d) {
+        let top = d;
+        while (top.parentElement && top.parentElement !== document.body && !top.parentElement.querySelector("main, [jsname=GMMjCf], c-wiz")) {
+            top = top.parentElement;
+        }
+        return top;
+    }
+    // the tab: the years' own icon and name (Google+ of 2011 and of 2013, Hangouts of 2015, Meet's bubble of 2017 to 2020)
+    function ugfMeetTab(era) {
+        const I = ugfMeetCallArt();
+        const A = ugfMeetArt();
+        const fav = era === "c11" || era === "c12" ? I.fav11 : era === "c13" || era === "c14" ? I.fav14 : era === "c15" ? A.hangouts : A.fav;
+        if (ugfMeetStart.fav !== fav) {
+            ugfMeetStart.fav = fav;
+            ugfApplyFavicon(fav, true);
+            ugfKeepFavicon(function() {
+                return ugfMeetStart.fav || "";
+            });
+        }
+        const t = era === "c11" ? "Google+ Hangouts" : era === "c12" || era === "c13" || era === "c14" ? "Google+ Hangouts" : era === "c15" ? "Google Hangouts" : "";
+        if (t && document.title !== t) {
+            document.title = t;
+        }
+    }
+    function ugfMeetAskCss(era) {
+        const S = "#ugf-mca";
+        const m = era.charAt(0) === "m";
+        const m19 = era === "m19";
+        const F = m || era === "c15" ? "Roboto, Arial, sans-serif" : "Arial, Helvetica, sans-serif";
+        const GS = '"Google Sans", "Product Sans", Roboto, Arial, sans-serif';
+        const T = era === "c15" ? "#0f9d58" : "#00796b";
+        const base = `[ugf-mcd] { opacity: 0 !important; pointer-events: none !important; }
+[ugf-mcw] { visibility: hidden !important; } [ugf-mcw] * { visibility: hidden !important; }
+${S} { visibility: visible !important; font: 13px ${F}; color: #333; } ${S} *, ${S} { box-sizing: border-box; }
+${S} button { font: inherit; background: none; border: 0; margin: 0; cursor: pointer; outline: 0; } ${S} button[disabled] { opacity: .5; cursor: default; }
+${S} .scr { position: fixed; inset: 0; z-index: 2147483200; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.6); }
+${S} .dg { background: #fff; display: flex; flex-direction: column; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); } ${S} .dh { display: flex; align-items: flex-start; } ${S} .dh h2 { flex: 1; margin: 0; } ${S} .db { overflow: auto; } ${S} p { margin: 0 0 12px; } ${S} p:last-child { margin: 0; }
+${S} .db label { display: flex; align-items: center; margin: 10px 0; cursor: pointer; } ${S} .db label input { margin: 0 12px 0 0; } ${S} h3 { margin: 16px 0 6px; font: 500 14px/20px ${F}; } ${S} .bl { width: 20px; height: 20px; vertical-align: -5px; } ${S} .dx { display: flex; padding: 0; } ${S} .dx svg { fill: currentColor; display: block; }
+${S} .ov { position: fixed; z-index: 5; display: flex; align-items: center; justify-content: center; text-align: center; pointer-events: none; color: #fff; font: ${m19 ? "18px/24px" : "16px/22px"} ${F}; } ${S} .ov span { max-width: 74%; } ${S} .ov b { font-weight: 400; }
+`;
+        if (m || era === "c15") {
+            return base + `${S} .dg { width: ${m19 ? 640 : 560}px; min-height: ${m19 ? 200 : 180}px; border-radius: ${m19 ? 8 : 2}px; box-shadow: 0 11px 15px -7px rgba(0,0,0,.2), 0 24px 38px 3px rgba(0,0,0,.14), 0 9px 46px 8px rgba(0,0,0,.12); padding: 0 24px; } ${S} .perm .dg { min-height: ${m19 ? 258 : 210}px; } ${S} .perm.no .dg { min-height: 200px; }
+${S} .dh { padding-top: ${m19 ? 20 : 24}px; } ${S} .dh h2 { font: ${m19 ? "24px/32px " + GS : "500 20px/28px " + F}; color: #202124; } ${S} .dx { width: 32px; height: 32px; align-items: center; justify-content: center; margin-right: -8px; color: #5f6368; }
+${S} .db { flex: 1; padding-top: ${m19 ? 24 : 16}px; font: ${m19 ? "16px/24px" : "14px/22px"} ${F}; color: ${m19 ? "#757575" : "rgba(0,0,0,.6)"}; } ${S} a, ${S} .in { color: ${T}; text-decoration: none; padding: 0; font-weight: 500; } ${S} .in { margin: 8px 16px 8px 0; }
+${S} .tx { display: block; width: 100%; margin: 12px 0; padding: 8px 0; border: 0; border-bottom: 1px solid #9e9e9e; outline: 0; font: 16px ${F}; color: #202124; background: none; } ${S} .tx:focus { border-bottom: 2px solid ${T}; margin-bottom: 11px; }
+${S} .db input[type=checkbox], ${S} .db input[type=radio] { width: 18px; height: 18px; accent-color: ${T}; }
+${S} .df { display: flex; flex-wrap: wrap; justify-content: flex-end; padding: 12px 0 ${m19 ? 16 : 12}px; margin-right: -8px; } ${S} .b1 { min-width: 64px; height: 36px; padding: 0 12px; margin-left: 8px; color: ${T}; border-radius: ${m19 ? 4 : 2}px; font: 500 14px ${m19 ? GS : F}; ${m19 ? "" : "text-transform: uppercase; "}letter-spacing: ${m19 ? ".2px" : "0"}; } ${S} .b1:hover, ${S} .b1:focus-visible { background: rgba(0,121,107,.08); }`;
+        }
+        return base + `${S} .scr { background: rgba(255,255,255,.75); } ${S} .dg { width: 512px; padding: 30px 42px; border: 1px solid #acacac; border-color: rgba(0,0,0,.333); box-shadow: 0 4px 16px rgba(0,0,0,.2); } ${S} .dh h2 { font: ${era === "c11" ? "bold 16px/24px" : "16px/24px"} ${F}; color: #000; } ${S} .dx { width: 22px; height: 22px; align-items: center; justify-content: center; margin: -16px -28px 0 0; color: #777; }
+${S} .db { margin-top: 14px; font: 13px/18px ${F}; color: #333; } ${S} a, ${S} .in { color: #15c; text-decoration: none; padding: 0; } ${S} .tx { display: block; width: 100%; height: 29px; margin: 10px 0; padding: 1px 8px; border: 1px solid #d9d9d9; border-top-color: #c0c0c0; outline: 0; font: 13px ${F}; } ${S} .tx:focus { border-color: #4d90fe; }
+${S} .df { display: flex; margin-top: 24px; } ${S} .b1, ${S} .b2 { height: 29px; min-width: 72px; padding: 0 10px; margin-right: 16px; border-radius: 2px; font: bold 11px ${F}; } ${S} .b1 { border: 1px solid #3079ed; background: linear-gradient(#4d90fe, #4787ed); color: #fff; } ${S} .b1:hover { border-color: #2f5bb7; background: linear-gradient(#4d90fe, #357ae8); } ${S} .b2 { border: 1px solid #dcdcdc; background: linear-gradient(#f5f5f5, #f1f1f1); color: #444; } ${S} .b2:hover { border-color: #c6c6c6; color: #222; }`;
+    }
+    // ---- (11.2) Meet: what opens inside a call (chat, people, invitations, settings, details, layout, menus), drawn as the layout's
+    // years had it. Google's own panels and dialogs are opened out of sight, read, and pressed; nothing of them is shown.
+    // Evidence: work/allprod/evidence/meetcall (A-E) and meetcall/panels (dated pictures).
+    function ugfMeetPan(era, box, who, say) {
+        const html = document.documentElement;
+        const esc = ugfEsc;
+        const m = era.charAt(0) === "m";
+        const m19 = era === "m19";
+        const c15 = era === "c15";
+        const ic = function(n, size) {
+            return ugfMeetCallIcon(n, size || 24, era);
+        };
+        const link = function() {
+            const c = document.querySelector("[jsname=DkF5Cf]");
+            const t = c ? String(c.textContent || "").trim() : "";
+            return "https://" + (/^meet\.google\.com\/\S+$/.test(t) ? t : "meet.google.com" + window.location.pathname);
+        };
+        let side = "";
+        let panel = null;
+        let pop = null;
+        let popKind = "";
+        let menu = null;
+        let shut = null;
+        let last = "";
+        let gone = false;
+        let told = false;
+        // ---- Google's side panel: which of them is there (2 chat, 1 people)
+        const NO = { chat: "2", people: "1" };
+        const gPanel = function(k) {
+            return document.querySelector('aside div[data-panel-id="' + NO[k] + '"]');
+        };
+        // (a panel looked at before stays in the page without a size)
+        const gOpen = function(k) {
+            const p = gPanel(k);
+            return !!p && p.getClientRects().length > 0 && p.offsetHeight > 40;
+        };
+        const gBtn = function(k) {
+            return ugfMeetCallEl(k);
+        };
+        const gShow = async function(k) {
+            if (!gOpen(k)) {
+                ugfDvPress(gBtn(k));
+                await ugfDvWait(function() {
+                    return gOpen(k);
+                }, 4000);
+            }
+            return gOpen(k);
+        };
+        const gHide = function() {
+            ["chat", "people"].forEach(function(k) {
+                if (gOpen(k)) {
+                    const p = gPanel(k);
+                    ugfDvPress(p.querySelector('button[aria-label="Close"]') || gBtn(k));
+                }
+            });
+        };
+        // Google's dialogs and menus stand in boxes of their own at the end of the page: out of sight while Gplex uses one
+        const quiet = function(on) {
+            html.toggleAttribute("gplex-mcq", !!on);
+        };
+        const gDialog = function(test) {
+            return Array.prototype.find.call(document.querySelectorAll("[role=dialog]"), function(d) {
+                return !d.closest("#ugf-mc") && !!d.querySelector(test);
+            }) || null;
+        };
+        const gDialogEnd = function(test) {
+            const d = gDialog(test);
+            if (d) {
+                ugfDvPress(d.querySelector('[aria-label="Close dialog"], button[aria-label="Close"]'));
+            }
+            ugfDvWait(function() {
+                return !gDialog(test);
+            }, 2500).then(function() {
+                if (!popKind) {
+                    quiet(false);
+                }
+            });
+        };
+        // ---- what Google's chat holds: each message once, with who wrote it and when
+        const words = function(root, skip) {
+            const out = [];
+            const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+            for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+                const t = String(n.nodeValue || "").replace(/\s+/g, " ").trim();
+                if (t && !n.parentElement.closest("i, svg, button, [role=tooltip], script, style" + (skip ? ", " + skip : ""))) {
+                    out.push(t);
+                }
+            }
+            return out;
+        };
+        const rich = function(e) {
+            let h = "";
+            e.childNodes.forEach(function(n) {
+                if (n.nodeType === 3) {
+                    h += esc(n.nodeValue);
+                } else if (n.nodeType === 1) {
+                    h += n.tagName === "BR" ? "<br>" : n.tagName === "A" && /^https?:/.test(n.href) ? '<a href="' + esc(n.href) + '" target="_blank" rel="noopener noreferrer">' + esc(n.textContent) + "</a>" : /^(I|SVG|STYLE|SCRIPT|BUTTON)$/i.test(n.tagName) ? "" : rich(n);
+                }
+            });
+            return h;
+        };
+        const messages = function() {
+            const root = gPanel("chat");
+            const out = [];
+            if (!root) {
+                return out;
+            }
+            root.querySelectorAll("[data-message-id]:not(button)").forEach(function(e) {
+                const text = e.querySelector("[jsname=dTKtvb]");
+                if (!text) {
+                    return;
+                }
+                let g = e.parentElement;
+                while (g && g !== root && !g.querySelector("[jsname=biJjHb]")) {
+                    g = g.parentElement;
+                }
+                const time = g && g !== root ? g.querySelector("[jsname=biJjHb]") : null;
+                const head = time ? words(g, "[data-message-id], [jsname=biJjHb]")[0] || "" : "";
+                const face = time ? Array.prototype.find.call(g.querySelectorAll("img"), function(i) {
+                    return !i.closest("[data-message-id]");
+                }) : null;
+                out.push({ id: e.getAttribute("data-message-id"), html: rich(text), who: /^you$/i.test(head) ? "" : head, time: time ? String(time.textContent || "").trim() : "", face: face ? face.src : "" });
+            });
+            return out;
+        };
+        const put = function(field, text) {
+            const proto = field.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+            Object.getOwnPropertyDescriptor(proto, "value").set.call(field, text);
+            field.dispatchEvent(new Event("input", { bubbles: true }));
+        };
+        const send = async function(text) {
+            const p = gPanel("chat");
+            const f = p && p.querySelector("textarea");
+            if (!f) {
+                return false;
+            }
+            put(f, text);
+            const b = await ugfDvWait(function() {
+                const x = p.querySelector("button[jsname=SoqoBf]") || Array.prototype.find.call(p.querySelectorAll("button"), function(y) {
+                    return ugfMeetIconWords(y) === "send";
+                });
+                return x && !x.disabled && x.getAttribute("aria-disabled") !== "true" ? x : null;
+            }, 2500);
+            if (!b) {
+                console.log("[Gplex] Meet: Google's chat does not take the message (its send button stays off)");
+                return false;
+            }
+            ugfDvPress(b);
+            return true;
+        };
+        // ---- who is here: by the pictures on the stage, and by Google's list when it is open
+        // (a picture on the stage says other things too, "Raising your hand": the name is what its menu is of, else its last words)
+        const nameOf = function(e) {
+            const b = e.querySelector('button[aria-label^="More options for "]');
+            const t = b ? b.getAttribute("aria-label").slice(17) : "";
+            const all = t ? [] : words(e).filter(function(w) {
+                return !/[.!?]$/.test(w);
+            });
+            return t || all[all.length - 1] || "";
+        };
+        const seen = {};
+        const events = [];
+        const people = function() {
+            const out = [];
+            const have = {};
+            const add = function(id, name, el) {
+                if (id && name && !have[id]) {
+                    have[id] = { id: id, name: name, el: el };
+                    out.push(have[id]);
+                }
+            };
+            const list = gPanel("people");
+            if (list) {
+                list.querySelectorAll("[role=listitem][data-participant-id]").forEach(function(e) {
+                    add(e.getAttribute("data-participant-id"), e.getAttribute("aria-label") || "", e);
+                    const h = have[e.getAttribute("data-participant-id")];
+                    if (h) {
+                        const all = words(e).join(" ");
+                        const i = Array.prototype.find.call(e.querySelectorAll("img"), function(x) {
+                            return /^https?:/.test(x.src);
+                        });
+                        h.you = /\(you\)/i.test(all);
+                        h.host = /\bhost\b/i.test(all);
+                        h.face = i ? i.src : "";
+                        const own = ugfMeetCallEl("mic");
+                        h.off = h.you ? !own || own.getAttribute("data-is-muted") === "true" : Array.prototype.some.call(e.querySelectorAll("i, [role=img]"), function(x) {
+                            return x.getClientRects().length > 0 && /^mic_off$|microphone is off/i.test((x.tagName === "I" ? x.textContent : x.getAttribute("aria-label") || "").trim());
+                        });
+                    }
+                });
+            }
+            document.querySelectorAll("main [data-participant-id]").forEach(function(e) {
+                const n = nameOf(e);
+                add(e.getAttribute("data-participant-id"), n, null);
+            });
+            return out;
+        };
+        const video = function(id) {
+            const t = Array.prototype.find.call(document.querySelectorAll("main [data-participant-id]"), function(e) {
+                return e.getAttribute("data-participant-id") === id;
+            });
+            return t ? Array.prototype.find.call(t.querySelectorAll("video"), function(v) {
+                return v.srcObject && v.videoWidth > 0 && getComputedStyle(v).display !== "none";
+            }) || null : null;
+        };
+        // (joined and left, as the chat of 2011 wrote them)
+        const watch = function() {
+            const now = {};
+            document.querySelectorAll("main [data-participant-id]").forEach(function(e) {
+                const n = nameOf(e);
+                if (n) {
+                    now[e.getAttribute("data-participant-id")] = n;
+                }
+            });
+            const after = messages().length;
+            Object.keys(now).forEach(function(id) {
+                if (!seen[id]) {
+                    events.push({ after: after, text: now[id] + " joined group chat." });
+                }
+                seen[id] = now[id];
+            });
+            if (Object.keys(now).length) {
+                Object.keys(seen).forEach(function(id) {
+                    if (!now[id]) {
+                        events.push({ after: after, text: seen[id] + " left group chat." });
+                        delete seen[id];
+                    }
+                });
+            }
+        };
+        const letter = function(name, size) {
+            const L = ["#db4437", "#0f9d58", "#4285f4", "#f4b400", "#689f38", "#ef6c00", "#5c6bc0", "#00897b"];
+            let n = 0;
+            for (let i = 0; i < name.length; i++) {
+                n += name.charCodeAt(i);
+            }
+            return '<span class="lt" style="background:' + L[n % L.length] + ";width:" + size + "px;height:" + size + "px;line-height:" + size + "px;font-size:" + Math.round(size * .52) + 'px">' + esc(name.charAt(0).toUpperCase()) + "</span>";
+        };
+        const face = function(src, name, size) {
+            return src ? '<img class="fc" src="' + esc(src) + '" alt="" width="' + size + '" height="' + size + '">' : letter(name || "?", size);
+        };
+        // ---- the side panel
+        const draftOf = { chat: "" };
+        const sidePanel = function(k) {
+            if (panel) {
+                panel.remove();
+                panel = null;
+            }
+            last = "";
+            side = k;
+            if (!k) {
+                return;
+            }
+            panel = document.createElement("div");
+            panel.className = "pn " + k;
+            const area = '<textarea class="ta" rows="1" maxlength="4000" aria-label="Chat"' + (m ? ' placeholder="Send a message to everyone"' : "") + "></textarea>";
+            if (m) {
+                const tab = function(t, on, off, w) {
+                    return '<button type="button" class="pt ' + t + (k === t ? " on" : "") + '" data-tb="' + t + '">' + ic(m19 && k === t ? on : off) + "<span>" + w + "</span></button>";
+                };
+                panel.innerHTML = ugfTT((m19 ? '<div class="pnh"><span class="nm"></span><button type="button" class="px" data-pn="close" title="Close" aria-label="Close">' + ic("close") + "</button></div>"
+                    : '<button type="button" class="bk" data-pn="close" title="Hide" aria-label="Hide">' + ic("chevron_right", 20) + "</button>") + '<div class="ptabs">' + tab("people", "people_fill", era === "m17" ? "person" : "people", 'People (<b class="n"></b>)') + tab("chat", "chat_fill", "chat", "Chat") + "</div>" +
+                    (k === "people" ? (era === "m17" ? "" : '<button type="button" class="padd" data-pn="invite">' + ic("person_add") + "<span>Add people</span></button>") + '<div class="pl"></div>'
+                        : '<div class="ms"></div><div class="ft">' + area + '<button type="button" class="sd" data-pn="send" title="Send" aria-label="Send" disabled>' + ic("send") + "</button></div>"));
+            } else {
+                panel.innerHTML = ugfTT('<div class="ph"><span>' + (era === "c11" || c15 ? "Chat" : "Group chat") + '</span><button type="button" class="px" data-pn="close" title="Close" aria-label="Close">' + ic("close", 16) + '</button></div><div class="ms"></div><div class="ft">' + area + "</div>");
+            }
+            box.appendChild(panel);
+            const ta = panel.querySelector(".ta");
+            if (ta) {
+                ta.value = draftOf.chat;
+                ta.focus({ preventScroll: true });
+            }
+        };
+        const drawChat = function() {
+            const list = messages();
+            const now = JSON.stringify([list, events.length]);
+            const ms = panel.querySelector(".ms");
+            if (now === last || !ms) {
+                return;
+            }
+            last = now;
+            const low = ms.scrollHeight - ms.scrollTop - ms.clientHeight < 40;
+            let h = "";
+            if (m) {
+                let prev = null;
+                list.forEach(function(x) {
+                    if (!prev || prev.who !== x.who || prev.time !== x.time) {
+                        h += '<div class="mh"><b>' + esc(x.who || "You") + "</b><span>" + esc(x.time) + "</span></div>";
+                    }
+                    h += '<div class="mt">' + x.html + "</div>";
+                    prev = x;
+                });
+            } else {
+                const at = function(i) {
+                    events.forEach(function(e) {
+                        if (e.after === i) {
+                            h += '<div class="sy">' + esc(e.text) + "</div>";
+                        }
+                    });
+                };
+                at(0);
+                let prev = null;
+                list.forEach(function(x, i) {
+                    const same = prev && prev.who === x.who && prev.time === x.time;
+                    if (era !== "c11") {
+                        h += (same ? '<div class="mt same"><div>' : '<div class="mt">' + face(x.who ? x.face : who.photo, x.who || who.name || "me", 28) + '<div><div class="mw"><b' + (x.who ? "" : ' class="me"') + ">" + esc(x.who || "me") + "</b><span>" + esc(x.time) + "</span></div>") + x.html + "</div></div>";
+                        prev = x;
+                        at(i + 1);
+                        return;
+                    }
+                    h += '<div class="mt' + (same ? " same" : "") + '">' + (same ? "" : face(x.who ? x.face : who.photo, x.who || who.name || "me", 24)) + "<div>" + (same ? "" : "<b>" + esc(x.who || "me") + ":</b> ") + x.html + "</div></div>";
+                    prev = x;
+                    at(i + 1);
+                });
+                const end = list[list.length - 1];
+                if (era === "c11" && end && end.time && !/^now$/i.test(end.time)) {
+                    h += '<div class="sy">Sent at ' + esc(end.time) + " on " + ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][new Date().getDay()] + "</div>";
+                }
+            }
+            ms.innerHTML = ugfTT(h);
+            if (low || list.length && !list[list.length - 1].who) {
+                ms.scrollTop = ms.scrollHeight;
+            }
+        };
+        let opened = "";
+        const drawPeople = function() {
+            const list = people();
+            const now = JSON.stringify(list.map(function(p) {
+                return [p.id, p.name, p.you, p.host, p.off, p.face, !!video(p.id)];
+            }).concat([opened]));
+            const pl = panel.querySelector(".pl");
+            if (now === last || !pl) {
+                return;
+            }
+            last = now;
+            const host = list.some(function(p) {
+                return p.you && p.host;
+            });
+            pl.innerHTML = ugfTT(list.map(function(p, i) {
+                const on = p.id === opened;
+                const act = function(a, icon, t, off) {
+                    return '<button type="button" data-pn="act" data-a="' + a + '" data-id="' + esc(p.id) + '" title="' + t + '" aria-label="' + t + '"' + (off ? " disabled" : "") + ">" + ic(icon) + "</button>";
+                };
+                return '<div class="pr1' + (on ? " on" : "") + '" data-pn="row" data-id="' + esc(p.id) + '"><span class="th">' + face(p.face, p.name, 36) + (p.off ? '<span class="mo">' + ic("mic_off", 16) + "</span>" : '<span class="dt"><i></i><i></i><i></i></span>') + '</span><span class="pnm">' + esc(p.name) + (p.you ? " (You)" : "") +
+                    '</span><span class="ex">' + ic(on ? "expand_less" : "expand_more") + "</span></div>" + (on ? '<div class="pa">' + act("pin", "pin", "Pin to screen") + (p.you ? "" : act("mute", p.off ? "mic_off" : "mic", "Mute", p.off) + act("remove", "remove", "Remove from the call", !host)) + "</div>" : "");
+            }).join(""));
+            list.forEach(function(p, i) {
+                const v = video(p.id);
+                if (v) {
+                    const w = document.createElement("video");
+                    w.muted = true;
+                    w.autoplay = true;
+                    w.playsInline = true;
+                    w.srcObject = v.srcObject;
+                    if (p.you) {
+                        w.style.transform = "scaleX(-1)";
+                    }
+                    const th = pl.querySelectorAll(".pr1")[i].firstChild;
+                    th.querySelector(".fc, .lt").replaceWith(w);
+                }
+            });
+        };
+        const openSide = async function(k) {
+            closePop();
+            if (side === k || !k) {
+                sidePanel("");
+                gHide();
+                return;
+            }
+            sidePanel(k);
+            const ok = await gShow(k);
+            const back = function() {
+                const t = panel && panel.querySelector(".ta");
+                if (t && side === k && !pop && !box.contains(document.activeElement)) {
+                    t.focus({ preventScroll: true });
+                }
+            };
+            back();
+            setTimeout(back, 200);
+            setTimeout(back, 600);
+            if (!ok) {
+                console.log("[Gplex] Meet: Google's " + k + " panel did not open");
+            }
+        };
+        // ---- menus: of Gplex's own items, or the ones of a menu of Google's
+        const closeMenu = function() {
+            if (menu) {
+                menu.remove();
+                menu = null;
+                box.querySelectorAll(".open").forEach(function(b) {
+                    b.classList.remove("open");
+                });
+            }
+            if (shut) {
+                const f = shut;
+                shut = null;
+                f();
+            }
+        };
+        const openMenu = function(btn, items, onShut) {
+            closeMenu();
+            shut = onShut || null;
+            menu = document.createElement("div");
+            menu.className = "mnu";
+            menu.setAttribute("role", "menu");
+            menu.innerHTML = ugfTT(items.map(function(it, i) {
+                return it && it.head ? '<div class="mhd">' + esc(it.head) + "</div>" : it ? '<button type="button" role="menuitem" class="mi1" data-i="' + i + '"' + (it.off ? " disabled" : "") + ">" + (it.icon ? ic(it.icon) : "") + "<span>" + esc(it.text) + (it.sub ? "<em>" + esc(it.sub) + "</em>" : "") + "</span></button>" : '<hr>';
+            }).join(""));
+            menu.addEventListener("click", function(ev) {
+                const b = ev.target.closest("[data-i]");
+                if (b && !b.disabled) {
+                    ev.stopPropagation();
+                    const it = items[+b.getAttribute("data-i")];
+                    shut = it.keep ? null : shut;
+                    closeMenu();
+                    it.run();
+                }
+            });
+            box.appendChild(menu);
+            btn.classList.add("open");
+            const b = btn.getBoundingClientRect();
+            const w = menu.offsetWidth;
+            const h = menu.offsetHeight;
+            const x = b.left + b.width / 2 > window.innerWidth / 2 ? (c15 ? window.innerWidth - 16 : Math.min(b.right, window.innerWidth - (m ? 16 : 4))) - w : era === "c13" || era === "c14" ? btn.closest(".side").getBoundingClientRect().right + 2 : b.left;
+            const under = c15 ? 14 : era === "c13" || era === "c14" ? b.top : b.bottom + 2;
+            menu.style.left = Math.max(4, Math.round(x)) + "px";
+            menu.style.top = Math.max(4, Math.round(under + h < window.innerHeight - 4 ? under : b.top - h - (m && btn.closest(".bar") ? 16 : 2))) + "px";
+        };
+        // More options, then the item with this icon: what Gplex's menu presses
+        const google = function(icon, w) {
+            quiet(true);
+            ugfMeetCallMenu(icon, w).then(function() {
+                setTimeout(function() {
+                    if (!popKind) {
+                        quiet(false);
+                    }
+                }, 350);
+            });
+        };
+        const full = function() {
+            if (document.fullscreenElement) {
+                document.exitFullscreen();
+            } else {
+                html.requestFullscreen().catch(function() {});
+            }
+        };
+        const captioned = function() {
+            const r = document.querySelector('[role=region][aria-label="Captions" i]');
+            return !!r && r.getClientRects().length > 0;
+        };
+        // the captions: Google writes them in a strip of its own, the period's was black, over the bar, with the speaker's picture
+        let bandText = "";
+        const capsBand = function(on) {
+            let band = box.querySelector(":scope > .caps");
+            if (!on || box.getAttribute("at") !== "call") {
+                if (band) {
+                    band.remove();
+                    bandText = "";
+                }
+                return;
+            }
+            if (!band) {
+                band = document.createElement("div");
+                band.className = "caps";
+                band.setAttribute("aria-live", "polite");
+                box.appendChild(band);
+            }
+            const r = document.querySelector('[role=region][aria-label="Captions" i]');
+            const said = [];
+            r.querySelectorAll("img").forEach(function(i) {
+                let e = i.parentElement;
+                while (e !== r && words(e).length < 2) {
+                    e = e.parentElement;
+                }
+                const w = e === r ? [] : words(e);
+                if (w.length > 1) {
+                    said.push({ face: i.src, name: w[0], text: w.slice(1).join(" ") });
+                }
+            });
+            const l = said[said.length - 1];
+            const t = l ? l.face + l.name + l.text : "";
+            if (t !== bandText) {
+                bandText = t;
+                band.innerHTML = ugfTT(l ? '<div class="cl">' + face(l.face, l.name, 40) + "<div><b>" + esc(l.name) + '</b><div class="cx"><p>' + esc(l.text) + "</p></div></div></div>" : "");
+            }
+        };
+        const captions = async function() {
+            quiet(true);
+            const b = gBtn("cc");
+            const find = function() {
+                return Array.prototype.find.call(document.querySelectorAll("button"), function(x) {
+                    return !x.closest("#ugf-mc") && /^turn o(n|ff) (live )?captions$/i.test(x.getAttribute("aria-label") || ugfMeetWords(x)) && x !== b;
+                });
+            };
+            if (!find()) {
+                ugfDvPress(b);
+            }
+            const x = await ugfDvWait(find, 2500);
+            if (x) {
+                ugfDvPress(x);
+            } else {
+                console.log("[Gplex] Meet: Google's captions switch was not found");
+            }
+            setTimeout(function() {
+                // (its little bar over the buttons is put away again)
+                if (find() && b.getAttribute("aria-expanded") === "true") {
+                    ugfDvPress(b);
+                }
+                quiet(false);
+                sync();
+            }, 700);
+        };
+        const more = function(btn) {
+            if (menu) {
+                closeMenu();
+                return;
+            }
+            const fs = { icon: "fullscreen", text: document.fullscreenElement ? "Exit full screen" : "Full screen", run: full };
+            const cc = { icon: "cc", text: captioned() ? "Turn off captions" : "Turn on captions", run: captions };
+            const set = { icon: "settings", text: "Settings", run: function() {
+                open("settings");
+            } };
+            const rep = { icon: "feedback", text: "Report a problem", run: function() {
+                google(/^feedback$/, /report a problem/i);
+            } };
+            const help = { icon: "help", text: "Help", run: function() {
+                window.open("https://support.google.com/meet/", "_blank", "noopener");
+            } };
+            const lay = { icon: "layout", text: "Change layout", run: function() {
+                open("layout");
+            } };
+            openMenu(btn, m19 ? [lay, fs, cc, set, null, rep, { icon: "report", text: "Report abuse", run: function() {
+                google(/^report$/, /report abuse/i);
+            } }, help] : m ? [fs, set, null, rep, help]
+                : c15 ? [{ icon: "share", text: "Share screen", run: function() {
+                    ugfDvPress(gBtn("present"));
+                } }, { icon: "fullscreen", text: document.fullscreenElement ? "Exit fullscreen" : "Fullscreen", run: full }, null, { icon: "chat_fill", text: "Chat", run: function() {
+                    openSide("chat");
+                } }, { icon: "help", text: "Help", run: help.run }, { icon: "feedback", text: "Feedback", run: rep.run }] : [fs, { icon: "feedback", text: "Report an issue", run: rep.run }, help]);
+        };
+        // "Present": what to show was chosen here first; the browser then asks which one
+        const present = function(btn) {
+            if (menu) {
+                closeMenu();
+                return;
+            }
+            const go = function(kind) {
+                return function() {
+                    try {
+                        const md = navigator.mediaDevices;
+                        const was = md.getDisplayMedia;
+                        md.getDisplayMedia = function(c) {
+                            md.getDisplayMedia = was;
+                            const v = c && typeof c.video === "object" ? c.video : {};
+                            return was.call(md, Object.assign({}, c, { video: Object.assign({}, v, { displaySurface: kind }) }));
+                        };
+                    } catch (e) {}
+                    ugfDvPress(gBtn("present"));
+                };
+            };
+            openMenu(btn, [{ head: "Present" }, { icon: "laptop", text: "Your entire screen", run: go("monitor") }, { icon: "window", text: "A window", run: go("window") }].concat(m19 ? [{ icon: "tab", text: /Firefox/.test(navigator.userAgent) ? "A tab" : "A Chrome tab", sub: "Best for video and animation", run: go("browser") }] : []));
+        };
+        const person = async function(id, act) {
+            const p = people().find(function(x) {
+                return x.id === id;
+            });
+            const b = p && p.el && p.el.querySelector("[jsname=YEvVxd]");
+            if (!b) {
+                return;
+            }
+            quiet(true);
+            ugfDvPress(b);
+            const want = { pin: /^(for myself|pin to|unpin|pin\b)/i, mute: /\bmute\b/i, remove: /remove/i }[act];
+            const find = function() {
+                return Array.prototype.find.call(document.querySelectorAll("[role=menu] [role=menuitem]"), function(i) {
+                    // (one that only opens another menu is not the thing itself; "for everyone" is today's)
+                    return !i.closest("#ugf-mc") && !i.hasAttribute("submenu-id-disregard") && !i.hasAttribute("aria-haspopup") && want.test(ugfMeetWords(i)) && !/everyone/i.test(ugfMeetWords(i));
+                });
+            };
+            const i = await ugfDvWait(find, 2500);
+            if (i) {
+                ugfDvPress(i);
+            } else {
+                console.log("[Gplex] Meet: Google's menu for this person has no " + act);
+                document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", keyCode: 27, bubbles: true }));
+            }
+            setTimeout(function() {
+                if (!popKind) {
+                    quiet(false);
+                }
+                // (Google asks before it removes somebody: its question, in the period's words)
+                if (act === "remove") {
+                    ask();
+                }
+            }, 350);
+        };
+        // Google's questions with two answers, drawn as the period's: who wants to join, and removing somebody
+        const asked = function() {
+            return Array.prototype.find.call(document.querySelectorAll("[role=dialog], [role=alertdialog]"), function(d) {
+                if (d.closest("#ugf-mc") || d.querySelector("[jsname=DkF5Cf], [data-device-type], [jsname=nV0Ddb], input, textarea")) {
+                    return false;
+                }
+                const w = Array.prototype.map.call(d.querySelectorAll("button"), ugfMeetWords);
+                return w.some(function(t) {
+                    return /^(admit|remove)$/i.test(t);
+                }) && w.some(function(t) {
+                    return /^(deny|deny entry|cancel)$/i.test(t);
+                });
+            }) || null;
+        };
+        // (somebody waiting is also said by a button in Google's bars or its list of people, both out of sight here)
+        const waiting = function() {
+            return Array.prototype.find.call(document.querySelectorAll("button, [role=button]"), function(b) {
+                return !b.closest("#ugf-mc, [role=dialog], [role=alertdialog]") && b.getClientRects().length > 0 && /^(admit\b|\d+ (people |person )?waiting|view \d+ request)/i.test(ugfMeetWords(b) || b.getAttribute("aria-label") || "");
+            }) || null;
+        };
+        const answer = async function(yes) {
+            const b = waiting();
+            if (b && !b.closest("aside")) {
+                ugfDvPress(b);
+            }
+            const re = yes ? /^admit( all)?$/i : /^deny( entry| all)?$/i;
+            for (let i = 0; i < 2; i++) {
+                const x = await ugfDvWait(function() {
+                    return Array.prototype.find.call(document.querySelectorAll("button"), function(y) {
+                        return !y.closest("#ugf-mc") && y !== b && !y.hasAttribute("ugf-mca") && y.getClientRects().length > 0 && re.test(ugfMeetWords(y));
+                    });
+                }, i ? 900 : 2500) || (!i && b && b.closest("aside") && yes ? b : null);
+                if (x) {
+                    x.setAttribute("ugf-mca", "1");
+                    ugfDvPress(x);
+                } else if (!i) {
+                    console.log("[Gplex] Meet: Google's list has no button to answer who is waiting");
+                    break;
+                }
+            }
+            setTimeout(function() {
+                document.querySelectorAll("[ugf-mca]").forEach(function(y) {
+                    y.removeAttribute("ugf-mca");
+                });
+                if (side !== "people" && gOpen("people")) {
+                    gHide();
+                    if (side) {
+                        gShow(side);
+                    }
+                }
+            }, 1200);
+        };
+        let question = null;
+        let answered = 0;
+        const ask = function() {
+            const d = asked() || (Date.now() - answered > 4000 ? waiting() : null);
+            if (question && question.d !== d) {
+                question.el.remove();
+                question = null;
+            }
+            if (!d || question) {
+                return;
+            }
+            const btn = function(re) {
+                return Array.prototype.find.call(d.querySelectorAll("button"), function(b) {
+                    return re.test(ugfMeetWords(b));
+                });
+            };
+            const pill = !d.matches("[role=dialog], [role=alertdialog]");
+            if (!pill) {
+                d.setAttribute("ugf-mcx", "1");
+            }
+            const join = pill || !!btn(/^admit$/i);
+            // (who it is: in the box, or in the row of the list the button is in)
+            const li = pill ? d.closest("[role=listitem]") : null;
+            const n = pill ? (ugfMeetWords(d).match(/\d+/) || ["1"])[0] : "";
+            const t = pill ? ["", li ? li.getAttribute("aria-label") || words(li)[0] : n === "1" ? "1 person is waiting" : n + " people are waiting"] : words(d);
+            const img = d.querySelector("img");
+            const el = document.createElement("div");
+            el.className = "scr q1" + (join ? "" : " rm");
+            const rest = t.slice(1).filter(function(x) {
+                return !/@/.test(x);
+            });
+            el.innerHTML = ugfTT('<div class="dg" role="dialog">' + (join ? '<div class="dh"><h2>Someone wants to join this meeting</h2></div><div class="db kn">' + face(img ? img.src : "", rest[0] || t[0] || "?", 32) + "<span>" + esc(rest[0] || t[0] || "") + "</span></div>" : '<div class="db">' + esc(t.join(" ")) + "</div>") +
+                '<div class="df"><button type="button" class="b1" data-q="no">' + (join ? "Deny entry" : "Cancel") + '</button><button type="button" class="b1" data-q="yes">' + (join ? "Admit" : "Remove") + "</button></div></div>");
+            el.addEventListener("click", function(ev) {
+                const b = ev.target.closest("[data-q]");
+                if (b) {
+                    if (pill) {
+                        answered = Date.now();
+                        answer(b.getAttribute("data-q") === "yes");
+                    } else {
+                        ugfDvPress(btn(b.getAttribute("data-q") === "yes" ? /^(admit|remove)$/i : /^(deny|deny entry|cancel)$/i));
+                    }
+                    el.remove();
+                    setTimeout(ask, 400);
+                }
+            });
+            box.appendChild(el);
+            question = { d: d, el: el };
+        };
+        // ---- dialogs
+        const closePop = function() {
+            closeMenu();
+            if (!pop) {
+                return;
+            }
+            const k = popKind;
+            box.querySelectorAll(".det.open").forEach(function(b) {
+                b.classList.remove("open");
+            });
+            pop.remove();
+            pop = null;
+            popKind = "";
+            if (k === "settings") {
+                gDialogEnd("[data-device-type]");
+            } else if (k === "invite") {
+                gDialogEnd("[jsname=nV0Ddb]");
+                if (side !== "people") {
+                    setTimeout(function() {
+                        if (side !== "people" && gOpen("people")) {
+                            gHide();
+                            if (side) {
+                                gShow(side);
+                            }
+                        }
+                    }, 500);
+                }
+            } else if (k === "layout") {
+                gDialogEnd("input[type=radio]");
+            } else {
+                quiet(false);
+            }
+        };
+        const dialog = function(k, title, body, foot) {
+            closePop();
+            popKind = k;
+            pop = document.createElement("div");
+            pop.className = "scr " + k;
+            pop.innerHTML = ugfTT('<div class="dg" role="dialog" aria-label="' + esc(title) + '"><div class="dh"><h2>' + esc(title) + '</h2><button type="button" class="dx" data-pn="close-dialog" title="Close" aria-label="Close">' + ic("close", m ? 24 : 18) + '</button></div><div class="db">' + body + "</div>" + (foot ? '<div class="df">' + foot + "</div>" : "") + "</div>");
+            pop.addEventListener("mousedown", function(ev) {
+                if (ev.target === pop) {
+                    closePop();
+                }
+            });
+            box.appendChild(pop);
+            return pop;
+        };
+        const settings = async function() {
+            const p = dialog("settings", "Settings", '<div class="wait">Loading...</div>', m || c15 ? '<button type="button" class="b1" data-pn="close-dialog">Done</button>' : '<button type="button" class="b1" data-pn="save">Save settings</button><button type="button" class="b2" data-pn="close-dialog">' + (era === "c13" || era === "c14" ? "Close" : "Cancel changes") + "</button>");
+            quiet(true);
+            ugfMeetCallMenu(/^settings/, /^settings$/i);
+            const d = await ugfDvWait(function() {
+                return gDialog("[data-device-type]");
+            }, 6000);
+            if (pop !== p) {
+                return;
+            }
+            const db = p.querySelector(".db");
+            if (!d) {
+                db.textContent = "Google's settings did not open.";
+                return;
+            }
+            await ugfDvWait(function() {
+                return d.querySelector('[data-device-type="3"] [role=menuitemradio]') && d.querySelector('[data-device-type="1"] [role=menuitemradio]');
+            }, 1500);
+            // (the resolutions are only written once its Video tab was looked at)
+            ugfDvPress(Array.prototype.find.call(d.querySelectorAll("[role=tab]"), function(t) {
+                return /videocam/.test(ugfMeetIconWords(t));
+            }));
+            await ugfDvWait(function() {
+                return d.querySelector("[jsname=SKJcrd] [role=option]") && d.querySelector("[jsname=mxkyX] [role=option]");
+            }, m || c15 ? 2500 : 1);
+            if (pop !== p) {
+                return;
+            }
+            const rows = [];
+            (m19 ? [["1", "Microphone"], ["2", "Speakers"], ["3", "Camera"]] : [["3", "Video"], ["1", "Microphone"], ["2", "Speakers"]]).forEach(function(r) {
+                const e = d.querySelector('[data-device-type="' + r[0] + '"]');
+                if (e) {
+                    rows.push({ label: r[1], type: r[0], tab: m19 && r[0] === "3" ? "b" : "a", trigger: e.querySelector("button"), opts: Array.prototype.slice.call(e.querySelectorAll("[role=menuitemradio]")) });
+                }
+            });
+            if (m || c15) {
+                [["[jsname=SKJcrd]", m19 ? "Send resolution (maximum)" : "Sending resolution (maximum)"], ["[jsname=mxkyX]", m19 ? "Receive resolution (maximum)" : "Receiving resolution (maximum)"]].forEach(function(r) {
+                    const e = d.querySelector(r[0]);
+                    if (e) {
+                        rows.push({ label: r[1], tab: "b", trigger: e.querySelector("[role=combobox]"), opts: Array.prototype.slice.call(e.querySelectorAll("[role=option]")) });
+                    }
+                });
+            }
+            const row = function(r, i) {
+                return '<div class="sr" data-tab="' + r.tab + '" data-t="' + (r.type || "") + '"><label>' + (m || c15 ? esc(r.label) : ic({ 1: "mic", 2: "volume", 3: "videocam" }[r.type], 18)) + '</label><select title="' + esc(r.label) + '" data-r="' + i + '"' + (r.opts.length ? "" : " disabled") + ">" + (r.opts.map(function(o, j) {
+                    return '<option value="' + j + '"' + (o.getAttribute("aria-checked") === "true" || o.getAttribute("aria-selected") === "true" ? " selected" : "") + ">" + esc(ugfMeetWords(o)) + "</option>";
+                }).join("") || "<option>" + esc(r.trigger ? ugfMeetWords(r.trigger) : "None") + "</option>") + "</select>" + (r.type === "2" ? '<button type="button" class="tst" data-pn="test">' + (m || c15 ? ic("volume", 24) + "<span>Test</span>" : "Play test sound") + "</button>" : r.type === "1" && m19 ? '<span class="lvl">' + ic("mic") + "<i></i><i></i><i></i></span>" : r.type === "3" && (m || c15) ? '<span class="pvw"><video muted autoplay playsinline></video></span>' : "") + "</div>";
+            };
+            const diag = m ? null : d.querySelector("[jsname=jFVf8] button[role=switch]");
+            db.innerHTML = ugfTT((m || c15 ? '<div class="stabs"><button type="button" class="st on" data-tab="a">' + (m19 ? ic("speaker") + "Audio" : "General") + '</button><button type="button" class="st" data-tab="b">' + (m19 ? ic("videocam") + "Video" : c15 ? "Bandwidth" : "Network") + "</button></div>" : '<p>Google requires access to your computer\'s camera, microphone, and speakers. You can change your configuration here. If you have trouble, click the <a data-mc="help">help link</a>. You may also <a data-mc="report">report a problem</a> to us.</p><span class="pvw"><video muted autoplay playsinline></video></span>') + '<div class="srs">' + rows.map(row).join("") + "</div>" + (diag ? '<label class="dgn"><input type="checkbox"' + (diag.getAttribute("aria-checked") === "true" ? " checked" : "") + "><span>" + (c15 ? "Report additional diagnostics to help improve Hangouts." : "Report quality statistics to help improve voice and video calls.") + "</span></label>" : ""));
+            const report = db.querySelector(".dgn input");
+            const diagnose = function() {
+                if (report && String(report.checked) !== diag.getAttribute("aria-checked")) {
+                    ugfDvPress(diag);
+                }
+            };
+            p.setAttribute("tab", "a");
+            const own = people()[0];
+            const v = db.querySelector(".pvw video");
+            const src = v && own ? video(own.id) : null;
+            if (src) {
+                v.srcObject = src.srcObject;
+                v.style.transform = "scaleX(-1)";
+            }
+            const pick = async function(sel) {
+                const r = rows[+sel.getAttribute("data-r")];
+                const o = r.opts[+sel.value];
+                if (o && o.getAttribute("aria-checked") !== "true" && o.getAttribute("aria-selected") !== "true") {
+                    ugfDvPress(r.trigger);
+                    await new Promise(function(go) {
+                        setTimeout(go, 250);
+                    });
+                    ugfDvPress(o);
+                }
+            };
+            db.addEventListener("change", function(ev) {
+                if ((m || c15) && ev.target.matches("select")) {
+                    pick(ev.target);
+                } else if (c15 && ev.target === report) {
+                    diagnose();
+                }
+            });
+            p.addEventListener("click", async function(ev) {
+                const t = ev.target.closest("[data-tab].st, [data-pn=save], [data-pn=test]");
+                if (!t) {
+                    return;
+                }
+                if (t.classList.contains("st")) {
+                    p.setAttribute("tab", t.getAttribute("data-tab"));
+                    db.querySelectorAll(".st").forEach(function(x) {
+                        x.classList.toggle("on", x === t);
+                    });
+                } else if (t.getAttribute("data-pn") === "test") {
+                    ugfDvPress(d.querySelector("[jsname=eJirHc]"));
+                } else {
+                    const all = db.querySelectorAll("select[data-r]");
+                    for (let i = 0; i < all.length; i++) {
+                        await pick(all[i]);
+                    }
+                    diagnose();
+                    closePop();
+                }
+            });
+        };
+        const invite = async function() {
+            const p = dialog("invite", m ? "Add people" : "Invite people", (m ? '<div class="itabs"><span class="on">' + ic("person_add") + "Invite</span></div>" : c15 ? '<div class="as">Sending invite as ' + esc(who.email || who.name) + "</div>" : "") + '<div class="iw"><span class="chips"></span><input type="text" class="iq" autocomplete="off" spellcheck="false" placeholder="' + (m ? "Enter name or email" : c15 ? "Enter a name or email" : "+ Add names or email addresses") + '"></div><div class="il"></div>' +
+                (m || c15 ? "" : '<div class="lk"><span>Link to share:</span><input type="text" readonly value="' + esc(link()) + '"></div>'),
+                m ? '<button type="button" class="b1" data-pn="mail" disabled>Send email</button>' : c15 ? '<button type="button" class="cl">' + ic("link") + '<span>Copy link to share</span></button><button type="button" class="b1" data-pn="mail" disabled>Invite</button>' : '<button type="button" class="b1" data-pn="mail" disabled>Invite</button><button type="button" class="b2" data-pn="close-dialog">Cancel</button>');
+            quiet(true);
+            const q = p.querySelector(".iq");
+            const lk = p.querySelector(".lk input");
+            if (lk) {
+                lk.addEventListener("focus", function() {
+                    lk.select();
+                });
+            }
+            q.focus();
+            // Google's "Add others" of the new meeting's card, else "Add people" of its list of people
+            let b = document.querySelector("[role=dialog] [jsname=BVty0]");
+            if (!b) {
+                await gShow("people");
+                b = await ugfDvWait(function() {
+                    const g = gPanel("people");
+                    return g && g.querySelector("[jsname=BVty0]");
+                }, 3000);
+            }
+            ugfDvPress(b);
+            const d = await ugfDvWait(function() {
+                return gDialog("[jsname=nV0Ddb]");
+            }, 6000);
+            if (pop !== p) {
+                return;
+            }
+            if (!d) {
+                p.querySelector(".il").textContent = "Google's list of people did not open.";
+                return;
+            }
+            q.focus();
+            let before = "";
+            const field = function() {
+                return d.querySelector("[jsname=nV0Ddb]");
+            };
+            const options = function() {
+                return Array.prototype.slice.call(d.querySelectorAll("[role=option]"), 0, 40);
+            };
+            const chips = function() {
+                return Array.prototype.slice.call(d.querySelectorAll("[jsname=XPtOyb]"));
+            };
+            const mail = function() {
+                return d.querySelector("[jsname=JfJFVc]");
+            };
+            const read = function() {
+                if (pop !== p) {
+                    clearInterval(timer);
+                    return;
+                }
+                const opts = options().map(function(o) {
+                    const i = o.querySelector("img");
+                    const n = o.querySelector("[jsname=K4r5Ff]");
+                    const e = o.querySelector("[jsname=uyy0gb]");
+                    return [n ? n.textContent : ugfMeetWords(o), e ? e.textContent : "", i ? i.src : "", o.getAttribute("aria-selected") === "true"];
+                });
+                const cs = chips().map(function(c) {
+                    const n = c.querySelector("[jsname=kG4llf]");
+                    return n ? n.textContent : c.getAttribute("data-value");
+                });
+                const now = JSON.stringify([opts, cs]);
+                if (now !== before) {
+                    before = now;
+                    p.querySelector(".chips").innerHTML = ugfTT(cs.map(function(c, i) {
+                        return '<span class="chip">' + esc(c) + '<button type="button" data-chip="' + i + '" aria-label="Remove">' + ic("close", 14) + "</button></span>";
+                    }).join(""));
+                    p.querySelector(".il").innerHTML = ugfTT(opts.map(function(o, i) {
+                        return '<button type="button" class="io' + (o[3] ? " on" : "") + '" data-o="' + i + '">' + face(o[2], o[0], m ? 32 : 24) + "<span><b>" + esc(o[0]) + "</b>" + (o[1] && o[1] !== o[0] ? "<em>" + esc(o[1]) + "</em>" : "") + "</span>" + (o[3] ? ic("check", 18) : "") + "</button>";
+                    }).join(""));
+                }
+                p.querySelector("[data-pn=mail]").disabled = !(cs.length && mail() && !mail().disabled);
+            };
+            const timer = setInterval(read, 250);
+            read();
+            q.addEventListener("input", function() {
+                put(field(), q.value);
+            });
+            q.addEventListener("keydown", function(ev) {
+                if (ev.key === "Enter" && q.value.trim()) {
+                    ev.preventDefault();
+                    const o = options()[0];
+                    if (o) {
+                        ugfDvPress(o);
+                        q.value = "";
+                    }
+                } else if (ev.key === "Backspace" && !q.value) {
+                    const c = chips().pop();
+                    ugfDvPress(c && c.querySelector("[jsname=hXakle]"));
+                }
+            });
+            p.addEventListener("click", function(ev) {
+                const o = ev.target.closest("[data-o]");
+                const c = ev.target.closest("[data-chip]");
+                if (o) {
+                    ugfDvPress(options()[+o.getAttribute("data-o")]);
+                    q.value = "";
+                    q.focus();
+                } else if (c) {
+                    const g = chips()[+c.getAttribute("data-chip")];
+                    ugfDvPress(g && g.querySelector("[jsname=hXakle]"));
+                } else if (ev.target.closest(".cl")) {
+                    const t = p.querySelector(".cl span");
+                    navigator.clipboard.writeText(link()).then(function() {
+                        t.textContent = "Link copied";
+                    }, function() {});
+                } else if (ev.target.closest("[data-pn=mail]") && mail()) {
+                    ugfDvPress(mail());
+                    setTimeout(closePop, 600);
+                }
+            });
+        };
+        const layouts = async function() {
+            const p = dialog("layout", "Change layout", '<div class="ls"></div>', "");
+            quiet(true);
+            ugfMeetCallMenu(/^dashboard/, /adjust view|change layout/i);
+            const d = await ugfDvWait(function() {
+                return gDialog("input[type=radio]");
+            }, 5000);
+            if (pop !== p || !d) {
+                return;
+            }
+            const all = Array.prototype.slice.call(d.querySelectorAll("label")).filter(function(l) {
+                return l.querySelector("input[type=radio]");
+            });
+            const draw = function() {
+                const name = function(l) {
+                    return ugfMeetWords(l).replace(/\s*\(.*\)\s*$/, "");
+                };
+                const one = function(re, extra) {
+                    const i = all.findIndex(function(l) {
+                        return re.test(name(l));
+                    });
+                    return i < 0 ? "" : '<button type="button" class="lo ' + name(all[i]).toLowerCase() + (all[i].querySelector("input").checked ? " on" : "") + '" data-l="' + i + '">' + extra + "<span>" + esc(name(all[i])) + "</span></button>";
+                };
+                const cells = function(n) {
+                    return '<i class="lp">' + new Array(n + 1).join("<b></b>") + "</i>";
+                };
+                p.querySelector(".ls").innerHTML = ugfTT(one(/^auto/i, ic("auto")) + "<hr>" + one(/^side/i, cells(5)) + one(/^spot/i, cells(1)) + one(/^tile/i, cells(12)));
+            };
+            draw();
+            p.addEventListener("click", function(ev) {
+                const b = ev.target.closest("[data-l]");
+                if (b) {
+                    all[+b.getAttribute("data-l")].querySelector("input").click();
+                    setTimeout(draw, 60);
+                }
+            });
+        };
+        // "Meeting details": the joining info over the bar
+        const details = function(btn) {
+            if (popKind === "details") {
+                closePop();
+                return;
+            }
+            closePop();
+            popKind = "details";
+            btn.classList.add("open");
+            pop = document.createElement("div");
+            pop.className = "det1";
+            const url = link();
+            const nm = ugfMeetCallName();
+            const add = '<button type="button" class="cp ad" data-pn="invite">' + ic("person_add", 20) + "<span>Add people</span></button>";
+            pop.innerHTML = ugfTT(!m19 ? (nm ? "<h3>" + esc(nm) + "</h3>" : "") + '<b class="ji">Joining info</b><div class="url">' + esc(url) + '</div><button type="button" class="cp">' + ic("copy", 20) + "<span>" + (era === "m17" ? "Copy info" : "Copy joining info") + "</span></button>" + (era === "m17" ? "" : add)
+                : '<div class="dtabs"><button type="button" class="on" data-d="0">' + ic("info", 20) + '<span>Details</span></button><button type="button" data-d="1">' + ic("clip", 20) + '<span>Attachments (0)</span></button></div><div class="d0"><b>Joining info</b><div class="url">' + esc(url) + '</div><button type="button" class="cp">' + ic("copy", 20) + '<span>Copy joining info</span></button></div><div class="d1" hidden>There are no attachments</div>');
+            pop.addEventListener("click", function(ev) {
+                const t = ev.target.closest("[data-d]");
+                if (t) {
+                    pop.querySelectorAll("[data-d]").forEach(function(x) {
+                        x.classList.toggle("on", x === t);
+                    });
+                    pop.querySelector(".d0").hidden = t.getAttribute("data-d") === "1";
+                    pop.querySelector(".d1").hidden = t.getAttribute("data-d") === "0";
+                } else if (ev.target.closest(".cp:not(.ad)")) {
+                    navigator.clipboard.writeText(url).then(function() {
+                        const s = pop && pop.querySelector(".cp span");
+                        if (s) {
+                            s.textContent = "Copied joining info";
+                        }
+                    }, function() {});
+                }
+            });
+            box.appendChild(pop);
+        };
+        const others = function() {
+            const url = link();
+            const p = dialog("others", "Add others", '<div class="sh">Share this info with people you want in the meeting</div><div class="url">' + esc(url) + '</div><button type="button" class="cp">' + ic("copy", 24) + '<span>Copy joining info</span></button>', '<button type="button" class="cp ad" data-pn="invite">' + ic("person_add", 24) + "<span>Add people</span></button>");
+            p.querySelector(".cp").addEventListener("click", function() {
+                navigator.clipboard.writeText(url).then(function() {
+                    p.querySelector(".cp span").textContent = "Copied joining info";
+                }, function() {});
+            });
+        };
+        const open = function(k, btn) {
+            if (k === "chat" || k === "people" && m) {
+                openSide(k);
+            } else if (k === "people" || k === "invite") {
+                invite();
+            } else if (k === "settings") {
+                settings();
+            } else if (k === "layout") {
+                layouts();
+            } else if (k === "present" && m) {
+                present(btn);
+            } else if (k === "details") {
+                details(btn);
+            } else if (k === "more") {
+                more(btn);
+            } else if (k === "cc") {
+                captions();
+            } else if (k === "report") {
+                google(/^feedback$/, /report a problem/i);
+            } else if (k === "help") {
+                window.open("https://support.google.com/meet/", "_blank", "noopener");
+            } else {
+                return false;
+            }
+            return true;
+        };
+        // ---- events of the panels themselves
+        const onClick = function(ev) {
+            const b = ev.target.closest("[data-pn]");
+            const t = ev.target.closest("[data-tb]");
+            if (t && t.getAttribute("data-tb") !== side) {
+                openSide(t.getAttribute("data-tb"));
+            }
+            if (menu && !ev.target.closest(".mnu") && !ev.target.closest("[data-mc=more], [data-mc=present]")) {
+                closeMenu();
+            }
+            if (!b) {
+                return;
+            }
+            const k = b.getAttribute("data-pn");
+            if (k === "close") {
+                openSide(side);
+            } else if (k === "close-dialog") {
+                closePop();
+            } else if (k === "invite") {
+                invite();
+            } else if (k === "row") {
+                opened = opened === b.getAttribute("data-id") ? "" : b.getAttribute("data-id");
+                sync();
+            } else if (k === "act") {
+                person(b.getAttribute("data-id"), b.getAttribute("data-a"));
+            } else if (k === "send") {
+                submit();
+            }
+        };
+        const submit = async function() {
+            const ta = panel && panel.querySelector(".ta");
+            const t = ta ? ta.value.trim() : "";
+            if (!t) {
+                return;
+            }
+            ta.value = draftOf.chat = "";
+            if (!await send(t) && ta.isConnected && !ta.value) {
+                ta.value = draftOf.chat = t;
+            }
+            sync();
+        };
+        const onKey = function(ev) {
+            const f = ev.target.closest && ev.target.closest("input, textarea, select");
+            // (typing is Gplex's field's own: Google's shortcuts, and its push to talk on the space bar, don't hear it)
+            if (f) {
+                ev.stopPropagation();
+            }
+            if (ev.type === "keydown" && ev.key === "Enter" && !ev.shiftKey && !ev.isComposing && f && f.classList.contains("ta")) {
+                ev.preventDefault();
+                submit();
+            }
+        };
+        const onInput = function(ev) {
+            if (ev.target.classList.contains("ta")) {
+                draftOf.chat = ev.target.value;
+                const b = panel && panel.querySelector(".sd");
+                if (b) {
+                    b.disabled = !ev.target.value.trim();
+                }
+            }
+        };
+        // (Google's open dialog holds the focus: a field of Gplex's must not lose it to it)
+        const onFocus = function(ev) {
+            if (box.contains(ev.target)) {
+                ev.stopImmediatePropagation();
+            }
+        };
+        const onEsc = function(ev) {
+            if (ev.key === "Escape" && ev.isTrusted && (menu || pop)) {
+                ev.preventDefault();
+                ev.stopImmediatePropagation();
+                if (menu) {
+                    closeMenu();
+                } else {
+                    closePop();
+                }
+            }
+        };
+        const onOut = function(ev) {
+            if (!box.contains(ev.target) || ev.target === box) {
+                closeMenu();
+                if (popKind === "details") {
+                    closePop();
+                }
+            } else if (popKind === "details" && !ev.target.closest(".det1, [data-mc=details]")) {
+                closePop();
+            }
+        };
+        box.addEventListener("click", onClick);
+        box.addEventListener("input", onInput);
+        ["keydown", "keypress", "keyup"].forEach(function(t) {
+            box.addEventListener(t, onKey);
+        });
+        window.addEventListener("focusin", onFocus, true);
+        window.addEventListener("mousedown", onOut, true);
+        window.addEventListener("keydown", onEsc, true);
+        // ---- kept up to date with Google's page
+        const sync = function() {
+            if (gone) {
+                return;
+            }
+            watch();
+            // the card of a new meeting is Google's: its link and its button are in the period's own places
+            document.querySelectorAll("[role=dialog]").forEach(function(d) {
+                if (!d.hasAttribute("ugf-mcx") && !d.closest("#ugf-mc") && d.querySelector("[jsname=DkF5Cf]")) {
+                    d.setAttribute("ugf-mcx", "1");
+                    if (!told) {
+                        told = true;
+                        if (m19) {
+                            others();
+                        } else if (m) {
+                            details(box.querySelector("[data-mc=details]"));
+                        }
+                    }
+                }
+            });
+            ask();
+            box.querySelectorAll("[data-mc=chat], [data-mc=people]").forEach(function(b) {
+                b.classList.toggle("on", side === b.getAttribute("data-mc"));
+            });
+            if (html.hasAttribute("gplex-mcp") !== !!side) {
+                html.toggleAttribute("gplex-mcp", !!side);
+            }
+            // messages that came while the chat is closed: the number Google writes on its button
+            const cb = document.querySelector('button[data-panel-id="2"]');
+            const near = cb && cb.closest("nav > div, nav div div div");
+            const bad = near && Array.prototype.find.call(near.querySelectorAll("div"), function(x) {
+                return !x.contains(cb) && !x.closest("[role=tooltip], button") && /^\d+\+?$/.test(String(x.textContent || "").trim()) && x.getClientRects().length > 0;
+            });
+            const n = side === "chat" || !bad ? "" : String(bad.textContent).trim();
+            box.querySelectorAll("[data-mc=chat]").forEach(function(b) {
+                if ((b.getAttribute("new") || "") !== n) {
+                    b.setAttribute("new", n);
+                }
+            });
+            const cc = captioned();
+            capsBand(cc);
+            box.querySelectorAll("[data-mc=cc]").forEach(function(b) {
+                b.classList.toggle("yes", cc);
+                const w = cc ? "Turn off captions" : "Turn on captions";
+                const s = b.querySelector("span:last-child");
+                if (s && s.textContent !== w) {
+                    const i = b.querySelector("svg");
+                    if (i) {
+                        i.outerHTML = ugfTT(ic(cc ? "cc_fill" : "cc"));
+                    }
+                    s.textContent = w;
+                    b.title = w;
+                    b.setAttribute("aria-label", w);
+                }
+            });
+            box.toggleAttribute("alone", document.querySelectorAll("main [data-participant-id]").length < 2);
+            // your own picture, by the tabs
+            const me = box.querySelector(".self");
+            if (me) {
+                const own = people().find(function(p) {
+                    return p.you;
+                }) || people()[0];
+                const v = own ? video(own.id) : null;
+                const w = me.querySelector("video");
+                if (v && (!w || w.srcObject !== v.srcObject)) {
+                    const x = document.createElement("video");
+                    x.muted = true;
+                    x.autoplay = true;
+                    x.playsInline = true;
+                    x.srcObject = v.srcObject;
+                    me.querySelector(".sv").replaceChildren(x);
+                } else if (!v && (w || !me.querySelector(".sv").firstChild)) {
+                    me.querySelector(".sv").innerHTML = ugfTT(face(who.photo, who.name || who.email || "?", 32));
+                }
+            }
+            if (panel && side === "chat") {
+                drawChat();
+            } else if (panel && side === "people") {
+                drawPeople();
+            }
+        };
+        return {
+            open: open,
+            sync: sync,
+            side: function() {
+                return side;
+            },
+            undo: function() {
+                gone = true;
+                closePop();
+                quiet(false);
+                window.removeEventListener("focusin", onFocus, true);
+                window.removeEventListener("mousedown", onOut, true);
+                window.removeEventListener("keydown", onEsc, true);
+            }
+        };
+    }
+    // the screen after a meeting (and the ones that say why a meeting can't be joined): Google's words and buttons, on the period's page
+    function ugfMeetCallLeft() {
+        const h = document.querySelector("h1[jsname=r4nke]");
+        if (!h || h.closest("[role=dialog], #ugf-mc") || !h.getClientRects().length) {
+            return null;
+        }
+        const btns = Array.prototype.filter.call(document.querySelectorAll("button"), function(b) {
+            return !b.closest("[role=dialog], [id^='ugf-'], [id^='gpx-']") && b.getClientRects().length > 0 && /^(rejoin|return to home screen|submit feedback|try again|back to home)$/i.test(ugfMeetWords(b));
+        });
+        return btns.some(function(b) {
+            return /home/i.test(ugfMeetWords(b));
+        }) ? { head: h, btns: btns } : null;
+    }
+    // what the panels, menus and dialogs inside a call look like, by period (sizes and colours measured on the dated pictures)
+    function ugfMeetPanCss(era) {
+        const m = era.charAt(0) === "m";
+        const m19 = era === "m19";
+        const m17 = era === "m17";
+        const bar = m17 ? 80 : 88;
+        const T = m19 ? "#00796b" : "#009688";
+        const GS = '"Google Sans", Roboto, Arial, sans-serif';
+        const C = 'html[gplex-mc][gplex-mcs="call"]';
+        let r = `
+${C} [data-side="2"], ${C} [data-side="2"] * { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; }
+html[gplex-mcq] body > :not(#ugf-mc, c-wiz, script, style, iframe, [id^="ugf-"], [id^="gpx-"]) { opacity: 0 !important; pointer-events: none !important; }
+#ugf-mc input, #ugf-mc textarea, #ugf-mc select { font: inherit; color: inherit; margin: 0; }
+#ugf-mc .pn, #ugf-mc .scr, #ugf-mc .mnu, #ugf-mc .det1 { position: fixed; } #ugf-mc .pn { z-index: 4; display: flex; flex-direction: column; } #ugf-mc .scr { z-index: 8; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.6); }
+#ugf-mc .mnu { z-index: 7; background: #fff; } #ugf-mc .det1 { z-index: 6; } #ugf-mc .q1 { z-index: 9; }
+#ugf-mc .ms, #ugf-mc .pl { flex: 1; overflow: auto; min-height: 0; } #ugf-mc .mt { overflow-wrap: anywhere; }
+#ugf-mc .ta { display: block; width: 100%; resize: none; border: 0; outline: 0; background: none; padding: 0; }
+#ugf-mc .lt { display: inline-block; border-radius: 50%; color: #fff; text-align: center; font-family: Roboto, Arial, sans-serif; } #ugf-mc .fc { display: block; object-fit: cover; }
+#ugf-mc .dt { display: inline-flex; gap: 2px; } #ugf-mc .dt i { width: 4px; height: 4px; border-radius: 50%; background: ${m19 ? "#1ca48f" : "#26c6b0"}; }
+#ugf-mc .mnu button { display: flex; align-items: center; width: 100%; text-align: left; white-space: nowrap; } #ugf-mc .mnu hr { border: 0; border-top: 1px solid #e0e0e0; }
+#ugf-mc .dg { background: #fff; display: flex; flex-direction: column; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); } #ugf-mc .db { overflow: auto; } #ugf-mc .dh { display: flex; align-items: center; } #ugf-mc .dh h2 { flex: 1; margin: 0; font-weight: 400; } #ugf-mc .dg select { background: none; border: 0; outline: 0; }
+#ugf-mc .iw { display: flex; flex-wrap: wrap; align-items: center; } #ugf-mc .iq { flex: 1; min-width: 160px; border: 0; outline: 0; background: none; } #ugf-mc .chip { display: inline-flex; align-items: center; } #ugf-mc .il { overflow: auto; }
+#ugf-mc .io { display: flex; align-items: center; width: 100%; text-align: left; } #ugf-mc .io > span:not(.lt) { flex: 1; min-width: 0; } #ugf-mc .io b, #ugf-mc .io em { display: block; font-style: normal; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #ugf-mc .io .fc { border-radius: ${m || era === "c15" ? "50%" : "0"}; }
+#ugf-mc [hidden] { display: none !important; }
+`;
+        if (m) {
+            const pw = m19 ? 320 : m17 ? 316 : 352;
+            const caps = m19 ? "" : "text-transform: uppercase; font-weight: 500 !important;";
+            r += `
+#ugf-mc .pn { color: ${m19 ? "#5f6368" : "#455a64"}; background: ${m17 ? "#fafafa" : "#fff"}; ${m19 ? "top: 0; right: 0; bottom: 0; width: 320px; max-width: 100vw;" : "top: 16px; right: 16px; bottom: " + (bar + 24) + "px; width: " + pw + "px; max-width: calc(100vw - 48px); box-shadow: 0 1px 4px rgba(0,0,0,.3);"} }
+#ugf-mc > .caps { position: fixed; z-index: 1; left: 0; right: 0; bottom: 88px; height: 88px; background: #111; color: #fff; } html[gplex-mcp] #ugf-mc > .caps { right: ${m19 ? 320 : 0}px; } #ugf-mc .cl { width: 760px; max-width: calc(100% - 32px); margin: 0 auto; padding-top: 10px; display: flex; gap: 15px; } #ugf-mc .cl .fc { border-radius: 50%; flex: none; } #ugf-mc .cl b { display: block; font: 700 14px/20px Roboto, Arial, sans-serif; } #ugf-mc .cx { height: 52px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; } #ugf-mc .cx p { margin: 0 0 auto; font: 400 24px/26px Roboto, Arial, sans-serif; } #ugf-mc .cc.yes { color: #00796b !important; } html[gplex-mcp] #ugf-mc .tr { display: none; } ${m19 ? "html[gplex-mcp] #ugf-mc .bar { right: 320px; } html[gplex-mcp] #ugf-mc[at=call] .bt { left: calc(50% - 268px); } html[gplex-mcp] #ugf-mc .det { max-width: calc(50% - 284px); } @media (min-width: 900px) and (max-width: 1180px) { html[gplex-mcp] #ugf-mc .lb { min-width: 124px; } }" : ""}
+#ugf-mc .pnh { display: flex; align-items: center; height: 48px; padding: 0 0 0 24px; font: 14px ${GS}; } #ugf-mc .pnh .nm { flex: 1; } #ugf-mc .px { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: #5f6368; }
+#ugf-mc .ptabs { display: flex; flex: 0 0 48px; border-bottom: 1px solid ${m19 ? "#f1f3f4" : "#e0e0e0"}; } #ugf-mc .pt { flex: 1; height: 48px; display: flex; align-items: center; justify-content: center; position: relative; font: ${m19 ? "500 14px " + GS : "500 14px Roboto, Arial, sans-serif"} !important; ${caps} }
+#ugf-mc .pt span { margin-left: 8px; } #ugf-mc .pt b { font-weight: inherit; } #ugf-mc .pt .mi svg { width: ${m19 ? 22 : 20}px; height: ${m19 ? 22 : 20}px; } #ugf-mc .pt.on { color: ${T}; } ${m17 ? "#ugf-mc .pt.on .mi { color: #455a64; }" : ""}
+#ugf-mc .pt.on::after { content: ""; position: absolute; bottom: -1px; height: ${m19 ? 3 : 2}px; background: ${T}; ${m19 ? "left: 50%; width: 84px; margin-left: -42px; border-radius: 3px 3px 0 0;" : "left: 0; right: 0;"} } ${m19 ? "#ugf-mc .pt.chat.on::after { width: 56px; margin-left: -28px; }" : ""}
+#ugf-mc .bk { position: absolute; left: -36px; top: 12px; width: 24px; height: 24px; border-radius: 50% !important; background: #fff !important; box-shadow: 0 1px 3px rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; color: #455a64; }
+#ugf-mc .padd { flex: 0 0 46px; display: flex; align-items: center; padding: 0 0 0 24px !important; font: ${m19 ? "500 14px " + GS : "13px Roboto, Arial, sans-serif"} !important; border-bottom: 1px solid #e0e0e0 !important; } #ugf-mc .padd span { margin-left: ${m19 ? 6 : 12}px; } #ugf-mc .padd:hover, #ugf-mc .mnu button:not([disabled]):hover, #ugf-mc .pr1:hover, #ugf-mc .io:hover { background: #f1f3f4 !important; }
+#ugf-mc .pr1 { display: flex; align-items: center; height: ${m19 ? 57 : 64}px; cursor: pointer; color: #202124; font-size: 13px; } #ugf-mc .th { position: relative; flex: 0 0 ${m19 ? 101 : 112}px; height: 100%; background: ${m19 ? "#f1f3f4" : "#323f45"}; display: flex; align-items: center; justify-content: center; overflow: hidden; } #ugf-mc .th video { width: 100%; height: 100%; object-fit: cover; } #ugf-mc .th .fc { border-radius: 50%; }
+#ugf-mc .th .dt { position: absolute; right: 9px; bottom: 9px; } #ugf-mc .mo { position: absolute; right: 5px; bottom: 5px; width: 26px; height: 26px; border-radius: 50%; background: ${m19 ? "#d93025" : "#ff5656"}; color: #fff; display: flex; align-items: center; justify-content: center; }
+#ugf-mc .pnm { flex: 1; min-width: 0; margin-left: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #ugf-mc .ex { visibility: hidden; margin-right: 10px; color: #5f6368; } #ugf-mc .pr1:hover .ex, #ugf-mc .pr1.on .ex { visibility: visible; }
+#ugf-mc .pa { display: flex; height: 48px; border-bottom: 1px solid #e0e0e0; } #ugf-mc .pa button { flex: 1; display: flex; align-items: center; justify-content: center; color: #5f6368; } #ugf-mc .pa button[disabled] { opacity: .38; } #ugf-mc .pa button:not([disabled]):hover { background: #f1f3f4 !important; }
+#ugf-mc .ms { padding: 12px 20px 12px 24px; color: #3c4043; font: 13px/20px Roboto, Arial, sans-serif; } #ugf-mc .mh { margin-top: 14px; } #ugf-mc .mh:first-child { margin-top: 0; } #ugf-mc .mh b { font-weight: 500; } #ugf-mc .mh span { margin-left: 8px; color: ${m19 ? "#5f6368" : "#757575"}; } #ugf-mc .ms a { color: ${m19 ? "#1a73e8" : "#4285f4"}; text-decoration: underline; }
+#ugf-mc .ft { flex: 0 0 auto; display: flex; align-items: center; padding: ${m19 ? "20px 8px 20px 18px" : "14px 8px 14px 16px"}; border-top: 1px solid #e0e0e0; background: #fff; } #ugf-mc .ta { flex: 1; height: 26px; font: 13px/20px Roboto, Arial, sans-serif !important; color: #202124; border-bottom: 1px solid #dadce0; } #ugf-mc .ta:focus { border-bottom: 2px solid ${T}; } #ugf-mc .ta::placeholder { color: #9aa0a6; opacity: 1; }
+#ugf-mc .sd { width: 44px; height: 40px; flex: 0 0 44px; margin-left: 6px !important; display: flex; align-items: center; justify-content: center; color: ${m19 ? "#00796b" : "#37474f"}; } #ugf-mc .sd[disabled] { color: #b0bec5; opacity: 1; }
+#ugf-mc .tr { top: ${m19 ? 0 : 16}px !important; margin: 0 !important; height: auto !important; background: none !important; align-items: flex-start !important; } #ugf-mc .tb { box-shadow: ${m19 ? "none" : "0 1px 3px rgba(0,0,0,.35)"}; }
+#ugf-mc .tabs { display: flex; background: ${m17 ? "#fafafa" : "#fff"}; height: ${m19 ? 46 : 40}px; ${m19 ? "border-radius: 0 0 0 8px; overflow: hidden;" : ""} } #ugf-mc .tab { width: ${m19 ? 72 : 67}px; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; color: ${m19 ? "#5f6368" : "#455a64"}; } #ugf-mc sup { font-size: 11px; margin: -12px 0 0 1px; }
+${m19 ? "#ugf-mc .tab + .tab::before { content: ''; position: absolute; left: 0; top: 11px; height: 24px; border-left: 1px solid #f1f3f4; }" : "#ugf-mc .tab.people { " + (m17 ? "" : "color: #009688;") + " box-shadow: inset 0 -2px #009688; }"}
+#ugf-mc .tab[new]:not([new=""])::after { content: attr(new); position: absolute; top: 5px; right: ${m19 ? 14 : 11}px; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: ${T}; color: #fff; font: 500 11px/16px Roboto, Arial, sans-serif; text-align: center; }
+#ugf-mc .back { width: 24px; height: 24px; margin: 8px 12px 0 0 !important; border-radius: 50% !important; background: #fff !important; box-shadow: 0 1px 3px rgba(0,0,0,.4); display: flex; align-items: center; justify-content: center; }
+#ugf-mc .self { position: relative; ${m19 ? "width: 76px; height: 46px; background: #f1f3f4;" : "width: 134px; height: 77px; background: #323f45;"} display: flex; align-items: center; justify-content: center; overflow: hidden; } #ugf-mc .sv { display: flex; } #ugf-mc .sv video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); } #ugf-mc .sv .fc { border-radius: 50%; }
+#ugf-mc .self .sn { position: absolute; left: ${m19 ? 5 : 8}px; bottom: ${m19 ? 4 : 7}px; font: 500 12px Roboto, Arial, sans-serif; color: ${m19 ? "#3c4043" : "#fff"}; } #ugf-mc .self:has(video) .sn { color: #fff; } #ugf-mc .self .dt { position: absolute; right: 7px; bottom: 9px; } ${m19 ? "#ugf-mc .self:not(:has(video)) .fc, #ugf-mc .self:not(:has(video)) .lt { margin: 0 0 6px 16px; }" : ""}
+#ugf-mc .mnu { padding: ${m19 ? "8px 0" : "8px 0"}; border-radius: ${m19 ? 8 : 2}px; box-shadow: 0 2px 6px rgba(0,0,0,.35); min-width: ${m19 ? 240 : 220}px; color: ${m19 ? "#3c4043" : "#212121"}; } #ugf-mc .mnu button { min-height: 40px; padding: 0 20px !important; font: 14px Roboto, Arial, sans-serif !important; } #ugf-mc .mnu button .mi { margin-right: ${m19 ? 20 : 16}px; color: ${m19 ? "#5f6368" : "#212121"}; } #ugf-mc .mnu hr { margin: 8px 0; }
+#ugf-mc .mhd { padding: 12px 20px 10px; font: 500 15px ${m19 ? GS : "Roboto, Arial, sans-serif"}; } #ugf-mc .mnu em { display: block; font-style: normal; font-size: 12px; color: #80868b; margin-top: 2px; } #ugf-mc .rt .open { background: #cdcdcf !important; } #ugf-mc .det.open { background: #cdcdcf !important; } #ugf-mc .det.open .mi { transform: rotate(180deg); }
+#ugf-mc .dg { border-radius: ${m19 ? 8 : 2}px; box-shadow: 0 8px 24px rgba(0,0,0,.3); color: #202124; } #ugf-mc .dh { min-height: 64px; padding: 0 8px 0 24px; } #ugf-mc .dh h2 { font: ${m19 ? "20px " + GS : "500 16px Roboto, Arial, sans-serif"}; color: #3c4043; } #ugf-mc .dx { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: #5f6368; }
+#ugf-mc .df { display: flex; justify-content: flex-end; padding: 8px 16px 14px; } #ugf-mc .b1 { min-width: 64px; height: 36px; padding: 0 12px !important; color: ${T} !important; font: 500 14px ${m19 ? GS : "Roboto, Arial, sans-serif"} !important; border-radius: ${m19 ? 4 : 2}px !important; ${caps} } #ugf-mc .b1:not([disabled]):hover { background: rgba(0,121,107,.06) !important; }
+#ugf-mc .settings .dg { width: 540px; height: ${m19 ? 468 : 400}px; } #ugf-mc .settings .dh { display: none; } #ugf-mc .settings .db { flex: 1; padding: 0; } #ugf-mc .settings .wait { padding: 60px; text-align: center; color: #5f6368; }
+#ugf-mc .stabs { display: flex; justify-content: center; height: ${m19 ? 45 : 51}px; border-bottom: 1px solid #e0e0e0; } #ugf-mc .st { position: relative; width: 150px; display: flex; align-items: center; justify-content: center; color: #757575 !important; font: 500 14px ${m19 ? GS : "Roboto, Arial, sans-serif"} !important; ${caps} } #ugf-mc .st .mi { margin-right: 14px; color: #5f6368; } #ugf-mc .st.on, #ugf-mc .st.on .mi { color: ${T} !important; } #ugf-mc .st.on::after { content: ""; position: absolute; bottom: -1px; ${m19 ? "left: 38px; right: 38px; height: 3px; border-radius: 3px 3px 0 0;" : "left: 0; right: 0; height: 2px;"} background: ${T}; }
+#ugf-mc .scr[tab=a] .sr[data-tab=b], #ugf-mc .scr[tab=b] .sr[data-tab=a] { display: none; } #ugf-mc .srs { padding: 24px 23px 0; } #ugf-mc .sr { position: relative; height: 80px; } #ugf-mc .sr label { display: block; font: 500 14px/18px Roboto, Arial, sans-serif; color: ${T}; }
+#ugf-mc .sr select { appearance: none; display: block; width: 306px; height: 34px; padding: 0 24px 0 0; font: 500 14px Roboto, Arial, sans-serif; color: #3c4043; border-bottom: 1px solid #dadce0; text-overflow: ellipsis; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='5'%3E%3Cpath d='M0 0h10L5 5z' fill='%23bdbdbd'/%3E%3C/svg%3E") no-repeat right 5px center; } #ugf-mc .sr[data-tab=b]:not([data-t="3"]) select { width: 100%; }
+#ugf-mc .tst, #ugf-mc .lvl { position: absolute; left: 383px; top: 17px; height: 32px; display: flex; align-items: center; color: #5f6368 !important; font: 500 14px Roboto, Arial, sans-serif !important; } #ugf-mc .tst .mi { margin-right: 8px; } #ugf-mc .lvl i:not(.mi) { width: 4px; height: 4px; margin-left: 2px; border-radius: 50%; background: ${T}; } #ugf-mc .lvl .mi { margin-right: 10px; }
+#ugf-mc .pvw { position: absolute; right: 25px; top: 0; width: 101px; height: 57px; background: #000; overflow: hidden; } #ugf-mc .pvw video { width: 100%; height: 100%; object-fit: cover; }
+#ugf-mc .invite .dg { width: ${m19 ? 432 : 480}px; height: ${m19 ? 432 : 480}px; } #ugf-mc .invite .db { flex: 1; display: flex; flex-direction: column; } #ugf-mc .itabs { flex: 0 0 40px; display: flex; justify-content: center; border-bottom: 1px solid #e0e0e0; } #ugf-mc .itabs span { display: flex; align-items: center; padding: 0 6px; color: ${T}; border-bottom: ${m19 ? 3 : 2}px solid ${T}; font: 500 14px ${m19 ? GS : "Roboto, Arial, sans-serif"}; ${caps} } #ugf-mc .itabs .mi { margin-right: 4px; } #ugf-mc .itabs .mi svg { width: 20px; height: 20px; }
+#ugf-mc .iw { min-height: 51px; padding: 4px 20px; gap: 6px; border-bottom: 1px solid #e0e0e0; } #ugf-mc .iq { height: 32px; font: 14px Roboto, Arial, sans-serif; } #ugf-mc .iq::placeholder { color: #80868b; opacity: 1; } #ugf-mc .chip { height: 28px; padding: 0 4px 0 12px; border: 1px solid #dadce0; border-radius: 14px; font: 500 12px Roboto, Arial, sans-serif; } #ugf-mc .chip button { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; color: #5f6368; }
+#ugf-mc .il { flex: 1; padding: 6px 0; } #ugf-mc .il::before { content: "Suggestions"; display: block; padding: 8px 22px; font: 12px Roboto, Arial, sans-serif; color: #5f6368; } #ugf-mc .io { height: 48px; padding: 0 22px !important; } #ugf-mc .io > span:not(.lt) { margin-left: 16px; } #ugf-mc .io b { font: 14px/18px Roboto, Arial, sans-serif; color: #202124; } #ugf-mc .io em { font: 12px/16px Roboto, Arial, sans-serif; color: #5f6368; } #ugf-mc .io .check { color: ${T}; } #ugf-mc .invite .df { border-top: 1px solid #e0e0e0; padding: 12px 22px; } #ugf-mc .invite .b1 { background: ${m19 ? "#00796b" : "#009688"} !important; color: #fff !important; padding: 0 20px !important; } #ugf-mc .invite .b1[disabled] { background: #e0e0e0 !important; color: #9e9e9e !important; opacity: 1; }
+#ugf-mc .others { background: none; pointer-events: none; } #ugf-mc .others .dg { width: 360px; pointer-events: auto; } #ugf-mc .others .dh { min-height: 56px; border-bottom: 1px solid #e0e0e0; } #ugf-mc .others h2 { font-size: 14px; } #ugf-mc .others .db { padding: 18px 22px 8px; } #ugf-mc .sh { color: #5f6368; font: 13px/18px Roboto, Arial, sans-serif; } #ugf-mc .url { font: 13px/20px Roboto, Arial, sans-serif; color: #202124; user-select: all; } #ugf-mc .others .url { margin-top: 12px; }
+#ugf-mc .cp { display: flex; align-items: center; height: 40px; font: 500 13px ${m19 ? GS : "Roboto, Arial, sans-serif"} !important; color: #5f6368; } #ugf-mc .cp span { margin-left: 14px; color: #3c4043; } #ugf-mc .others .cp { margin-top: 12px; } #ugf-mc .others .df { border-top: 1px solid #e0e0e0; padding: 0; } #ugf-mc .others .ad { flex: 1; height: 56px; margin: 0; padding: 0 22px !important; } #ugf-mc .others .ad:hover { background: #f1f3f4 !important; border-radius: 0 0 8px 8px; }
+#ugf-mc .det1 { left: ${m19 ? 9 : 16}px; bottom: ${bar + (m19 ? 8 : 12)}px; width: ${m19 ? 418 : 341}px; max-width: calc(100vw - 18px); background: #fff; border-radius: ${m19 ? 8 : 2}px; box-shadow: 0 2px 6px rgba(0,0,0,.35); ${m19 ? "" : "padding: 16px 16px 12px; color: #37474f;"} } #ugf-mc .dtabs { display: flex; height: 44px; border-bottom: 1px solid #e0e0e0; } #ugf-mc .dtabs button { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; color: #5f6368; font: 500 14px ${GS} !important; } #ugf-mc .dtabs span { margin-left: 10px; } #ugf-mc .dtabs .on { color: ${T}; } #ugf-mc .dtabs .on::after { content: ""; position: absolute; bottom: -1px; left: 50%; width: 74px; margin-left: -37px; height: 3px; border-radius: 3px 3px 0 0; background: ${T}; }
+#ugf-mc .d0 { padding: 14px 20px 10px; } #ugf-mc .d0 b { font: 500 13px/20px Roboto, Arial, sans-serif; color: #202124; } #ugf-mc .d0 .url { margin: 6px 0 8px; } #ugf-mc .d1 { padding: 32px 20px; text-align: center; color: #5f6368; } #ugf-mc .det1 h3 { margin: 0 0 14px; font: ${m17 ? "400 20px" : "500 16px"}/26px Roboto, Arial, sans-serif; } #ugf-mc .ji { display: block; font: 500 14px/20px Roboto, Arial, sans-serif; margin-bottom: 8px; } ${m17 ? "#ugf-mc .det1 .url { height: 40px; padding: 0 12px; background: #f5f5f5; font: 14px/40px Roboto, Arial, sans-serif; text-align: right; } #ugf-mc .det1 .cp { margin: 6px auto 0 !important; color: #009688; } #ugf-mc .det1 .cp span { color: #009688; margin-left: 6px; text-transform: uppercase; font-size: 14px; }" : ""} ${era === "m18" ? "#ugf-mc .det1 .ad { width: calc(100% + 32px); margin: 6px -16px -12px !important; padding: 0 16px !important; height: 48px; border-top: 1px solid #e0e0e0 !important; }" : ""}
+#ugf-mc .layout { background: none; } #ugf-mc .layout .dg { width: 464px; } #ugf-mc .layout h2 { font-size: 14px; } #ugf-mc .ls { padding: 4px 28px 24px; display: flex; flex-wrap: wrap; gap: 14px 32px; } #ugf-mc .ls hr { flex: 0 0 100%; border: 0; border-top: 1px solid #e0e0e0; margin: 6px 0; } #ugf-mc .lo { width: 188px; color: #5f6368; font: 500 13px Roboto, Arial, sans-serif !important; text-align: left; } #ugf-mc .lo.auto, #ugf-mc .lo:first-child { height: 40px; display: flex; align-items: center; padding: 0 16px !important; background: #f1f3f4 !important; border: 1px solid transparent !important; } #ugf-mc .lo:first-child span { margin-left: 14px; } #ugf-mc .lo:first-child.on { border-color: ${T} !important; background: #dadce0 !important; }
+#ugf-mc .lp { display: grid; width: 186px; height: 103px; margin-bottom: 8px; gap: 4px; padding: 4px; background: #dadce0; outline: 2px solid transparent; } #ugf-mc .lp b { background: #9aa0a6; } #ugf-mc .lo.on .lp { outline-color: ${T}; } #ugf-mc .lo:hover .lp { background: #cfd2d6; } #ugf-mc .spotlight .lp { padding: 0; } #ugf-mc .sidebar .lp { grid-template: repeat(4, 1fr) / 1fr 32px; } #ugf-mc .sidebar .lp b:first-child { grid-row: 1 / 5; } #ugf-mc .tiled .lp { grid-template: repeat(3, 1fr) / repeat(4, 1fr); }
+#ugf-mc .q1 .dg { width: ${m19 ? 432 : 420}px; } #ugf-mc .q1.rm .dg { width: 242px; } #ugf-mc .q1 h2 { font-size: ${m19 ? 16 : 15}px; } #ugf-mc .q1 .db { padding: 18px 22px 8px; color: #3c4043; font: 13px/20px Roboto, Arial, sans-serif; } #ugf-mc .kn { padding-top: 0 !important; display: flex; align-items: center; } #ugf-mc .kn span:last-child { margin-left: 14px; } #ugf-mc .kn .fc { border-radius: 50%; }
+#ugf-mc .lf { position: fixed; left: 0; right: 0; top: 96px; text-align: center; } #ugf-mc[at] .lf h1 { font: ${m19 ? "36px/44px " + GS : "300 34px/42px Roboto, Arial, sans-serif"}; color: ${m19 ? "#3c4043" : "#37474f"}; } #ugf-mc .lb1 { margin-top: 24px; } #ugf-mc .lb2 { margin-top: 20px; } #ugf-mc .rj, #ugf-mc .hm { height: 36px; padding: 0 20px !important; margin: 0 4px !important; border-radius: ${m19 ? 4 : 2}px !important; font: 500 14px ${m19 ? GS : "Roboto, Arial, sans-serif"} !important; ${caps} } #ugf-mc .rj { border: ${m19 ? "1px solid #dadce0" : "0"} !important; color: ${T} !important; } #ugf-mc .hm { background: ${T} !important; color: #fff !important; box-shadow: ${m19 ? "none" : "0 1px 3px rgba(0,0,0,.4)"}; } #ugf-mc .fb { color: ${T}; font: 500 14px ${m19 ? GS : "Roboto, Arial, sans-serif"} !important; }
+`;
+        } else {
+            const c15 = era === "c15";
+            const F = c15 ? "Roboto, Arial, sans-serif" : "Arial, Helvetica, sans-serif";
+            const top = { c11: 104, c12: 82, c13: 50, c14: 60, c15: 0 }[era];
+            r += era === "c11" ? `
+#ugf-mc .pn { left: 18px; top: 104px; bottom: 116px; width: 245px; border: 1px solid #b9c4d3; border-radius: 9px; background: #fff; box-shadow: 0 7px 9px -2px rgba(90,110,140,.45); padding: 0 11px 15px; }
+#ugf-mc .ph { flex: 0 0 34px; display: flex; align-items: center; border-bottom: 1px solid #dfe3ea; font: bold 13px ${F}; color: #444; } #ugf-mc .ph span { flex: 1; } #ugf-mc .ph .px { display: none; }
+#ugf-mc .ms { padding: 6px 0; font: 13px/17px ${F}; color: #222; } #ugf-mc .mt { display: flex; margin: 3px 0; } #ugf-mc .mt .fc, #ugf-mc .mt .lt { flex: 0 0 24px; margin-right: 6px; border-radius: 0; } #ugf-mc .mt.same { padding-left: 30px; } #ugf-mc .sy { color: #999; margin: 3px 0 3px 8px; padding-left: 10px; text-indent: -10px; }
+#ugf-mc .ft { flex: 0 0 64px; border: 2px solid #7aa7e0; padding: 4px; } #ugf-mc .ta { height: 100%; font: 13px/17px ${F} !important; color: #222; }
+` : c15 ? `
+#ugf-mc .pn { left: 0; top: 0; bottom: 0; width: 320px; background: #fff; box-shadow: 0 0 6px rgba(0,0,0,.4); }
+#ugf-mc .ph { flex: 0 0 56px; display: flex; align-items: center; padding: 0 6px 0 20px; border-bottom: 1px solid #e0e0e0; font: 500 16px ${F}; color: #212121; } #ugf-mc .ph span { flex: 1; } #ugf-mc .px { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #757575; } #ugf-mc .px svg { width: 24px; height: 24px; }
+#ugf-mc .ms { padding: 14px 16px; font: 14px/20px ${F}; color: #212121; } #ugf-mc .ft { flex: 0 0 auto; margin: 10px 16px 16px; padding: 4px 0; border-bottom: 1px solid #bdbdbd; } #ugf-mc .ft:focus-within { border-bottom: 2px solid #0f9d58; } #ugf-mc .ta { height: 22px; font: 14px/20px ${F} !important; color: #212121; }
+#ugf-mc .mt { display: flex; margin: 10px 0 0; } #ugf-mc .mt .fc, #ugf-mc .mt .lt { flex: 0 0 28px; margin-right: 12px; border-radius: 50%; } #ugf-mc .mt.same { margin-top: 2px; padding-left: 40px; } #ugf-mc .mw b { font-weight: 500; } #ugf-mc .mw span { float: right; margin-left: 8px; color: #9e9e9e; font-size: 12px; } #ugf-mc .sy { color: #9e9e9e; font-size: 12px; margin: 4px 0; }
+#ugf-mc .only { position: fixed; z-index: 3; top: 58px; left: 50%; transform: translateX(-50%); display: none; flex-direction: column; align-items: center; color: #fff; font: 16px ${F}; text-shadow: 0 1px 2px rgba(0,0,0,.5); } #ugf-mc[alone] .only { display: flex; } #ugf-mc .inv { margin-top: 20px !important; height: 36px; padding: 0 22px !important; border-radius: 2px !important; background: #0f9d58 !important; color: #fff !important; font: 500 14px ${F} !important; text-transform: uppercase; }
+#ugf-mc .ct { position: fixed; z-index: 3; left: 0; bottom: 56px; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; background: rgba(48,48,48,.9) !important; color: #fff !important; } html[gplex-mcp] #ugf-mc .ct { display: none; }
+#ugf-mc[at=call] :is(.mic, .cam).off { background: #fff !important; color: #212121 !important; } #ugf-mc[at=call] .rb { margin: 0 8px; } #ugf-mc[at=call] .bt { left: calc(50% - 108px) !important; } #ugf-mc .rb.leave { background: #db4437 !important; }
+` : `
+#ugf-mc .pn { ${era === "c12" ? "left: 0; border-right" : "right: 0; border-left"}: 1px solid #ddd; top: ${top}px; bottom: 0; width: 200px; background: #fff; }
+#ugf-mc .ph { flex: 0 0 22px; display: flex; align-items: center; padding: 0 2px 0 9px; background: #f1f1f1; border-bottom: 1px solid #ddd; font: bold 12px ${F}; color: #222; } #ugf-mc .ph span { flex: 1; } #ugf-mc .px { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; color: #888; }
+#ugf-mc .ms { padding: 12px 4px 4px 5px; font: 12px/15px ${F}; color: #222; } #ugf-mc .sy { padding: 0 0 1px; margin-bottom: 1px; border-bottom: 1px solid #eee; font-size: 11px; color: #777; }
+#ugf-mc .mt { display: flex; margin-top: 4px; } #ugf-mc .mt .fc, #ugf-mc .mt .lt { flex: 0 0 28px; margin-right: 6px; border-radius: 0; } #ugf-mc .mt > div { flex: 1; min-width: 0; } #ugf-mc .mt.same { margin-top: 0; padding-left: 34px; } #ugf-mc .mw { display: flex; } #ugf-mc .mw b { flex: 1; color: #1a7fa8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #ugf-mc .mw b.me { color: #c8006e; } #ugf-mc .mw span { color: #777; font-size: 11px; }
+#ugf-mc .ft { flex: 0 0 60px; margin: 0 0 2px 5px; border: 1px solid #ccc; padding: 3px 4px; } #ugf-mc .ft:focus-within { border-color: #4d90fe; } #ugf-mc .ta { height: 100%; font: 12px/15px ${F} !important; color: #222; }
+${era === "c12" ? "" : "html[gplex-mcp] #ugf-mc .rep { right: 210px !important; }"}
+`;
+            r += `
+#ugf-mc .mt > div { min-width: 0; } #ugf-mc .ms a { color: #15c; }
+${era === "c12" ? "#ugf-mc [data-mc=chat][new]:not([new=''])::after { content: ' (' attr(new) ')'; font: bold 11px Arial, sans-serif; white-space: pre; }" : "#ugf-mc [data-mc=chat]:not(.ct) { position: relative; } #ugf-mc [data-mc=chat][new]:not([new=''])::after { content: attr(new); position: absolute; right: 8px; top: 6px; padding: 0 4px; border-radius: 2px; background: #dd4b39; color: #fff; font: bold 11px/15px Arial, sans-serif; }"}
+#ugf-mc .scr { background: rgba(0,0,0,.7); } #ugf-mc .dg { color: #333; }
+`;
+            r += c15 ? `
+#ugf-mc .mnu { width: 184px; padding: 14px 0; box-shadow: 0 2px 6px rgba(0,0,0,.35); border-radius: 2px; color: #424242; } #ugf-mc .mnu button { height: 38px; padding: 0 16px 0 22px !important; font: 14px ${F} !important; } #ugf-mc .mnu button:hover { background: #eee !important; } #ugf-mc .mnu .mi { margin-right: 14px; color: #b0b0b0; } #ugf-mc .mnu hr { margin: 7px 0; }
+#ugf-mc .dg { border-radius: 2px; box-shadow: 0 8px 24px rgba(0,0,0,.4); font: 14px ${F}; } #ugf-mc .dh h2 { font: 500 20px/28px ${F}; color: #212121; } #ugf-mc .dx { width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; color: #757575; } #ugf-mc .dx svg { width: 24px; height: 24px; }
+#ugf-mc .b1 { min-width: 64px; height: 36px; padding: 0 12px !important; border-radius: 2px !important; color: #0f9d58 !important; font: 500 14px ${F} !important; text-transform: uppercase; } #ugf-mc .df { display: flex; align-items: center; justify-content: flex-end; }
+#ugf-mc .invite .dg { width: 512px; padding: 20px 24px 22px; } #ugf-mc .as { margin-top: 8px; font-weight: 700; color: #424242; } #ugf-mc .iw { min-height: 40px; margin-top: 10px; border-bottom: 2px solid #0f9d58; gap: 6px; } #ugf-mc .iq { height: 34px; font: 16px ${F}; } #ugf-mc .iq::placeholder { color: #bdbdbd; opacity: 1; } #ugf-mc .chip { height: 28px; padding: 0 4px 0 12px; border-radius: 14px; background: #e0e0e0; font-size: 13px; } #ugf-mc .chip button { width: 22px; height: 22px; display: flex; align-items: center; justify-content: center; color: #757575; }
+#ugf-mc .il { max-height: 192px; box-shadow: 0 2px 5px rgba(0,0,0,.3); } #ugf-mc .io { height: 48px; padding: 0 16px !important; } #ugf-mc .io:hover { background: #eee !important; } #ugf-mc .io > span:not(.lt) { margin-left: 16px; } #ugf-mc .io b { font-weight: 400; color: #212121; } #ugf-mc .io em { font-size: 12px; color: #757575; } #ugf-mc .io .check { color: #0f9d58; } #ugf-mc .invite .df { margin-top: 24px; } #ugf-mc .cl { margin-right: auto !important; display: flex; align-items: center; color: #424242; font: 500 14px ${F} !important; text-transform: uppercase; } #ugf-mc .cl span { margin-left: 14px; } #ugf-mc .invite .b1 { padding: 0 20px !important; background: #0f9d58 !important; color: #fff !important; } #ugf-mc .invite .b1[disabled] { background: #eee !important; color: #9e9e9e !important; opacity: 1; }
+#ugf-mc .settings .dg { width: 420px; height: 477px; } #ugf-mc .settings .dh { display: none; } #ugf-mc .settings .db { flex: 1; } #ugf-mc .settings .df { padding: 0 24px 16px; } #ugf-mc .stabs { display: flex; justify-content: center; height: 60px; border-bottom: 1px solid #e0e0e0; } #ugf-mc .st { position: relative; width: 150px; color: #9e9e9e !important; font: 500 14px ${F} !important; text-transform: uppercase; } #ugf-mc .st.on { color: #0f9d58 !important; } #ugf-mc .st.on::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #0f9d58; }
+#ugf-mc .scr[tab=a] .sr[data-tab=b], #ugf-mc .scr[tab=b] :is(.sr[data-tab=a], .dgn) { display: none; } #ugf-mc .srs { padding: 24px 24px 0; } #ugf-mc .sr { position: relative; height: 80px; } #ugf-mc .sr label { display: block; font: 500 14px/18px ${F}; color: #0f9d58; } #ugf-mc .sr select { appearance: none; display: block; width: 232px; height: 38px; padding: 0 24px 0 0; font: 500 14px ${F}; color: #424242; border: 0; border-bottom: 1px solid #e0e0e0; text-overflow: ellipsis; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='5'%3E%3Cpath d='M0 0h10L5 5z' fill='%23bdbdbd'/%3E%3C/svg%3E") no-repeat right 5px center; } #ugf-mc .sr[data-tab=b] select { width: 100%; }
+#ugf-mc .tst { position: absolute; left: 272px; top: 18px; height: 32px; display: flex; align-items: center; color: #757575 !important; font: 14px ${F} !important; } #ugf-mc .tst span { margin-left: 8px; } #ugf-mc .pvw { position: absolute; right: 0; top: 0; width: 100px; height: 56px; background: #f5f5f5; overflow: hidden; } #ugf-mc .pvw video { width: 100%; height: 100%; object-fit: cover; } #ugf-mc .dgn { display: flex; align-items: flex-start; padding: 6px 24px 0; font: 14px/20px ${F}; color: #616161; } #ugf-mc .dgn input { accent-color: #0f9d58; width: 18px; height: 18px; margin: 1px 18px 0 0; flex: 0 0 auto; }
+#ugf-mc .q1 .dg { width: 420px; padding: 20px 24px; } #ugf-mc .q1 .dh h2 { font-size: 16px; }
+` : `
+#ugf-mc .mnu { padding: 6px 0; border: 1px solid rgba(0,0,0,.2); box-shadow: 0 2px 4px rgba(0,0,0,.2); color: #333; min-width: 160px; } #ugf-mc .mnu button { height: 28px; padding: 0 30px 0 20px !important; font: 13px ${F} !important; } #ugf-mc .mnu button:hover { background: #eee !important; } #ugf-mc .mnu .mi { display: none; } #ugf-mc .mnu hr { margin: 6px 0; }
+#ugf-mc .dg { width: 512px; padding: 40px; font: 13px/18px ${F}; } #ugf-mc .settings .dg { width: 740px; max-width: calc(100vw - 16px); padding: 56px 52px 48px; } #ugf-mc .dh h2 { font: 20px/24px ${F}; color: #222; } #ugf-mc .dx { width: 24px; height: 24px; margin: -26px -26px 0 0 !important; color: #888; display: flex; align-items: center; justify-content: center; } #ugf-mc .settings .dx { display: none; } #ugf-mc .db { margin-top: 14px; } #ugf-mc .settings p { margin: 0 0 20px; font: 16px/22px ${F}; color: #666; } #ugf-mc .settings .db { display: grid; grid-template-columns: 260px 1fr; column-gap: 34px; } #ugf-mc .settings p, #ugf-mc .dgn { grid-column: 1 / 3; }
+#ugf-mc .pvw { width: 260px; height: 147px; margin-top: 2px; background: #000; overflow: hidden; } #ugf-mc .pvw video { width: 100%; height: 100%; object-fit: cover; } #ugf-mc .sr { position: relative; margin-bottom: 26px; } #ugf-mc .sr label { position: absolute; left: 9px; top: 8px; color: #666; pointer-events: none; } #ugf-mc .sr select { display: block; width: 100%; height: 34px; padding: 0 8px 0 34px; border: 1px solid #ddd; border-radius: 0; background: linear-gradient(#f8f8f8, #f1f1f1); font: bold 14px ${F}; color: #555; } #ugf-mc .tst { margin-top: 6px !important; color: #15c !important; text-decoration: underline; font: 15px ${F} !important; } #ugf-mc .dgn { display: flex; align-items: center; margin-top: 14px; font: 15px ${F}; } #ugf-mc .dgn input { margin: 0 6px 0 0; }
+#ugf-mc .df { display: flex; gap: 14px; margin-top: 20px; } #ugf-mc .settings .df { justify-content: flex-end; } #ugf-mc .b1, #ugf-mc .b2 { height: 34px; min-width: 86px; padding: 0 12px !important; border-radius: 2px !important; font: bold 13px ${F} !important; } #ugf-mc .b1 { border: 1px solid #3079ed !important; background: linear-gradient(#4d90fe, #4787ed) !important; color: #fff !important; } #ugf-mc .b2 { border: 1px solid #dcdcdc !important; background: linear-gradient(#f5f5f5, #f1f1f1) !important; color: #444 !important; } #ugf-mc .b2:hover { border-color: #c6c6c6 !important; }
+#ugf-mc .iw { min-height: 34px; padding: 2px 8px; border: 1px solid #ccc; gap: 4px; } #ugf-mc .iw:focus-within { border-color: #4d90fe; } #ugf-mc .iq { height: 28px; } #ugf-mc .chip { height: 22px; padding: 0 2px 0 7px; background: #1ba1dc; color: #fff; border-radius: 2px; font-weight: bold; font-size: 12px; } #ugf-mc .chip button { width: 18px; height: 18px; color: #fff; display: flex; align-items: center; justify-content: center; } #ugf-mc .il { height: 176px; margin-top: 6px; } #ugf-mc .io { height: 34px; padding: 0 8px !important; } #ugf-mc .io:hover { background: #eee !important; } #ugf-mc .io > span:not(.lt) { margin-left: 10px; display: flex; gap: 8px; } #ugf-mc .io b { color: #222; } #ugf-mc .io em { color: #777; } #ugf-mc .io .check { color: #4787ed; }
+#ugf-mc .lk { display: flex; align-items: center; margin-top: 12px; color: #666; } #ugf-mc .lk input { flex: 1; margin-left: 10px; height: 27px; padding: 0 8px; border: 1px solid #d9d9d9; color: #333; } #ugf-mc .q1 .dg { width: 400px; }
+@media (max-width: 760px) { #ugf-mc .settings .dg { padding: 24px 20px; } #ugf-mc .settings .db { display: block; } #ugf-mc .pvw { margin: 0 auto 16px; } }
+`;
+            r += `
+#ugf-mc .kn { display: flex; align-items: center; gap: 10px; padding: 12px 0; } #ugf-mc .q1 .df { justify-content: flex-end; }
+#ugf-mc .lf { position: fixed; left: 0; right: 0; top: 140px; text-align: center; } #ugf-mc .lf h1 { font: ${c15 ? "300 34px/42px" : "26px/34px"} ${F}; color: ${c15 ? "#fff" : "#444"}; } #ugf-mc .lb1 { margin-top: 26px; } #ugf-mc .lb2 { margin-top: 18px; } #ugf-mc .rj, #ugf-mc .hm { height: ${c15 ? 36 : 29}px; padding: 0 16px !important; margin: 0 6px !important; border-radius: 2px !important; font: ${c15 ? "500 14px" : "bold 11px"} ${F} !important; } #ugf-mc .rj { ${c15 ? "background: #0f9d58 !important; color: #fff !important;" : "border: 1px solid #3079ed !important; background: linear-gradient(#4d90fe, #4787ed) !important; color: #fff !important;"} } #ugf-mc .hm { ${c15 ? "color: #fff !important;" : "border: 1px solid #dcdcdc !important; background: linear-gradient(#f5f5f5, #f1f1f1) !important; color: #444 !important;"} } #ugf-mc .fb { color: ${c15 ? "#fff" : "#15c"} !important; }
+${era === "c12" ? `#ugf-mc[at=join] .card { padding-left: 8px; padding-right: 8px; border: 0 !important; border-radius: 0 !important; background: #fff !important; box-shadow: 0 0 8px rgba(0,0,0,.25); } #ugf-mc[at=join] .card h1 { font: bold 18px ${F} !important; color: #222 !important; } #ugf-mc[at=join] .frame { left: 81px; top: 76px; width: 288px; height: 198px; border: 0; background: #f5f5f5; box-shadow: 0 1px 6px rgba(0,0,0,.35); } #ugf-mc[at=join] .card .tools { position: absolute; left: 97px; top: 244px; width: 256px; margin: 0; gap: 18px; justify-content: flex-start; font: bold 11px ${F}; color: #333; } #ugf-mc .tools b { margin-left: 12px; font-weight: bold; } #ugf-mc[at=join] .card .line { margin-top: 232px; } #ugf-mc[at=join] .card .jn { height: 30px; border: 1px solid #29691d !important; border-radius: 2px !important; background: linear-gradient(#3d9400, #398a00) !important; font: bold 12px ${F} !important; }` : ""}
+`;
+        }
+        return r + `
+@media (max-width: 640px) { #ugf-mc .pn { left: 0; right: 0; width: auto; max-width: none; } #ugf-mc .bk { display: none; } ${m ? "html[gplex-mcp] #ugf-mc .bar { right: 0; } html[gplex-mcp] #ugf-mc[at=call] .bt { left: calc(50% - 72px); } #ugf-mc .pn { bottom: " + (bar + 0) + "px; }" : ""} #ugf-mc .sr select { width: 100%; max-width: 100%; } #ugf-mc .tst, #ugf-mc .lvl, #ugf-mc .pvw { position: static; } #ugf-mc .sr { height: auto; margin-bottom: 16px; } #ugf-mc .dg { padding-left: ${m ? 0 : 16}px; padding-right: ${m ? 0 : 16}px; } #ugf-mc .lo { width: 100%; } }`;
+    }
+    function ugfMeetCallCss(era) {
+        const m = era.charAt(0) === "m";
+        const H = "html[gplex-mc]";
+        const J = H + '[gplex-mcs="join"]';
+        const C = H + '[gplex-mcs="call"]';
+        const P = H + "[gplex-mcp]";
+        // the stage: top right bottom left (and where Google's panel stands beside it)
+        const S = ugfMeetCallRoom(era, false);
+        const left = era === "c11";
+        const pt = { c11: 104, c12: 82, c13: 50, c14: 60, c15: 64, m17: 0, m18: 0, m19: 0 }[era];
+        // the preview before joining: x from the middle, y, width, height
+        const V = { c11: [-128, 196, 256, 144], c12: [-128, 196, 256, 144], c13: [-76, 372, 152, 114], c14: [-76, 372, 152, 114], m17: [-250, 88, 500, 282], m18: [-250, 88, 500, 200] }[era];
+        const pv = V ? "left: calc(50% + " + V[0] + "px) !important; top: " + V[1] + "px !important; width: " + V[2] + "px !important; height: " + V[3] + "px !important;"
+            : era === "m19" ? "left: calc(50% - min(608px, 48.6vw)) !important; top: calc(50% - min(182px, 14.6vw)) !important; width: min(740px, 59vw) !important; height: min(416px, 33.2vw) !important;"
+                : "inset: 0 !important; width: 100% !important; height: 100% !important;";
+        const pc = m ? "#00897b" : era === "c15" ? "#0f9d58" : "#4d90fe";
+        const page = { c11: "#f4f8fb", c12: "#f4f8fb", c13: "#fff", c14: "#fff", c15: "#263238", m17: "#eee", m18: "#fefefe", m19: "#fff" }[era];
+        const stage = { c11: "#f4f8fb", c12: "#fff", c13: "#fff", c14: "#1a1a1a", c15: "#1a1a1a", m17: "#111", m18: "#111", m19: "#111" }[era];
+        const f = m || era === "c15" ? "Roboto, Arial, sans-serif" : "Arial, Helvetica, sans-serif";
+        const K = { "surface": "#fff", "surface-container": "#fff", "surface-container-low": "#fff", "surface-container-lowest": "#fff", "surface-container-high": "#fff", "surface-container-highest": "#eee",
+            "surface-variant": "#eee", "on-surface": "#212121", "on-surface-variant": "#616161", "outline": "#9e9e9e", "outline-variant": "#e0e0e0", "primary": pc, "on-primary": "#fff", "primary-container": m ? "#e0f2f1" : era === "c15" ? "#e6f4ea" : "#e0ecff",
+            "on-primary-container": "#212121", "secondary": "#546e7a", "on-secondary": "#fff", "secondary-container": "#eceff1", "on-secondary-container": "#37474f", "tertiary": pc, "on-tertiary": "#fff",
+            "tertiary-container": "#eceff1", "on-tertiary-container": "#37474f", "inverse-surface": "#323232", "inverse-on-surface": "#fff", "inverse-primary": "#80cbc4" };
+        const tok = Object.keys(K).map(function(k) {
+            return "--gm3-sys-color-" + k + ": " + K[k] + " !important;";
+        }).join(" ");
+        const sq = m ? era === "m19" ? "8px" : "2px" : "0";
+        const r = [
+            // Google's colours, everywhere but on the videos
+            H + " body > :not(#ugf-mc), " + H + " body > :not(#ugf-mc) :not(main, main *) { " + tok + " --gm3-list-container-shape: " + (era === "m19" ? "4px" : m ? "2px" : "0") + " !important; }",
+            H + " body { background: " + page + " !important; overflow: hidden !important; }",
+            H + " :is([role=menu], [role=dialog], [role=alertdialog], [role=listbox]):not(#ugf-mc *, main *), " + H + " aside { font-family: " + f + " !important; border-radius: " + sq + " !important; }",
+            H + " :is([role=menu], [role=dialog], [role=alertdialog], [role=listbox], aside) :not(i, svg, svg *, [class*='symbols' i], [class*='icons' i]) { font-family: " + f + " !important; }",
+            H + " :is([role=dialog], [role=alertdialog], aside) :is(button, [role=button]):not([aria-label]) { border-radius: " + (era === "m19" ? "4px" : "2px") + " !important; }",
+            // ---- before the meeting: only Google's preview shows
+            J + " body > c-wiz, html[gplex-mcs=left] body > c-wiz { visibility: hidden !important; background: transparent !important; }",
+            J + " [ugf-mcv] { visibility: visible !important; position: fixed !important; margin: 0 !important; min-width: 0 !important; min-height: 0 !important; max-width: none !important; border-radius: " + (era === "m19" ? "8px" : "0") +
+                " !important; overflow: hidden !important; " + pv + " }",
+            J + " [ugf-mcv] *:not([jsname=QgSmzd], [jsname=QgSmzd] *) { border-radius: 0 !important; }",
+            H + " [data-is-hoisted], " + H + " [data-is-hoisted] > * { border-radius: " + (era === "m19" ? "4px" : m ? "2px" : "0") + " !important; }",
+            J + " :is([role=dialog], [role=alertdialog], [role=menu]):not(#ugf-mc *) { visibility: visible !important; }",
+            H + " [ugf-mch] { visibility: hidden !important; }",
+            H + " [ugf-mcx] { display: none !important; }",
+            // ---- in the call: Google's bars see-through, its stage where the period had it
+            C + " body > c-wiz { background: " + stage + " !important; }",
+            C + ' :is([data-side="1"], [data-side="3"]) { opacity: 0 !important; pointer-events: none !important; }',
+            C + " main { transform: var(--ugf-mc-fit, none) !important; transform-origin: 0 0 !important; }",
+            C + " [ugf-mcb] { background: " + (era === "m17" || era === "m18" ? "#263238" : era === "m19" ? "#202124" : "#000") + " !important; } " + C + " [ugf-mcb] > div { background: none !important; } " + C + " [ugf-mcn] { visibility: hidden !important; }",
+            C + " [ugf-mct], " + H + " [role=tooltip]:not(#ugf-mc *, #ugf-mca *) { visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; } " + C + " [ugf-mct] * { visibility: hidden !important; }",
+            C + " [ugf-mcs] { border-radius: 0 !important; clip-path: none !important; }",
+            era === "m19" ? "" : H + " [role=dialog] [role=tab], " + H + " [role=dialog] [role=tab] * { border-radius: 0 !important; }",
+            era === "c13" ? C + " body > c-wiz > [role=dialog] { left: 76px !important; }" : "",
+            // the pictures, controls and words Gplex draws
+            "#ugf-mc { font: 13px " + f + "; color: #333; -webkit-font-smoothing: " + (m ? "antialiased" : "auto") + "; }",
+            "#ugf-mc *, #ugf-mc { box-sizing: border-box; }",
+            "#ugf-mc button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; outline-offset: 2px; }",
+            "#ugf-mc button[disabled] { opacity: .5; cursor: default; }",
+            "#ugf-mc a { color: #15c; text-decoration: none; cursor: pointer; } #ugf-mc a:hover { text-decoration: underline; }",
+            "#ugf-mc .sp { flex: 1; } #ugf-mc .mi { display: inline-flex; } #ugf-mc .mi svg { fill: currentColor; display: block; } #ugf-mc img { display: inline-block; }",
+            "#ugf-mc .hd, #ugf-mc .bar, #ugf-mc .side, #ugf-mc .tr, #ugf-mc .tabs2, #ugf-mc .wm, #ugf-mc .rep, #ugf-mc .beta { position: fixed; z-index: 2; }",
+            "#ugf-mc .hd { top: 0; left: 0; right: 0; display: flex; align-items: center; }",
+            "#ugf-mc .bt { position: fixed; z-index: 3; display: flex; }",
+            '#ugf-mc :not(.off) > .mic_off, #ugf-mc :not(.off) > .videocam_off, #ugf-mc .off > .mic, #ugf-mc .off > .videocam { display: none; }',
+            "#ugf-mc .gnm { display: flex; justify-content: center; margin: 14px 0; } #ugf-mc .gnm input { width: 260px; max-width: 80%; outline: 0; font: " + (m || era === "c15" ? "16px " + f + "; padding: 8px 2px; border: 0; border-bottom: 1px solid #9e9e9e; background: none; color: inherit; text-align: left; }" : "13px " + f + "; height: 29px; padding: 1px 8px; border: 1px solid #d9d9d9; border-top-color: #c0c0c0; background: #fff; color: #333; }") + " #ugf-mc .gnm input:focus { " + (m || era === "c15" ? "border-bottom: 2px solid " + (era === "c15" ? "#0f9d58" : "#00796b") + "; padding-bottom: 7px; }" : "border-color: #4d90fe; }"),
+            "#ugf-mc .line:empty { display: none; } #ugf-mc h1 { margin: 0; font-weight: 400; }",
+            "#ugf-mc .nm, #ugf-mc .ac div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }"
+        ];
+        const add = function(t) {
+            t.trim().split("\n").forEach(function(l) {
+                r.push(l.trim());
+            });
+        };
+        if (m) {
+            const bh = era === "m17" ? 80 : 88;
+            add(`
+#ugf-mc .hd { height: 72px; padding: 0 20px 0 16px; }
+#ugf-mc .lg { width: 40px; height: 40px; } #ugf-mc .wd { font: 22px "Google Sans", "Product Sans", Roboto, Arial, sans-serif; color: #5f6368; margin-left: 8px; }
+#ugf-mc .ac { text-align: right; margin-right: 12px; color: #3c4043; font-size: 13px; line-height: 17px; max-width: 45vw; } #ugf-mc .ac a { color: #3c4043; }
+#ugf-mc .hd .pfp { width: 36px; height: 36px; border-radius: 50%; display: block; }
+#ugf-mc .rb { width: 56px; height: 56px; margin: 0 8px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+#ugf-mc[at=join] .rb { border: 1px solid #fff; color: #fff; }
+#ugf-mc[at=join] .dots { color: #fff; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; position: fixed; z-index: 3; }
+#ugf-mc[at=call] .bar { left: 0; right: 0; bottom: 0; height: ${bh}px; background: ${era === "m17" ? "#fafafa" : "#fff"}; color: ${era === "m19" ? "#3c4043" : "#37474f"}; display: flex; align-items: stretch; }
+#ugf-mc[at=call] .bt { bottom: ${(bh - 56) / 2}px; left: calc(50% - 108px); }
+#ugf-mc[at=call] .rb { border: 1px solid ${era === "m19" ? "#dadce0" : "#e0e0e0"}; background: transparent; }
+#ugf-mc[at=call] .rb:hover { background: rgba(0,0,0,.04); }
+#ugf-mc .rb.leave { color: ${era === "m17" ? "#ff5656" : era === "m18" ? "#e53935" : "#d93025"}; }
+#ugf-mc .det { display: flex; align-items: center; padding: 0 16px 0 23px !important; font-size: 18px !important; max-width: calc(50% - 124px); }
+#ugf-mc .det .mi { margin-left: 8px; }
+#ugf-mc .rt { margin-left: auto; display: flex; }
+#ugf-mc .lb { min-width: ${era === "m19" ? 158 : 118}px; font-size: 13px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#ugf-mc .lb span { margin-top: 6px; } #ugf-mc .lb:hover, #ugf-mc .det:hover, #ugf-mc .rt .dots:hover { background: rgba(0,0,0,.05) !important; }
+#ugf-mc .rt .dots { width: 60px; display: flex; align-items: center; justify-content: center; }
+#ugf-mc .tr { top: 0; right: 0; display: flex; align-items: center; color: #37474f; }
+html[gplex-mc] [ugf-mcm] { position: fixed !important; opacity: 0 !important; pointer-events: none !important; }
+html[gplex-mcs="call"] [ugf-mcm] { right: 8px !important; bottom: ${bh - 48}px !important; width: 44px !important; height: 44px !important; }
+#ugf-mc .jn { font-weight: 700; } #ugf-mc[at=join] h1 { color: #37474f; }`);
+            if (era === "m17") {
+                add(`
+#ugf-mc[at=call] .rb .mic, #ugf-mc[at=call] .rb .videocam { display: none; } #ugf-mc[at=call] .rb .mic_off, #ugf-mc[at=call] .rb .videocam_off { display: inline-flex !important; } #ugf-mc[at=call] :is(.mic, .cam).off { background: #ff5656 !important; border-color: #ff5656 !important; color: #fff; }`);
+            } else if (era === "m18") {
+                add(`
+#ugf-mc[at=call] :is(.mic, .cam).off { background: #e53935 !important; border-color: #e53935 !important; color: #fff; }`);
+            } else {
+                add(`
+#ugf-mc :is(.mic, .cam).off { background: #d93025 !important; border-color: #d93025 !important; color: #fff; }
+#ugf-mc[at=join] { --pw: min(740px, 59vw); --ph: min(416px, 33.2vw); --pl: calc(50% - min(608px, 48.6vw)); --pt: calc(50% - min(182px, 14.6vw)); }
+#ugf-mc[at=join] .bt { left: calc(var(--pl) + var(--pw) / 2 - 72px); top: calc(var(--pt) + var(--ph) - 72px); }
+#ugf-mc[at=join] .dots { left: calc(var(--pl) + var(--pw) - 52px); top: calc(var(--pt) + var(--ph) - 64px); }
+#ugf-mc .col { position: fixed; z-index: 2; left: calc(var(--pl) + var(--pw) + 24px); right: 24px; top: calc(var(--pt) + var(--ph) / 2 - 92px); text-align: center; max-width: 452px; }
+#ugf-mc .col h1 { font: 28px/36px "Google Sans", Roboto, Arial, sans-serif; color: #202124; } #ugf-mc .line { margin: 20px 0 0; font-weight: 500; color: #202124; }
+#ugf-mc .row { margin-top: 20px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+#ugf-mc .go { display: flex; flex-wrap: wrap; gap: 8px; } #ugf-mc .jn, #ugf-mc .alt { height: 48px; border-radius: 24px !important; padding: 0 24px !important; font: 500 14px "Google Sans", Roboto, Arial, sans-serif !important; }
+#ugf-mc .jn { background: #00796b !important; color: #fff !important; box-shadow: 0 1px 2px rgba(60,64,67,.3), 0 1px 3px 1px rgba(60,64,67,.15); } #ugf-mc .alt { color: #00796b !important; }
+#ugf-mc .pr { height: 48px; border-radius: 24px !important; padding: 0 24px 0 18px !important; background: #fff !important; color: #00796b !important; display: flex; align-items: center; font: 500 14px "Google Sans", Roboto, Arial, sans-serif !important; box-shadow: 0 1px 2px rgba(60,64,67,.3), 0 1px 3px 1px rgba(60,64,67,.15); }
+#ugf-mc .pr .mi { margin-right: 10px; } #ugf-mc .pr .mi svg { width: 20px; height: 20px; } #ugf-mc[wait] .pr { display: none; }`);
+            }
+            if (era !== "m19") {
+                const cw = era === "m17" ? 560 : 700;
+                const vh = V[3];
+                add(`
+#ugf-mc .card { position: absolute; left: calc(50% - ${cw / 2}px); top: 72px; width: ${cw}px; min-height: ${vh + 330}px; padding: ${vh + 16 + (era === "m17" ? 22 : 18)}px 0 0; background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.37); text-align: center; }
+${era === "m18" ? "#ugf-mc .card { top: 88px; padding-top: " + (vh + 18) + "px; }" : ""}
+#ugf-mc .card h1 { font: 300 34px/42px Roboto, Arial, sans-serif; } #ugf-mc .card .line { margin-top: 18px; font-size: 13px; color: #212121; padding: 0 24px; }
+#ugf-mc .go { margin-top: 26px; display: flex; justify-content: center; gap: 8px; } #ugf-mc .jn, #ugf-mc .alt { height: 44px; padding: 0 20px !important; border-radius: 2px !important; font: 700 14px Roboto, Arial, sans-serif !important; text-transform: uppercase; }
+#ugf-mc .jn { background: ${era === "m17" ? "#26a69a" : "#009688"} !important; color: #fff !important; box-shadow: 0 1px 4px rgba(0,0,0,.4); } #ugf-mc .alt { color: #00897b !important; }
+#ugf-mc .conf { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; border-top: 1px solid #e0e0e0; display: flex; align-items: center; justify-content: center; gap: 24px; text-align: left; } #ugf-mc[wait] .conf { visibility: hidden; }
+#ugf-mc .q { font-size: 12px; color: #757575; margin-bottom: 8px; } #ugf-mc .pm { height: 36px; padding: 0 16px !important; background: ${era === "m17" ? "#546e7a" : "#57737e"} !important; color: #fff !important; border-radius: 2px !important; font: 700 14px Roboto, Arial, sans-serif !important; text-transform: uppercase; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+#ugf-mc[at=join] .bt { left: calc(50% - 72px); top: ${V[1] + vh - 74}px; }
+#ugf-mc[at=join] .rb { margin: 0 10px; } #ugf-mc[at=join] .bt { left: calc(50% - 76px); }
+#ugf-mc[at=join] .dots { left: calc(50% + ${era === "m17" ? 201 : 206}px); top: ${era === "m17" ? V[1] + vh - 66 : V[1] + 12}px; }
+@media (max-width: ${cw + 20}px) { #ugf-mc .card { left: 0; width: 100%; } }`);
+            }
+        } else if (era === "c15") {
+            add(`
+#ugf-mc { color: #fff; } #ugf-mc .shade { position: fixed; z-index: 2; top: 0; left: 0; right: 0; height: 96px; background: linear-gradient(rgba(0,0,0,.55), transparent); pointer-events: none; }
+#ugf-mc .hd { height: 64px; padding: 0 16px 0 22px; } #ugf-mc .gw { font: 24px "Google Sans", "Product Sans", Arial, sans-serif; letter-spacing: -.5px; }
+#ugf-mc .w { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: #fff; }
+#ugf-mc .bt { left: calc(50% - 114px); bottom: 24px; } #ugf-mc[at=join] .bt { left: calc(50% - 76px); }
+#ugf-mc .rb { width: 56px; height: 56px; margin: 0 10px; border-radius: 50%; background: rgba(33,33,33,.6); display: flex; align-items: center; justify-content: center; color: #fff; }
+#ugf-mc .rb.leave { background: #ec1222; } #ugf-mc .beta { left: 22px; bottom: 24px; font-size: 16px; }
+#ugf-mc .mid { position: fixed; z-index: 3; left: 24px; right: 24px; top: 60%; text-align: center; text-shadow: 0 1px 3px rgba(0,0,0,.6); } #ugf-mc .mid h1 { font: 300 34px/42px Roboto, Arial, sans-serif; } #ugf-mc .line { margin-top: 12px; font-size: 14px; }
+#ugf-mc .go { margin-top: 24px; display: flex; justify-content: center; gap: 8px; } #ugf-mc .jn, #ugf-mc .alt { height: 36px; padding: 0 24px !important; border-radius: 2px !important; background: #0f9d58 !important; color: #fff !important; font: 500 14px Roboto, Arial, sans-serif !important; text-transform: uppercase; box-shadow: 0 1px 4px rgba(0,0,0,.4); }
+#ugf-mc .alt { background: transparent !important; box-shadow: none; }
+html[gplex-mc] [ugf-mcm] { position: fixed !important; top: 10px !important; right: 16px !important; width: 44px !important; height: 44px !important; opacity: 0 !important; pointer-events: none !important; }`);
+        } else {
+            add(`
+#ugf-mc .card { position: absolute; left: calc(50% - 225px); top: 104px; width: 450px; min-height: 400px; padding: 40px 24px 28px; text-align: center; border: 1px solid #a9b4c4; border-radius: 12px; background: linear-gradient(#e4e8ed, #fff 40px); }
+#ugf-mc .card h1 { font: bold 16px Arial, sans-serif; color: #444; } #ugf-mc .frame { position: absolute; left: 90px; top: 85px; width: 268px; height: 156px; border: 6px solid #ccc; border-radius: 3px; }
+#ugf-mc .card .line { position: relative; margin-top: 202px; color: #8a98ab; font-weight: bold; } #ugf-mc .card .line:empty { display: block; min-height: 15px; }
+#ugf-mc .tools { margin-top: 14px; display: flex; justify-content: center; gap: 24px; color: #5a6b82; } #ugf-mc .tools .tb { display: flex; align-items: center; } #ugf-mc .tools .tb span { margin-left: 6px; } #ugf-mc .tools .off img { opacity: .4; }
+#ugf-mc .card .go { margin-top: 20px; } #ugf-mc .card .jn { height: 34px; padding: 0 18px !important; border: 1px solid #1d7a24 !important; border-radius: 4px !important; background: linear-gradient(#3fae46, #2a8b31) !important; color: #fff !important; font: bold 15px Arial, sans-serif !important; text-shadow: 0 -1px rgba(0,0,0,.2); box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+#ugf-mc .alt { margin-left: 12px !important; color: #15c !important; }
+#ugf-mc .win { position: absolute; inset: 0; } #ugf-mc[at=join] .dark { position: absolute; top: 50px; left: 4px; right: 4px; height: 312px; background: #3e3e3e; text-align: center; padding-top: 44px; }
+#ugf-mc .dark h1 { font: 26px Arial, Helvetica, sans-serif; color: #aaa; } #ugf-mc .dark .pfp { width: 72px; height: 72px; border-radius: 0 !important; margin: 34px 0 36px; }
+#ugf-mc .dark .jn { min-width: 72px; height: 29px; padding: 0 16px !important; border: 1px solid #3079ed !important; border-radius: 2px !important; background: linear-gradient(#4d90fe, #4787ed) !important; color: #fff !important; font: bold 12px Arial, sans-serif !important; } #ugf-mc .dark .alt { color: #ddd !important; }
+#ugf-mc .win > .line { position: absolute; top: 500px; left: 0; right: 0; text-align: center; color: #777; }`);
+            if (era === "c11" || era === "c12") {
+                add(`
+#ugf-mc .hd { height: 96px; padding: 0 40px 0 20px; } #ugf-mc .hd a { margin-left: 10px; color: #8ea6cf; }
+#ugf-mc .bar { left: 16px; right: 16px; bottom: 0; height: 90px; padding: 0 8px; display: flex; border: 1px solid #aab3c0; border-bottom: 0; border-radius: 10px 10px 0 0; background: linear-gradient(#e6e9ee, #cdd3dc 60%, #bfc7d2); }
+#ugf-mc .bar .tb { width: 90px; height: 86px; margin-top: 2px !important; padding-top: 6px !important; display: flex; flex-direction: column; align-items: center; justify-content: space-between; color: #4a5a70; font: bold 12px Arial, sans-serif !important; text-shadow: 0 1px #eef1f5; border: 1px solid transparent !important; border-radius: 6px !important; }
+#ugf-mc .bar .tb span { padding-bottom: 8px; white-space: nowrap; } #ugf-mc .bar .tb:hover { background: rgba(255,255,255,.35) !important; } #ugf-mc .bar .tb.on { background: linear-gradient(#c3cad5, #e9ecf1) !important; border-color: #8f9aab !important; box-shadow: inset 0 2px 5px rgba(0,0,0,.3); } #ugf-mc .bar .off img { opacity: .45; }
+html[gplex-mc] main video { outline: 2px solid #5cb87a; }
+html[gplex-mc] [ugf-mcm] { position: fixed !important; right: 100px !important; bottom: 90px !important; width: 10px !important; height: 10px !important; opacity: 0 !important; pointer-events: none !important; }`);
+            }
+            if (era === "c12") {
+                add(`
+#ugf-mc[at=call] .hd { height: 42px; padding: 0 0 0 15px; background: #fff; border-bottom: 1px solid #ddd; color: #333; font: bold 11px Arial, sans-serif; }
+#ugf-mc[at=call] .r { height: 20px; padding: 0 18px !important; border-left: 1px solid #ddd !important; display: flex; align-items: center; } #ugf-mc .r img + b { margin-left: 14px; } #ugf-mc .r b { font: bold 11px Arial, sans-serif; } #ugf-mc .r.off { color: #dd4b39; } #ugf-mc .r.off img { opacity: .45; }
+#ugf-mc .tabs2 { top: 42px; left: 0; right: 0; height: 40px; background: #f5f5f5; border-bottom: 1px solid #e0e0e0; display: flex; align-items: center; color: #333; } #ugf-mc .tabs2 .r { border-left: 0 !important; border-right: 1px solid #ccc !important; padding: 0 21px !important; } #ugf-mc .tabs2 .r:first-child { padding-left: 17px !important; } #ugf-mc .tabs2 .on { color: #dd4b39; }
+html[gplex-mc] main video { outline: 0; }
+html[gplex-mc][gplex-mcs="call"] [ugf-mcm] { left: 300px !important; right: auto !important; top: 50px !important; bottom: auto !important; width: 40px !important; height: 24px !important; }`);
+            }
+            if (era === "c13" || era === "c14") {
+                add(`
+#ugf-mc .hd { height: 50px; padding: 0 28px 0 20px; background: #fff; } #ugf-mc .gp { flex: 0 0 auto; }
+#ugf-mc .t13 { display: flex; align-items: center; } #ugf-mc .t13 .g { width: 46px; height: 40px; display: flex; align-items: center; justify-content: center; } #ugf-mc .t13 .g:hover img { filter: brightness(.6); } #ugf-mc .t13 .off img { filter: brightness(.55) sepia(1) saturate(12) hue-rotate(-35deg); }`);
+            }
+            if (era === "c13") {
+                add(`
+#ugf-mc[at=call] .hd { left: 60px; border-bottom: 1px solid #e5e5e5; padding-left: 20px; } #ugf-mc .nm { font-size: 14px; color: #888; }
+#ugf-mc .side { left: 0; top: 0; bottom: 0; width: 60px; background: #f1f1f1; border-right: 1px solid #ddd; display: flex; flex-direction: column; overflow: hidden; } #ugf-mc[wide] .side { width: 190px; box-shadow: 2px 0 6px rgba(0,0,0,.2); }
+#ugf-mc .side .tb { height: 52px; flex: 0 0 52px; width: 190px; display: flex; align-items: center; color: #555; } #ugf-mc .side .tb img { flex: 0 0 auto; margin: 0 auto 0 0; position: relative; left: 30px; transform: translateX(-50%); } #ugf-mc .side .tb span { position: absolute; left: 62px; font-size: 13px; }
+#ugf-mc .side .tb:hover img { filter: brightness(.8); } #ugf-mc .side .wide { border-bottom: 1px solid #e0e0e0 !important; margin-bottom: 12px !important; } #ugf-mc .side .help { border-top: 1px solid #ddd !important; } #ugf-mc .side .tb.on { background: #ddd !important; }
+#ugf-mc .wm { left: var(--ugf-mc-x, 84px); top: var(--ugf-mc-y, 64px); filter: invert(1); opacity: .6; pointer-events: none; } #ugf-mc .rep { right: 14px; bottom: 7px; font-size: 13px; }
+html[gplex-mc] [ugf-mcm] { position: fixed !important; left: 14px !important; top: 230px !important; width: 32px !important; height: 32px !important; opacity: 0 !important; pointer-events: none !important; }`);
+            }
+            if (era === "c14") {
+                add(`
+#ugf-mc[at=call] .hd { left: 54px; height: 60px; background: #1a1a1a; padding: 0 12px 0 20px; } #ugf-mc .tl { position: absolute; left: calc(50% - 144px); top: 8px; height: 48px; display: flex; background: #000; border-radius: 2px; }
+#ugf-mc .tl .g { width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; color: #fff; } #ugf-mc .tl .g:hover { background: #333 !important; } #ugf-mc .tl .off { background: #dd4b39 !important; }
+#ugf-mc .side { left: 0; top: 0; bottom: 0; width: 54px; padding: 8px 0; background: #0a0a0a; display: flex; flex-direction: column; } #ugf-mc .side .tb { width: 54px; height: 48px; display: flex; align-items: center; justify-content: center; } #ugf-mc .side .tb:hover, #ugf-mc .side .tb.on, #ugf-mc .side .tb.open { background: #333 !important; } #ugf-mc .side .help img { filter: invert(.55); }
+html[gplex-mc][gplex-mcs="call"] [ugf-mcm] { position: fixed !important; left: 8px !important; top: 160px !important; width: 32px !important; height: 32px !important; opacity: 0 !important; pointer-events: none !important; }`);
+            }
+        }
+        add(ugfMeetPanCss(era));
+        // narrow windows and phones
+        r.push("@media (max-width: 640px) {");
+        r.push(m ? `#ugf-mc[at=call] .rb { width: 44px; height: 44px; margin: 0 2px; } #ugf-mc[at=call] .bt { left: calc(50% - 72px); bottom: ${era === "m17" ? 18 : 22}px; }
+#ugf-mc .rt .lb { min-width: 0; width: 9vw; } #ugf-mc .rt .lb span:not(.mi) { display: none; } #ugf-mc .rt .dots { width: 9vw; } #ugf-mc .det { padding: 0 8px !important; max-width: calc(50% - 76px); } #ugf-mc .det .nm { display: none; }
+#ugf-mc .ac { font-size: 12px; } #ugf-mc .card h1 { font-size: 28px; }` : `#ugf-mc .hd { padding-left: 10px; padding-right: 8px; } html[gplex-mcp] #ugf-mc .hd { right: 0; } #ugf-mc .card h1 { font-size: 14px; } #ugf-mc .dark h1 { font-size: 21px; }`);
+        r.push(era === "m19" ? `#ugf-mc[at=join] { --pw: 92vw; --ph: 51.8vw; --pl: 4vw; --pt: 96px; } #ugf-mc .col { left: 16px; right: 16px; top: calc(96px + 51.8vw + 24px); max-width: none; }
+html[gplex-mc][gplex-mcs="join"] [ugf-mcv] { left: 4vw !important; top: 96px !important; width: 92vw !important; height: 51.8vw !important; }` : "");
+        r.push(era === "c11" ? `#ugf-mc .bar .tb { flex: 1 1 0; width: auto; min-width: 0; font-size: 10px !important; } #ugf-mc .bar .sp { display: none; } #ugf-mc .bar { left: 4px; right: 4px; padding: 0 2px; }` : "");
+        r.push(era === "c12" ? `#ugf-mc .r img + b { display: none; } #ugf-mc[at=call] .hd .r { padding: 0 8px !important; } #ugf-mc .tabs2 .r { padding: 0 12px !important; } #ugf-mc[at=call] .hd .gp { width: 27px; height: 24px; object-fit: none; object-position: left; }` : "");
+        r.push(era === "c13" ? `#ugf-mc[at=call] .hd { padding-left: 8px; } #ugf-mc .t13 .g { width: 40px; }` : "");
+        r.push(era === "c14" ? `#ugf-mc .tl { left: auto; right: 4px; } #ugf-mc .tl .g { width: 44px; } #ugf-mc[at=call] .hd .gp { width: 30px; height: 32px; object-fit: none; object-position: left; }` : "");
+        r.push("}");
+        return r.join("\n");
+    }
+
+    // the screens after a meeting, and Calls (Google's own, in the light skin): the period's colour for today's blue
+    function ugfMeetTint() {
+        const era = ugfMeetEra();
+        const c = era.charAt(0) === "m" ? "#00897b" : ugfMeetCallEra() === "c15" ? "#0f9d58" : "#4d90fe";
+        const st = document.createElement("style");
+        st.id = "ugf-meet-tint";
+        st.textContent = "html[gplex-skin] body, html[gplex-skin] body * { --gm3-sys-color-primary: " + c + " !important; --gm3-sys-color-on-primary: #fff !important; --gm3-sys-color-secondary: " + c + " !important; }";
+        (document.head || document.documentElement).appendChild(st);
+    }
+    // ---- (11.2) Google's own forms, read and worked from a period page -----------------------------------------------------------
+    // Settings, editors and lists Gplex used to leave as Google's with a period skin are drawn as pages of their time. Google's page
+    // stays underneath, out of sight: ugfMirRead says in order what stands on it (headings, words, tick boxes, choices, lists, fields,
+    // buttons, links), and the drawn page presses and fills the very same controls. By roles and words, never by its class names.
+    function ugfMirWords(root, skip) {
+        const out = [];
+        const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+            const t = String(n.nodeValue || "").replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, "").replace(/\s+/g, " ").trim();
+            const p = n.parentElement;
+            if (t && !p.closest("i, svg, script, style, noscript, [role=tooltip]" + (skip ? ", " + skip : "")) && !/material|google symbols|icon/i.test(getComputedStyle(p).fontFamily)) {
+                out.push(t);
+            }
+        }
+        return out;
+    }
+    function ugfMirSeen(e) {
+        if (!e || !e.isConnected || !e.getClientRects().length) {
+            return false;
+        }
+        // (not "visibility": Gplex hides Google's page that way itself)
+        return !e.closest('[hidden], [aria-hidden="true"], template');
+    }
+    // a control's name: what a screen reader would say
+    function ugfMirName(e) {
+        const ids = (e.getAttribute("aria-labelledby") || "").split(/\s+/).map(function(i) {
+            return i && document.getElementById(i);
+        }).filter(Boolean);
+        const by = ids.length ? ids.map(function(x) {
+            return ugfMirWords(x).join(" ");
+        }).join(" ").trim() : "";
+        const lab = !by && e.id ? document.querySelector('label[for="' + CSS.escape(e.id) + '"]') : null;
+        const wrap = e.closest("label");
+        return (by || (e.getAttribute("aria-label") || "").trim() || (lab && ugfMirWords(lab).join(" ")) || (wrap && ugfMirWords(wrap).join(" ")) || e.getAttribute("placeholder") || e.getAttribute("data-tooltip") || e.getAttribute("title") || "").trim();
+    }
+    function ugfMirSel(k) {
+        return { c: 'input[type="checkbox"], [role="checkbox"], [role="switch"], [role="menuitemcheckbox"]', r: 'input[type="radio"], [role="radio"]',
+            l: 'select, [role="combobox"]:not(input), [role="listbox"], [aria-haspopup="listbox"]:not(input)',
+            t: 'input:not([type]), input[type="text"], input[type="email"], input[type="tel"], input[type="url"], input[type="number"], input[type="numeric"], input[type="search"], textarea, [contenteditable="true"], [contenteditable=""]' }[k];
+    }
+    function ugfMirOn(e) {
+        return typeof e.checked === "boolean" ? e.checked : e.getAttribute("aria-checked") === "true";
+    }
+    function ugfMirOff(e) {
+        return e.disabled === true || e.getAttribute("aria-disabled") === "true";
+    }
+    function ugfMirValue(e) {
+        if (e.tagName === "SELECT") {
+            return e.selectedOptions[0] ? e.selectedOptions[0].text.trim() : "";
+        }
+        const on = e.querySelector('[role="option"][aria-selected="true"]');
+        return on ? ugfMirWords(on).join(" ") || on.getAttribute("aria-label") || "" : ugfMirWords(e, "[role=listbox] [role=option], label").pop() || "";
+    }
+    // the words that come up over a button
+    function ugfMirTip(e) {
+        const t = e.closest('[id^="tt-"], [id^="ucc-"]');
+        return !!t && (t.id.indexOf("tt-") === 0 || !!document.querySelector('button[aria-describedby~="' + t.id + '"], button[aria-labelledby~="' + t.id + '"], [data-tooltip-id="' + t.id + '"], [tooltip-id="' + t.id + '"]'));
+    }
+    // shown, as far as Google's own page goes (Gplex may have put the whole of it out of sight)
+    function ugfMirPlain(e, root) {
+        if (root === document.body) {
+            // (Gplex's rule hides what stands in the body, not the body)
+            for (let q = e; q && q !== root; q = q.parentElement) {
+                root = q.parentElement === document.body ? q : root;
+                if (root === q) {
+                    break;
+                }
+            }
+        }
+        if (getComputedStyle(e).visibility === "hidden" && getComputedStyle(root).visibility !== "hidden") {
+            return false;
+        }
+        for (let q = e, i = 0; q && q !== root && i < 5; q = q.parentElement, i++) {
+            // (a folded part of the page is clear too; hover labels and floating names stand off the page's flow)
+            if (getComputedStyle(q).opacity === "0" && /absolute|fixed/.test(getComputedStyle(q).position)) {
+                return false;
+            }
+        }
+        return true;
+    }
+    function ugfMirRead(root, no) {
+        const out = [];
+        const add = function(t, el, o) {
+            out.push(Object.assign({ t: t, el: el }, o));
+        };
+        const go = function(e) {
+            if (e.nodeType === 3) {
+                const s = String(e.nodeValue || "").replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, "").replace(/\s+/g, " ").trim();
+                // (hover labels and field labels Google keeps out of sight are not words of the page)
+                const seen = ugfMirPlain(e.parentElement, root);
+                if (s && seen && !ugfMirTip(e.parentElement) && !/material|google symbols|icon/i.test(getComputedStyle(e.parentElement).fontFamily)) {
+                    const last = out[out.length - 1];
+                    const box = e.parentElement.closest("p, li, div, td, dt, dd, label, section");
+                    if (last && last.t === "p" && last.box === box) {
+                        last.text += " " + s;
+                    } else {
+                        add("p", e.parentElement, { text: s, box: box });
+                    }
+                }
+                return;
+            }
+            if (e.nodeType !== 1 || /^(SCRIPT|STYLE|SVG|I|NOSCRIPT|TEMPLATE|IFRAME)$/i.test(e.tagName) || e.hidden || no && e.matches(no)) {
+                return;
+            }
+            const box = e.getClientRects().length > 0;
+            const cs = box ? null : getComputedStyle(e);
+            if (!box && cs.display !== "contents") {
+                return;
+            }
+            if (e.matches(ugfMirSel("c"))) {
+                const by = (e.getAttribute("aria-labelledby") || "").split(/\s+/).map(function(i) {
+                    return i && document.getElementById(i);
+                }).filter(Boolean);
+                add("check", e, { name: ugfMirName(e), words: [].concat.apply([], by.map(ugfMirWords)), on: ugfMirOn(e), off: ugfMirOff(e) });
+                return;
+            }
+            if (e.matches(ugfMirSel("r"))) {
+                const g = e.closest('[role="radiogroup"], fieldset');
+                add("radio", e, { name: ugfMirName(e), on: ugfMirOn(e), off: ugfMirOff(e), group: e.name || (g ? ugfMirName(g) || "g" : "g"), box: g });
+                return;
+            }
+            if (e.matches(ugfMirSel("l"))) {
+                add("list", e, { name: ugfMirName(e), value: ugfMirValue(e), off: ugfMirOff(e) });
+                return;
+            }
+            if (e.matches(ugfMirSel("t"))) {
+                add("text", e, { name: ugfMirName(e), value: "value" in e ? e.value : e.textContent, off: ugfMirOff(e) || e.readOnly === true, combo: e.getAttribute("role") === "combobox" || e.getAttribute("aria-autocomplete") === "list" });
+                return;
+            }
+            if (/^H[1-6]$/.test(e.tagName) || e.getAttribute("role") === "heading") {
+                const w = ugfMirWords(e).join(" ");
+                if (w) {
+                    add("head", e, { text: w, level: +(e.getAttribute("aria-level") || e.tagName.slice(1)) || 2 });
+                }
+                if (!e.querySelector("button, input, [role=button]")) {
+                    return;
+                }
+            }
+            if (e.tagName === "BUTTON" || /^(button|tab|menuitem|link)$/.test(e.getAttribute("role") || "") && !e.href) {
+                add(e.getAttribute("role") === "tab" ? "tab" : "button", e, { name: ugfMirWords(e).join(" ") || ugfMirName(e), says: e.getAttribute("aria-label") || "", off: ugfMirOff(e), on: e.getAttribute("aria-selected") === "true" || e.getAttribute("aria-pressed") === "true", open: e.getAttribute("aria-expanded") || "", pop: e.getAttribute("aria-haspopup") || "" });
+                return;
+            }
+            if (e.tagName === "A" && e.href) {
+                add("link", e, { name: ugfMirWords(e).join(" ") || ugfMirName(e), href: e.href });
+                return;
+            }
+            if (e.tagName === "IMG") {
+                add("img", e, { src: e.src, name: e.alt || "" });
+                return;
+            }
+            e.childNodes.forEach(go);
+        };
+        go(root);
+        // a tick box's or a choice's own words stand beside it: not said twice
+        return out.filter(function(x, i) {
+            if (x.t !== "p") {
+                return true;
+            }
+            // (a field's floating label is there two or three times)
+            const half = x.text.split(" ");
+            for (let n = 2; n < 4; n++) {
+                const one = half.slice(0, half.length / n).join(" ");
+                if (half.length % n === 0 && one.length > 2 && x.text === new Array(n).fill(one).join(" ")) {
+                    return false;
+                }
+            }
+            const near = [out[i - 1], out[i + 1]].filter(Boolean);
+            return !near.some(function(y) {
+                return /^(check|radio|list|text|link|button)$/.test(y.t) && y.name && (y.name === x.text || y.name.indexOf(x.text) === 0 && x.text.length > 3);
+            });
+        });
+    }
+    // typing into Google's field as its own code expects it
+    function ugfMirType(e, v) {
+        e.focus({ preventScroll: true });
+        if ("value" in e) {
+            const p = e.tagName === "TEXTAREA" ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+            Object.getOwnPropertyDescriptor(p, "value").set.call(e, v);
+            e.dispatchEvent(new InputEvent("input", { bubbles: true, data: v, inputType: "insertText" }));
+        } else {
+            const s = getSelection();
+            s.selectAllChildren(e);
+            document.execCommand("insertText", false, v);
+        }
+        e.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    function ugfMirBlur(e) {
+        e.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+        e.blur();
+    }
+    function ugfMirPress(e) {
+        if (e.matches('input[type="checkbox"], input[type="radio"]')) {
+            e.click();
+        } else {
+            ugfDvPress(e);
+        }
+    }
+    // the choices of one of Google's lists: those it holds, or (opened for a moment) those it shows
+    function ugfMirOptions(e) {
+        const own = e.tagName === "SELECT" ? e : e.matches('[role="listbox"]') ? e : null;
+        const id = (e.getAttribute("aria-controls") || e.getAttribute("aria-owns") || "").split(" ")[0];
+        const box = own || id && document.getElementById(id) || e.querySelector('[role="listbox"]') || e.parentElement.querySelector('[role="listbox"]');
+        return box ? Array.prototype.slice.call(box.querySelectorAll('option, [role="option"]')) : [];
+    }
+    async function ugfMirOpen(e) {
+        let o = ugfMirOptions(e);
+        if (o.length) {
+            return o;
+        }
+        const was = new Set(document.querySelectorAll('[role="option"]'));
+        ugfDvPress(e);
+        await ugfDvWait(function() {
+            o = ugfMirOptions(e);
+            if (!o.length) {
+                o = Array.prototype.filter.call(document.querySelectorAll('[role="option"]'), function(x) {
+                    return !was.has(x) && x.getClientRects().length > 0 && !x.closest('[id^="ugf-"]');
+                });
+            }
+            return o.length;
+        }, 2500);
+        return o;
+    }
+    function ugfMirShut() {
+        const a = document.activeElement || document.body;
+        a.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", keyCode: 27, which: 27, bubbles: true, cancelable: true }));
+    }
+    function ugfMirOptionName(o) {
+        return o.tagName === "OPTION" ? o.text.trim() : ugfMirWords(o).join(" ") || o.getAttribute("aria-label") || o.getAttribute("data-value") || "";
+    }
+    async function ugfMirPick(e, name) {
+        if (e.tagName === "SELECT") {
+            const o = Array.prototype.find.call(e.options, function(x) {
+                return x.text.trim() === name;
+            });
+            if (o) {
+                e.value = o.value;
+                e.dispatchEvent(new Event("input", { bubbles: true }));
+                e.dispatchEvent(new Event("change", { bubbles: true }));
+            }
+            return !!o;
+        }
+        const listed = ugfMirOptions(e);
+        if (listed.length && !listed[0].getClientRects().length || e.matches('[role="combobox"]') && e.getAttribute("aria-expanded") === "false") {
+            ugfDvPress(e.matches('[role="listbox"]') ? e.querySelector('[aria-selected="true"]') || e : e);
+            await ugfDvSleep(250);
+        }
+        const all = await ugfMirOpen(e);
+        const o = all.find(function(x) {
+            return ugfMirOptionName(x) === name;
+        });
+        if (!o) {
+            ugfMirShut();
+            return false;
+        }
+        ugfDvPress(o);
+        return true;
+    }
+    // ---- (11.2) the pages Gplex left as Google's with a period skin, drawn as they were ---------------------------------------------
+    // settings, editors: each a page of its time over Google's own, whose controls it works (mirror.js). From dated pictures
+    // (work/allprod/evidence/second/NOTES.md). Whatever is not recognised is still listed, in Google's words, so no setting is lost.
+    function ugfPgLook() {
+        // c to 2010, k 2011 to 2016, m 2017-2018, g 2019; 2022 keeps Google's
+        const l = String(layout || "2015");
+        const y = parseInt((l.match(/(19|20)\d\d/) || ["2015"])[0], 10);
+        return y >= 2022 ? "" : y >= 2019 ? "g" : y >= 2017 ? "m" : y >= 2011 ? "k" : "c";
+    }
+    function ugfPgOn(k) {
+        return ugfWsValue(k, "true") !== "false";
+    }
+    function ugfPgSpec() {
+        const h = window.location.host;
+        const p = window.location.pathname || "/";
+        const look = ugfPgLook();
+        if (!look || !ugfNtTopFrame() || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "")) {
+            return null;
+        }
+        if (h === "calendar.google.com" && ugfPgOn("UGF_CAL_ON")) {
+            const era = ugfCalEra();
+            const lk = era === "c2006" || era === "c2010" ? "c" : era === "c2011" || era === "c2013" ? "k" : era === "c2017" ? "m" : "g";
+            const m = p.match(/^\/calendar\/(?:u\/\d+\/)?r\/(settings|eventedit|trash|search)(?:\/|$)/);
+            return !m ? null : m[1] === "settings" ? ugfPgCalSettings(lk) : m[1] === "eventedit" ? ugfPgCalEvent(lk) : m[1] === "search" ? ugfPgCalSearch(lk) : ugfPgCalTrash(lk);
+        }
+        if (h === "drive.google.com" && ugfPgOn("UGF_DRIVE_ON") && /^\/drive\/(u\/\d+\/)?settings(\/|$)/.test(p)) {
+            return ugfPgDriveSettings(look);
+        }
+        if (h === "contacts.google.com" && ugfPgOn("UGF_WORKSPACE_ON")) {
+            return ugfPgContacts();
+        }
+        if (h === "classroom.google.com" && ugfPgOn("UGF_WORKSPACE_ON")) {
+            return ugfPgClassroom();
+        }
+        if (h === "photos.google.com" && ugfPgOn("UGF_PHOTOS_ON")) {
+            return ugfPgPhotos();
+        }
+        if (h === "news.google.com" && ugfPgOn("UGF_NEWS_ON")) {
+            return ugfPgNews();
+        }
+        if (h === "translate.google.com" && ugfPgOn("UGF_TRANSLATE_ON")) {
+            return ugfPgTranslate();
+        }
+        if (h === "voice.google.com" && ugfPgOn("UGF_WORKSPACE_ON") && /^\/(u\/\d+\/)?settings(\/|$)/.test(p)) {
+            return ugfPgVoiceSettings(look);
+        }
+        return null;
+    }
+    // Google's own icon files (Material, filled and outlined)
+    function ugfPgIcon(n, size, outline) {
+        const M = ugfPgIcon.m || (ugfPgIcon.m = {"add":["<path d=\"M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z\"/>",""],"arrow_back":["<path d=\"M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z\"/>",""],"attach_file":["<path d=\"M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z\"/>",""],"business":["<path d=\"M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z\"/>","<path d=\"M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z\"/>"],"cake":["<path d=\"M12 6c1.11 0 2-.9 2-2 0-.38-.1-.73-.29-1.03L12 0l-1.71 2.97c-.19.3-.29.65-.29 1.03 0 1.1.9 2 2 2zm4.6 9.99l-1.07-1.07-1.08 1.07c-1.3 1.3-3.58 1.31-4.89 0l-1.07-1.07-1.09 1.07C6.75 16.64 5.88 17 4.96 17c-.73 0-1.4-.23-1.96-.61V21c0 .55.45 1 1 1h16c.55 0 1-.45 1-1v-4.61c-.56.38-1.23.61-1.96.61-.92 0-1.79-.36-2.44-1.01zM18 9h-5V7h-2v2H6c-1.66 0-3 1.34-3 3v1.54c0 1.08.88 1.96 1.96 1.96.52 0 1.02-.2 1.38-.57l2.14-2.13 2.13 2.13c.74.74 2.03.74 2.77 0l2.14-2.13 2.13 2.13c.37.37.86.57 1.38.57 1.08 0 1.96-.88 1.96-1.96V12C21 10.34 19.66 9 18 9z\"/>",""],"close":["<path d=\"M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z\"/>",""],"delete":["<path d=\"M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z\"/>","<path d=\"M16 9v10H8V9h8m-1.5-6h-5l-1 1H5v2h14V4h-3.5l-1-1zM18 7H6v12c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7z\"/>"],"email":["<path d=\"M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z\"/>","<path d=\"M22 6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6zm-2 0l-8 5-8-5h16zm0 12H4V8l8 5 8-5v10z\"/>"],"event":["<path d=\"M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z\"/>","<path d=\"M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2zm-7 5h5v5h-5z\"/>"],"expand_less":["<path d=\"M12 8l-6 6 1.41 1.41L12 10.83l4.59 4.58L18 14z\"/>",""],"expand_more":["<path d=\"M16.59 8.59L12 13.17 7.41 8.59 6 10l6 6 6-6z\"/>",""],"label":["<path d=\"M17.63 5.84C17.27 5.33 16.67 5 16 5L5 5.01C3.9 5.01 3 5.9 3 7v10c0 1.1.9 1.99 2 1.99L16 19c.67 0 1.27-.33 1.63-.84L22 12l-4.37-6.16z\"/>","<path d=\"M17.63 5.84C17.27 5.33 16.67 5 16 5L5 5.01C3.9 5.01 3 5.9 3 7v10c0 1.1.9 1.99 2 1.99L16 19c.67 0 1.27-.33 1.63-.84L22 12l-4.37-6.16zM16 17H5V7h11l3.55 5L16 17z\"/>"],"more_vert":["<path d=\"M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z\"/>",""],"notes":["<path d=\"M3 18h12v-2H3v2zM3 6v2h18V6H3zm0 7h18v-2H3v2z\"/>","<path d=\"M21 11.01L3 11v2h18zM3 16h12v2H3zM21 6H3v2.01L21 8z\"/>"],"notifications":["<path d=\"M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z\"/>","<path d=\"M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2zm-2 1H8v-6c0-2.48 1.51-4.5 4-4.5s4 2.02 4 4.5v6z\"/>"],"people":["<path d=\"M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z\"/>","<path d=\"M9 13.75c-2.34 0-7 1.17-7 3.5V19h14v-1.75c0-2.33-4.66-3.5-7-3.5zM4.34 17c.84-.58 2.87-1.25 4.66-1.25s3.82.67 4.66 1.25H4.34zM9 12c1.93 0 3.5-1.57 3.5-3.5S10.93 5 9 5 5.5 6.57 5.5 8.5 7.07 12 9 12zm0-5c.83 0 1.5.67 1.5 1.5S9.83 10 9 10s-1.5-.67-1.5-1.5S8.17 7 9 7zm7.04 6.81c1.16.84 1.96 1.96 1.96 3.44V19h4v-1.75c0-2.02-3.5-3.17-5.96-3.44zM15 12c1.93 0 3.5-1.57 3.5-3.5S16.93 5 15 5c-.54 0-1.04.13-1.5.35.63.89 1 1.98 1 3.15s-.37 2.26-1 3.15c.46.22.96.35 1.5.35z\"/>"],"person":["<path d=\"M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z\"/>","<path d=\"M12 6c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2m0 10c2.7 0 5.8 1.29 6 2H6c.23-.72 3.31-2 6-2m0-12C9.79 4 8 5.79 8 8s1.79 4 4 4 4-1.79 4-4-1.79-4-4-4zm0 10c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z\"/>"],"phone":["<path d=\"M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z\"/>","<path d=\"M6.54 5c.06.89.21 1.76.45 2.59l-1.2 1.2c-.41-1.2-.67-2.47-.76-3.79h1.51m9.86 12.02c.85.24 1.72.39 2.6.45v1.49c-1.32-.09-2.59-.35-3.8-.75l1.2-1.19M7.5 3H4c-.55 0-1 .45-1 1 0 9.39 7.61 17 17 17 .55 0 1-.45 1-1v-3.49c0-.55-.45-1-1-1-1.24 0-2.45-.2-3.57-.57-.1-.04-.21-.05-.31-.05-.26 0-.51.1-.71.29l-2.2 2.2c-2.83-1.45-5.15-3.76-6.59-6.59l2.2-2.2c.28-.28.36-.67.25-1.02C8.7 6.45 8.5 5.25 8.5 4c0-.55-.45-1-1-1z\"/>"],"photo_camera":["<circle cx=\"12\" cy=\"12\" r=\"3.2\"/><path d=\"M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z\"/>",""],"place":["<path d=\"M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z\"/>","<path d=\"M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zM7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 2.88-2.88 7.19-5 9.88C9.92 16.21 7 11.85 7 9z\"/><circle cx=\"12\" cy=\"9\" r=\"2.5\"/>"],"search":["<path d=\"M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z\"/>",""],"star":["<path d=\"M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z\"/>",""],"star_border":["<path d=\"M22 9.24l-7.19-.62L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27 18.18 21l-1.63-7.03L22 9.24zM12 15.4l-3.76 2.27 1-4.28-3.32-2.88 4.38-.38L12 6.1l1.71 4.04 4.38.38-3.32 2.88 1 4.28L12 15.4z\"/>",""],"videocam":["<path d=\"M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z\"/>","<path d=\"M15 8v8H5V8h10m1-2H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4V7c0-.55-.45-1-1-1z\"/>"],"work":["<path d=\"M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z\"/>","<path d=\"M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z\"/>"]});
+        const a = M[n];
+        return a ? '<span class="mi"><svg viewBox="0 0 24 24" width="' + size + '" height="' + size + '">' + (outline && a[1] || a[0]) + "</svg></span>" : ugfNtIcon(n, size);
+    }
+    // the words of a section: its heading and what stands under it to the next one
+    function ugfPgSections(items) {
+        const out = [];
+        let s = { title: "", level: 1, items: [] };
+        out.push(s);
+        items.forEach(function(x) {
+            if (x.t === "head") {
+                s = { title: x.text, level: x.level, items: [] };
+                out.push(s);
+            } else {
+                s.items.push(x);
+            }
+        });
+        return out.filter(function(x) {
+            return x.items.length || x.title;
+        });
+    }
+    function ugfPgKey(x, items) {
+        const same = function(y) {
+            return y.t === x.t && y.name === x.name && y.group === x.group;
+        };
+        return x.t + "|" + (x.group || "") + "|" + x.name + "|" + items.filter(same).indexOf(x);
+    }
+    function ugfPgFrame(spec) {
+        const esc = ugfEsc;
+        const l = String(layout || "");
+        if (spec.look === "c") {
+            const y = /^201/.test(l) ? "2010" : /^2009/.test(l) ? "2009" : "2007";
+            return ugfNtGbar("classic", spec.app, y) + '<div class="lh"><a href="' + esc(spec.home) + '"><img src="' + spec.logo + '" alt="' + esc(spec.app) + '"></a></div>';
+        }
+        if (spec.look === "k") {
+            const n = parseInt(l, 10) >= 2016 || l === "2015N" || l === "2015";
+            const logo = l === "2011" || l === "2012" ? ugfMapsArt().logo2012 : /^2016/.test(l) ? ugfNtArt().glogo92 : ugfGmailAssets().google2013;
+            return (ugfNtHasGbar() ? ugfNtGbar("dark", spec.app, "2011") : "") + '<div class="khead' + (n ? " n" : "") + '"><a class="glogo" href="' + esc(spec.home) + '"><img src="' + logo + '" alt="Google"' + (/^2016/.test(l) ? ' class="n"' : "") + "></a>" +
+                (spec.search ? '<form class="ksrch" action="' + esc(spec.search[0]) + '" autocomplete="off"><input class="q" type="text" name="' + spec.search[1] + '" placeholder="' + esc(spec.search[2] || "") + '" spellcheck="false"><button type="submit" class="kbtn blue" title="Search">' + ugfNtIcon("search", 18) + "</button></form>" : "") + ugfNtHeadCorner() + "</div>";
+        }
+        if (spec.dialog && spec.app === "Drive") {
+            return '<div class="dvh"><img src="' + (ugfDocsArt().p_drive_48dp) + '" alt=""><span>Drive</span><i>Search Drive</i>' + ugfNtKCorner() + "</div>";
+        }
+        return '<div class="nh"><a class="ib back" href="' + esc(spec.home) + '" title="Go back">' + ugfPgIcon(spec.x ? "close" : "arrow_back", 24) + '</a><span class="nt1">' + esc(spec.title) + "</span>" + (spec.headHtml || "") + ugfNtKCorner() + "</div>";
+    }
+    // one of Google's controls, in the page's own clothes
+    function ugfPgControl(pg, x, name) {
+        const esc = ugfEsc;
+        const i = pg.items.indexOf(x);
+        const was = pg.pend.get(ugfPgKey(x, pg.items));
+        const v = was ? was.v : x.t === "check" || x.t === "radio" ? x.on : x.value;
+        const off = x.off ? " disabled" : "";
+        const n = name === undefined ? x.name : name;
+        if (x.t === "check") {
+            return '<label class="cl"><input type="checkbox" data-c="' + i + '"' + (v ? " checked" : "") + off + "><span>" + esc(n) + "</span></label>";
+        }
+        if (x.t === "radio") {
+            return '<label class="cl"><input type="radio" name="r' + esc(x.group) + '" data-c="' + i + '"' + (v ? " checked" : "") + off + "><span>" + esc(n) + "</span></label>";
+        }
+        if (x.t === "list") {
+            const o = ugfMirOptions(x.el).map(ugfMirOptionName).filter(Boolean);
+            if (o.indexOf(v) < 0) {
+                o.unshift(v || "");
+            }
+            return '<select data-c="' + i + '" title="' + esc(x.name) + '"' + off + (o.length < 2 ? " data-more" : "") + ">" + o.map(function(t) {
+                return "<option" + (t === v ? " selected" : "") + ">" + esc(t) + "</option>";
+            }).join("") + "</select>";
+        }
+        if (x.t === "text") {
+            const ph = pg.spec.ph && pg.spec.ph[x.name.toLowerCase()] ? ' placeholder="' + esc(pg.spec.ph[x.name.toLowerCase()]) + '"' : "";
+            const big = x.el.tagName === "TEXTAREA" || x.el.isContentEditable;
+            return big ? '<textarea data-c="' + i + '" title="' + esc(x.name) + '"' + ph + off + ">" + esc(v) + "</textarea>" : '<input type="text" class="tx" data-c="' + i + '" title="' + esc(x.name) + '" value="' + esc(v) + '"' + ph + off + ">";
+        }
+        if (x.t === "button" || x.t === "tab") {
+            return '<button type="button" class="bt" data-c="' + i + '"' + off + ' title="' + esc(x.says || x.name) + '">' + esc(n) + "</button>";
+        }
+        if (x.t === "link") {
+            return '<a href="' + esc(x.href) + '">' + esc(n) + "</a>";
+        }
+        if (x.t === "img") {
+            return x.src ? '<img src="' + esc(x.src) + '" alt="">' : "";
+        }
+        return '<span class="nt">' + esc(x.text || n) + "</span>";
+    }
+    function ugfPgYesNo(pg, x, words) {
+        const i = pg.items.indexOf(x);
+        const was = pg.pend.get(ugfPgKey(x, pg.items));
+        const v = was ? was.v : x.on;
+        return '<label class="cl il"><input type="radio" name="y' + i + '" data-c="' + i + '" data-v="1"' + (v ? " checked" : "") + (x.off ? " disabled" : "") + "><span>" + words[0] + '</span></label><label class="cl il"><input type="radio" name="y' + i + '" data-c="' + i + '" data-v="0"' + (v ? "" : " checked") + (x.off ? " disabled" : "") + "><span>" + words[1] + "</span></label>";
+    }
+    // the rows of a table of settings: those the spec knows (in the period's words and order), then what is left of Google's
+    function ugfPgRows(pg, defs, yn) {
+        const used = new Set();
+        const items = pg.items;
+        const rows = [];
+        defs.forEach(function(d) {
+            const got = [];
+            d.of.forEach(function(o) {
+                const x = items.find(function(y) {
+                    return !used.has(y) && /^(check|list|text|button|link|radio)$/.test(y.t) && (!o.t || o.t === y.t) && o.re.test(y.name) && (!o.off || !y.off);
+                });
+                if (x) {
+                    used.add(x);
+                    got.push((o.pre ? "<span>" + o.pre + "</span> " : "") + (o.yn || d.yn ? ugfPgYesNo(pg, x, d.yn && d.yn.length ? d.yn : yn) : ugfPgControl(pg, x, o.name)) + (o.post ? '<div class="nt">' + o.post + "</div>" : ""));
+                }
+            });
+            if (got.length) {
+                rows.push({ label: d.label, tab: d.tab || 0, html: got.map(function(h) {
+                    return '<div class="ln">' + h + "</div>";
+                }).join("") });
+            }
+        });
+        return { rows: rows, used: used };
+    }
+    function ugfPgTable(rows) {
+        return '<table class="st">' + rows.map(function(r, i) {
+            return "<tr" + (i % 2 ? ' class="alt"' : "") + '><th scope="row">' + ugfEsc(r.label) + (r.note ? '<div class="nt">' + ugfEsc(r.note) + "</div>" : "") + "</th><td>" + r.html + "</td></tr>";
+        }).join("") + "</table>";
+    }
+    // what a section holds, as the lines of a row
+    function ugfPgSection(pg, s, onoff) {
+        return s.items.filter(function(x) {
+            return !(x.t === "img" || x.t === "button" && !x.name);
+        }).map(function(x) {
+            if (x.t === "check" && onoff && (x.name === s.title || !x.name)) {
+                return '<div class="ln">' + ugfPgYesNo(pg, x, onoff) + "</div>";
+            }
+            return '<div class="ln ' + x.t + '">' + (x.t === "list" || x.t === "text" ? x.name && x.name !== s.title && x.name !== x.value ? '<span class="lb">' + ugfEsc(x.name) + ":</span> " : "" : "") + ugfPgControl(pg, x) + "</div>";
+        }).join("");
+    }
+    function ugfPgStart() {
+        let pg = null;
+        let gave = "";
+        let t0 = Date.now();
+        let at = "";
+        const html = document.documentElement;
+        const raised = [];
+        const mine = function(e) {
+            return !!(e && e.closest && e.closest('#ugf-pg, #ugf-gmail-accmenu, #ugf-gmail-appsmenu, [id^="ugf-b13"]'));
+        };
+        const drop = function() {
+            if (pg) {
+                pg.undo();
+                pg = null;
+            }
+        };
+        const make = function(spec, items) {
+            const style = document.createElement("style");
+            style.id = "ugf-pg-css";
+            style.textContent = ugfPgCss(spec);
+            (document.head || html).appendChild(style);
+            const shell = document.createElement("div");
+            shell.id = "ugf-pg";
+            shell.setAttribute("look", spec.look);
+            shell.setAttribute("page", spec.k);
+            shell.setAttribute("era", String(layout || ""));
+            const self = { spec: spec, shell: shell, items: items, pend: new Map(), tab: 0, sig: "", busy: 0, note: "", open: {} };
+            const sig = function(list) {
+                return JSON.stringify(list.map(function(x) {
+                    return [x.t, x.name, x.text, x.value, x.on, x.off, x.href];
+                }));
+            };
+            self.main = function() {
+                const m = shell.querySelector(".pm");
+                const top = m.scrollTop;
+                const f = document.activeElement && m.contains(document.activeElement) ? document.activeElement.getAttribute("data-c") : null;
+                const caret = f !== null && document.activeElement.selectionStart;
+                m.innerHTML = ugfTT(spec.draw(self));
+                m.scrollTop = top;
+                const back = f !== null && m.querySelector('[data-c="' + f + '"]');
+                if (back) {
+                    back.focus({ preventScroll: true });
+                    try {
+                        back.setSelectionRange(caret, caret);
+                    } catch (e) {}
+                }
+                self.sig = sig(self.items);
+            };
+            self.say = function(t) {
+                let n = shell.querySelector(".say");
+                if (!n) {
+                    n = document.createElement("div");
+                    n.className = "say";
+                    n.setAttribute("role", "status");
+                    shell.appendChild(n);
+                }
+                n.textContent = t;
+                clearTimeout(self.sayT);
+                self.sayT = setTimeout(function() {
+                    n.remove();
+                }, 5000);
+            };
+            // Google's page as it stands now; drawn again when something on it changed, unless one is typing or has not saved yet
+            self.update = function() {
+                const now = spec.read();
+                if (!now.length || self.busy) {
+                    return;
+                }
+                const typing = document.activeElement && shell.contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.matches("textarea, .tx, .q, .cname, select");
+                const s = sig(now);
+                if (s === self.sig || self.pend.size || typing) {
+                    if (s === self.sig) {
+                        self.items = now;
+                    }
+                    return;
+                }
+                self.items = now;
+                self.main();
+            };
+            const put = async function(x, v) {
+                self.busy++;
+                try {
+                    if (x.t === "check" ? ugfMirOn(x.el) !== v : x.t === "radio" ? !ugfMirOn(x.el) : false) {
+                        ugfMirPress(x.el);
+                    } else if (x.t === "list") {
+                        await ugfMirPick(x.el, v);
+                    } else if (x.t === "text") {
+                        ugfMirType(x.el, v);
+                        if (spec.enter && spec.enter.test(x.name)) {
+                            ["keydown", "keyup"].forEach(function(k) {
+                                x.el.dispatchEvent(new KeyboardEvent(k, { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true }));
+                            });
+                        }
+                        ugfMirBlur(x.el);
+                    }
+                    await ugfDvSleep(250);
+                } finally {
+                    self.busy--;
+                }
+            };
+            self.put = put;
+            const change = function(el) {
+                const x = self.items[+el.getAttribute("data-c")];
+                if (!x) {
+                    return;
+                }
+                const v = el.hasAttribute("data-v") ? el.getAttribute("data-v") === "1" : el.type === "checkbox" || el.type === "radio" ? el.checked : el.value;
+                if (spec.save) {
+                    if (x.t === "radio") {
+                        self.items.forEach(function(y) {
+                            if (y.t === "radio" && y.group === x.group) {
+                                self.pend.delete(ugfPgKey(y, self.items));
+                            }
+                        });
+                    }
+                    self.pend.set(ugfPgKey(x, self.items), { v: v });
+                    return;
+                }
+                put(x, v).then(function() {
+                    setTimeout(self.update, 300);
+                    if (spec.saved) {
+                        self.say(spec.saved);
+                    }
+                });
+            };
+            self.saveAll = async function() {
+                for (const k of Array.from(self.pend.keys())) {
+                    const now = spec.read();
+                    const x = now.find(function(y) {
+                        return ugfPgKey(y, now) === k;
+                    });
+                    const w = self.pend.get(k);
+                    self.pend.delete(k);
+                    if (x) {
+                        await put(x, w.v);
+                    } else {
+                        console.log("[Gplex] " + spec.app + " settings: no " + k + " on Google's page any more");
+                    }
+                }
+            };
+            shell.addEventListener("change", function(ev) {
+                if (ev.target.hasAttribute("data-c")) {
+                    change(ev.target);
+                } else if (ev.target.hasAttribute("data-name")) {
+                    spec.typed(self, ev.target).then(self.update);
+                } else if (ev.target.hasAttribute("data-pick")) {
+                    // choices side by side that are one list on Google's page
+                    put(self.items[+ev.target.getAttribute("data-pick")], ev.target.value).then(function() {
+                        setTimeout(self.update, 300);
+                    });
+                }
+            });
+            // a list Google only fills when it is opened
+            shell.addEventListener("mousedown", function(ev) {
+                const s = ev.target.closest && ev.target.closest("select[data-more]");
+                if (!s) {
+                    return;
+                }
+                ev.preventDefault();
+                s.removeAttribute("data-more");
+                const x = self.items[+s.getAttribute("data-c")];
+                self.busy++;
+                ugfMirOpen(x.el).then(function(o) {
+                    const names = o.map(ugfMirOptionName).filter(Boolean);
+                    ugfMirShut();
+                    if (names.length) {
+                        const v = s.value;
+                        s.innerHTML = ugfTT(names.map(function(t) {
+                            return "<option" + (t === v ? " selected" : "") + ">" + ugfEsc(t) + "</option>";
+                        }).join(""));
+                    }
+                    s.focus();
+                    try {
+                        s.showPicker();
+                    } catch (e) {}
+                }).finally(function() {
+                    setTimeout(function() {
+                        self.busy--;
+                    }, 400);
+                });
+            });
+            shell.addEventListener("click", function(ev) {
+                const pr = ev.target.closest && ev.target.closest("[data-press], [data-row]");
+                if (pr) {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    if (pr.hasAttribute("data-row")) {
+                        const r = ugfContactsRowEls().rows[+pr.getAttribute("data-row")];
+                        const u = r && Array.prototype.filter.call(r.querySelectorAll("button, [role=button]"), function(q) {
+                            return /recover|restore/i.test((q.getAttribute("aria-label") || "") + q.textContent);
+                        })[0];
+                        if (u) {
+                            ugfMirPress(u);
+                        }
+                    } else if (self.items[+pr.getAttribute("data-press")]) {
+                        ugfMirPress(self.items[+pr.getAttribute("data-press")].el);
+                    }
+                    setTimeout(self.update, 500);
+                    return;
+                }
+                const b = ev.target.closest && ev.target.closest("[data-p], button[data-c]");
+                if (!b) {
+                    return;
+                }
+                const k = b.getAttribute("data-p");
+                if (b.hasAttribute("data-c")) {
+                    const x = self.items[+b.getAttribute("data-c")];
+                    if (x) {
+                        ugfMirPress(x.el);
+                        setTimeout(self.update, 500);
+                    }
+                    return;
+                }
+                ev.preventDefault();
+                if (k === "tab") {
+                    self.tab = +b.getAttribute("data-n");
+                    shell.querySelector(".pm").scrollTop = 0;
+                    self.main();
+                } else if (k === "save") {
+                    const some = self.pend.size;
+                    self.say("Saving...");
+                    self.saveAll().then(function() {
+                        // (Google sends a change off by itself a moment after it is made)
+                        return ugfDvSleep(some ? 1500 : 0);
+                    }).then(function() {
+                        spec.after(self);
+                    });
+                } else if (k === "home") {
+                    self.pend.clear();
+                    window.location.href = spec.home;
+                } else if (spec.act) {
+                    spec.act(self, k, b);
+                }
+            });
+            shell.innerHTML = ugfTT((spec.host ? "" : spec.dialog ? '<div class="un">' + ugfPgFrame(spec) + "</div>" : ugfPgFrame(spec)) + '<div class="pm"></div>');
+            self.main();
+            if (spec.host) {
+                // (the product's own frame is round it: its bar, its places on the left, its menus)
+                shell.setAttribute("in", spec.dialog ? "dialog" : "page");
+                spec.host().appendChild(shell);
+            } else {
+                document.body.appendChild(shell);
+                ugfNtMenus(shell, spec.look === "g");
+                html.setAttribute("gplex-pg", spec.k);
+            }
+            const title = document.title;
+            if (spec.tab) {
+                document.title = spec.tab;
+            }
+            self.undo = function() {
+                shell.remove();
+                style.remove();
+                html.removeAttribute("gplex-pg");
+                document.title = title;
+            };
+            return self;
+        };
+        const tick = function() {
+            const now = window.location.pathname + window.location.search;
+            if (now !== at) {
+                at = now;
+                t0 = Date.now();
+            }
+            const spec = ugfPgSpec();
+            if (!spec || gave === at) {
+                drop();
+                return;
+            }
+            if (pg && (pg.spec.k !== spec.k || !pg.shell.isConnected)) {
+                drop();
+            }
+            if (pg) {
+                pg.update();
+                if (pg.spec.each) {
+                    pg.spec.each(pg);
+                }
+                if (!spec.host) {
+                    ugfDvRevealAll("", mine, raised, null, true);
+                }
+                return;
+            }
+            if (spec.host && !spec.host()) {
+                t0 = Date.now();
+                return;
+            }
+            const items = spec.read();
+            if (spec.ready(items)) {
+                try {
+                    pg = make(spec, items);
+                    console.log("[Gplex] " + spec.app + ": drew " + spec.k + " (" + spec.look + ", " + layout + "), " + items.length + " things read" + (UGF_VERSION ? " - Gplex " + UGF_VERSION : ""));
+                } catch (e) {
+                    gave = at;
+                    console.log("[Gplex] " + spec.app + " " + spec.k + ": " + e + ", left as Google's");
+                }
+            } else if (Date.now() - t0 > 25000) {
+                gave = at;
+                console.log("[Gplex] " + spec.app + " " + spec.k + ": not read in 25 seconds, left as Google's");
+            }
+        };
+        if (!/^(calendar|drive|voice|contacts|classroom|photos|news|translate|play)\.google\.com$/.test(window.location.host)) {
+            return;
+        }
+        if (ugfPgSpec() && !ugfPgSpec().host) {
+            ugfEarlyStyle("ugf-app-veil", ugfVeilCss(String(layout || "")));   // Google's page of today is not flashed first
+        }
+        if (/^(contacts|classroom|photos|news|translate)\./.test(window.location.host)) {
+            tick();
+            setInterval(tick, 350);
+            return;   // (their own start has the veil)
+        }
+        ugfAppVeil("Settings", function() {
+            return !!ugfPgSpec() && !pg && gave !== at;
+        });
+        tick();
+        setInterval(tick, 350);
+    }
+    // ---- Calendar: settings (July 2009, September 2011, April 2017, October 2021), the trash, an event
+    function ugfPgCalSpec(look) {
+        const base = ugfCalBase();
+        const l = String(layout || "");
+        return { look: look, app: "Calendar", home: base, logo: look !== "c" ? "" : ugfCalEra() === "c2006" && !/^2009/.test(l) ? ugfCalArt().logoBeta : ugfCalArt().logoSm, search: [base + "/search", "q", "Search Calendar"],
+            read: function() {
+                const m = document.querySelector("[role=main]");
+                return m ? ugfMirRead(m) : [];
+            },
+            ready: function(items) {
+                return items.length > 6;
+            } };
+    }
+    function ugfPgCalPlaces() {
+        const out = [];
+        document.querySelectorAll('[role=navigation] h2').forEach(function(h) {
+            const tree = h.parentElement.querySelector("[role=tree]") || h.nextElementSibling;
+            const names = [];
+            (tree ? tree.querySelectorAll("[role=treeitem]") : []).forEach(function(t) {
+                if (!t.parentElement.closest("[role=group]")) {
+                    names.push({ name: ugfMirWords(t, "[role=group]")[0] || "", el: t });
+                }
+            });
+            out.push({ title: ugfMirWords(h).join(" "), names: names.filter(function(n) {
+                return n.name;
+            }) });
+        });
+        return out;
+    }
+    function ugfPgCalSettings(look) {
+        const spec = ugfPgCalSpec(look);
+        const table = look === "c" || look === "k";
+        const own = /\/settings\/(calendar|createcalendar|addcalendar|browsecalendars|addbyurl|export)/.exec(window.location.pathname);
+        const kind = own ? own[1] : "general";
+        const y = parseInt(layout, 10) || 2015;
+        spec.k = "calset-" + kind + (own ? window.location.pathname.slice(-24) : "");
+        spec.title = "Settings";
+        spec.tab = "Google Calendar" + (table ? "" : " - Settings");
+        spec.save = table && kind === "general";
+        spec.after = function() {
+            window.location.href = spec.home;
+        };
+        const T = function(re, t) {
+            return { re: re, t: t };
+        };
+        const defs = [
+            { label: "Language:", of: [T(/^Language$/, "list")] },
+            { label: "Country:", of: [Object.assign(T(/^Country$/, "list"), { post: "(choose a different country to see other time zones)" })] },
+            { label: y < 2011 ? "Your current time zone:" : "Your current time zone:", of: [T(/^Primary time zone$/), { re: /^Label for primary/, pre: "Label:" }, T(/^Ask to update my primary/), { re: /^Show additional time zones$/, name: "Show an additional time zone" }] },
+            { label: "Date format:", of: [T(/^Date format$/, "list")] },
+            { label: "Time format:", of: [T(/^Time format$/, "list")] },
+            { label: "Week starts on:", of: [T(/^Start week on$/, "list")] },
+            { label: "Show weekends:", yn: ["Yes", "No"], of: [T(/^Show weekends$/)] },
+            { label: "Custom view:", of: [T(/^Set custom view$/, "list")] },
+            { label: "Alternate calendar:", of: [T(/^Alternate calendars$/, "list")] },
+            { label: "Show events you have declined:", yn: ["Yes", "No"], of: [T(/^Show declined events$/)] },
+            { label: "Automatically add invitations to my calendar:", of: [T(/^Add invitations to my calendar$/, "list")] },
+            { label: "Automatically add video calls to events I create:", yn: ["Yes", "No"], of: [T(/^Automatically add Google Meet/)] },
+            { label: "Default guest permissions:", of: [{ re: /^Let guests modify/, name: "Modify event" }, { re: /^Let guests invite/, name: "Invite others" }, { re: /^Let guests see/, name: "See guest list" }] },
+            { label: "Notifications:", of: [T(/^Notifications$/, "list"), T(/^Play notification sounds$/), T(/^Notify me only if I/), { re: /^Show snoozed notifications$/, pre: "Show snoozed notifications:" }] },
+            { label: "Events from Gmail:", of: [{ re: /^Show events from Gmail$/, name: "Add automatically" }, { re: /^Privacy of email events$/, pre: "Visibility:" }] },
+            { label: "Enable keyboard shortcuts:", yn: ["Yes", "No"], of: [T(/^Enable keyboard shortcuts$/)] }
+        ];
+        const labs = [
+            { label: "World clock", text: "Keep track of the time around the world. Plus: when you click an event, you'll see the start time in each time zone as well.", re: /^Show world clock$/ },
+            { label: "Week numbers", text: "Show the number of the week beside the days.", re: /^Show week numbers$/ },
+            { label: "Dim past events", text: "Fade events that are over, so the ones still to come stand out.", re: /^Reduce the brightness of past events$/ },
+            { label: "Completed tasks", text: "Keep the tasks you have finished on your calendar.", re: /^Show completed tasks$/ },
+            { label: "Side by side calendars", text: "See your calendars next to each other in the Day view.", re: /^View calendars side by side/ },
+            { label: "Short events", text: "Draw short events as tall as those of 30 minutes, so their titles can be read.", re: /^Display shorter events/ }
+        ];
+        const tabs = ["General", "Calendars", "Labs"];
+        const bar = function(pg, on, save) {
+            return '<div class="tb"><a href="#" data-p="home">&laquo; Back to ' + (y < 2011 ? "Calendar" : "calendar") + "</a> " + (save ? '<button type="button" class="sv" data-p="save">Save</button> <button type="button" data-p="home">Cancel</button>' : "") + "</div>";
+        };
+        const strip = function(on) {
+            return '<h1>' + "Calendar Settings</h1>" + '<div class="ts">' + tabs.map(function(t, i) {
+                return i === on ? "<b>" + t + "</b>" : '<a href="#" data-p="tab" data-n="' + i + '">' + t + "</a>";
+            }).join("") + "</div>";
+        };
+        spec.act = function(pg, k, b) {
+            const go = function(el) {
+                ugfDvPress(el);
+            };
+            if (k === "cal") {
+                const p = ugfPgCalPlaces()[+b.getAttribute("data-g")];
+                go(p.names[+b.getAttribute("data-n")].el);
+            } else if (k === "place") {
+                const it = Array.prototype.find.call(document.querySelectorAll("[role=navigation] [role=treeitem]"), function(t) {
+                    return (ugfMirWords(t, "[role=group]")[0] || "") === b.getAttribute("data-w");
+                });
+                if (it) {
+                    go(it);
+                }
+            } else if (k === "sec") {
+                const e = pg.shell.querySelector('[data-s="' + b.getAttribute("data-n") + '"]');
+                pg.open.at = +b.getAttribute("data-n");
+                pg.shell.querySelectorAll(".nv .on").forEach(function(x) {
+                    x.classList.remove("on");
+                });
+                b.classList.add("on");
+                if (e) {
+                    e.scrollIntoView({ block: "start" });
+                }
+            } else if (k === "general") {
+                window.location.href = spec.home + "/settings";
+            }
+        };
+        const generic = function(pg, name) {
+            const secs = ugfPgSections(pg.items).filter(function(s) {
+                return s.items.length;
+            });
+            return ugfPgTable(secs.map(function(s) {
+                return { label: s.title ? s.title + ":" : "", html: ugfPgSection(pg, s) };
+            }));
+        };
+        const calendars = function() {
+            return ugfPgCalPlaces().map(function(p, g) {
+                return !p.names.length || /^(global|general|add)/i.test(p.title) ? "" : '<div class="gh">' + (/other/i.test(p.title) ? "Other Calendars" : "My Calendars") + '</div><table class="ct"><tr><th>CALENDAR</th></tr>' + p.names.map(function(n, i) {
+                    return '<tr><td><i class="gi"></i><a href="#" data-p="cal" data-g="' + g + '" data-n="' + i + '">' + ugfEsc(n.name) + "</a></td></tr>";
+                }).join("") + "</table>" + (/other/i.test(p.title) ? "" : '<div class="mk"><button type="button" data-p="place" data-w="Create new calendar">Create new calendar</button> <a href="#" data-p="place" data-w="Import">Import calendar</a> <a href="#" data-p="place" data-w="Export">Export calendars</a></div>');
+            }).join("");
+        };
+        spec.draw = function(pg) {
+            if (!table) {
+                return ugfPgNew(pg, kind === "general" ? ["General", "general"] : null);
+            }
+            if (kind !== "general") {
+                const h = pg.items.find(function(x) {
+                    return x.t === "head";
+                });
+                const add = kind !== "calendar";
+                return '<div class="fr"><h1>' + ugfEsc(add ? { createcalendar: "Create New Calendar", addcalendar: "Add Other Calendar", browsecalendars: "Interesting Calendars", addbyurl: "Add by URL", export: "Import and Export" }[kind] : (h ? h.text : "") + " Details") + '</h1><div class="ts"><a href="#" data-p="general">General</a><b>Calendars</b></div><div class="in">' + bar(pg, 1, false) + generic(pg) + "</div></div>";
+            }
+            if (pg.tab === 1) {
+                return '<div class="fr">' + strip(1) + '<div class="in">' + bar(pg, 1, false) + calendars() + "</div></div>";
+            }
+            if (pg.tab === 2) {
+                return '<div class="fr">' + strip(2) + '<div class="in"><div class="lab"><b>Google Calendar Labs: Play with our latest ideas.</b><p>Google Calendar Labs is a testing ground for experimental features that aren\'t quite ready for primetime. They may <b>change</b>, <b>break</b> or <b>disappear</b> at any time.</p></div>' + bar(pg, 2, true) + '<table class="lt">' + labs.map(function(a) {
+                    const x = pg.items.find(function(i) {
+                        return i.t === "check" && a.re.test(i.name);
+                    });
+                    return x ? "<tr><td><b>" + a.label + "</b><br>by Google<p>" + a.text + '</p></td><td class="ed">' + ugfPgYesNo(pg, x, ["Enable", "Disable"]) + "</td></tr>" : "";
+                }).join("") + "</table></div></div>";
+            }
+            const got = ugfPgRows(pg, defs);
+            // Google's page in another language, or changed: its own sections, in its own words
+            const body = got.rows.length > 5 ? ugfPgTable(got.rows) : generic(pg);
+            return '<div class="fr">' + strip(0) + '<div class="in">' + bar(pg, 0, true) + body + bar(pg, 0, true) + "</div></div>";
+        };
+        return spec;
+    }
+    // the settings pages of 2017 on: the list of sections on the left, filled fields
+    function ugfPgNew(pg, group) {
+        const secs = ugfPgSections(pg.items).filter(function(s) {
+            return s.items.length;
+        });
+        const places = pg.spec.app === "Calendar" ? ugfPgCalPlaces() : [];
+        let nav = "";
+        if (group) {
+            nav = '<div class="n0 on0">' + group[0] + ugfPgIcon("expand_less", 20) + '</div><div class="n1s">' + secs.map(function(s, i) {
+                return s.title ? '<a href="#" class="n1' + (i === (pg.open.at || 0) ? " on" : "") + '" data-p="sec" data-n="' + i + '">' + ugfEsc(s.title) + "</a>" : "";
+            }).join("") + "</div>";
+        } else if (places.length) {
+            nav = '<a href="#" class="n0" data-p="general">General</a>';
+        }
+        if (places.length) {
+            nav += ["Create new calendar", "Browse calendars of interest", "From URL"].map(function(w, i) {
+                return (i ? "" : '<div class="n0">Add calendar</div>') + '<a href="#" class="n1 p" data-p="place" data-w="' + w + '">' + w + "</a>";
+            }).join("") + '<a href="#" class="n0" data-p="place" data-w="Import">Import &amp; export</a>' + places.map(function(p, g) {
+                return /^(global|general|add)/i.test(p.title) ? "" : '<div class="nh2">' + ugfEsc(p.title) + "</div>" + p.names.map(function(n, i) {
+                    return '<a href="#" class="n1 p" data-p="cal" data-g="' + g + '" data-n="' + i + '">' + ugfEsc(n.name) + "</a>";
+                }).join("");
+            }).join("");
+        }
+        return '<div class="nw"><div class="nv">' + nav + '</div><div class="nc">' + secs.map(function(s, i) {
+            return '<section data-s="' + i + '"><h2>' + ugfEsc(s.title) + "</h2>" + s.items.filter(function(x) {
+                return x.t !== "img" && (x.name || x.text);
+            }).map(function(x) {
+                return x.t === "list" || x.t === "text" ? '<div class="ff ' + x.t + '"><label>' + ugfEsc(x.name) + "</label>" + ugfPgControl(pg, x) + "</div>" : '<div class="ln ' + x.t + '">' + ugfPgControl(pg, x) + "</div>";
+            }).join("") + "</section>";
+        }).join("") + "</div></div>";
+    }
+    // the trash of a calendar (January 2022: rows of date, time, title, who, when deleted); it came in November 2015
+    // the events a search found, day by day as the Agenda lists them (nobody pictured a search of one's own events)
+    function ugfPgCalSearch(look) {
+        const spec = ugfPgCalSpec(look);
+        const q = new URLSearchParams(window.location.search).get("q") || "";
+        spec.k = "calsearch";
+        // (opened where the days to come begin, as Google's is)
+        spec.each = function(pg) {
+            if (!pg.at) {
+                pg.at = true;
+                const now = new Date(new Date().toDateString());
+                const x = pg.items.findIndex(function(e) {
+                    return e.day && new Date(e.day) >= now;
+                });
+                const a = x > 0 && pg.shell.querySelector('[data-n="' + x + '"]');
+                if (a) {
+                    a.closest("tr").scrollIntoView({ block: "start" });
+                }
+            }
+        };
+        spec.title = "Search results";
+        spec.app = "Calendar";
+        const chips = function() {
+            return Array.prototype.slice.call(document.querySelectorAll('[role=main] [role=rowgroup] [data-eventid][data-eventchip], [role=main] [role=rowgroup] [data-eventid][role=presentation]'));
+        };
+        spec.read = function() {
+            const h = Array.prototype.filter.call(document.querySelectorAll("[role=main] h1, h1"), function(x) {
+                return !x.closest("#ugf-pg") && /\d|no |result/i.test(x.textContent);
+            })[0];
+            const out = h ? [{ t: "head", el: h, text: ugfMirWords(h).join(" "), level: 1 }] : [];
+            chips().forEach(function(c) {
+                const g = c.closest("[role=rowgroup]");
+                const b = (g.querySelector("h2 [aria-label]") || g.querySelector("h2"));
+                const cells = Array.prototype.map.call(c.querySelectorAll("[role=gridcell]"), function(x) {
+                    return ugfMirWords(x);
+                });
+                const dot = c.querySelector('[style*="background-color"], [style*="border-color"]');
+                out.push({ t: "event", el: c.querySelector("[role=button]") || c, day: b.getAttribute("aria-label") || ugfMirWords(b).join(" "), time: (cells[0] || []).join(" "), name: (cells[1] || []).filter(function(w) {
+                    return !/^[a-z]+(_[a-z]+)*$/.test(w);
+                })[0] || (cells[1] || []).join(" "), c: dot ? dot.style.backgroundColor || dot.style.borderColor : "" });
+            });
+            return out;
+        };
+        spec.ready = function(items) {
+            return items.length > 0;
+        };
+        spec.act = function(pg, k, b) {
+            const x = pg.items[+b.getAttribute("data-n")];
+            if (k === "ev" && x) {
+                // the event's own page; a birthday or holiday has none: its day
+                const id = x.el.getAttribute("data-eventid") || "";
+                const d = new Date(x.day);
+                const root = window.location.pathname.replace(/\/search.*/, "");
+                window.location.assign(/^(bday|holiday)_|^$/.test(id) || /@holiday/.test(id) ? root + "/day/" + d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate() : root + "/eventedit/" + encodeURIComponent(id));
+            }
+        };
+        spec.draw = function(pg) {
+            let day = "";
+            const ev = pg.items.filter(function(x) {
+                return x.t === "event";
+            });
+            const list = ev.length ? '<table class="sr">' + ev.map(function(x) {
+                const d = x.day === day ? "" : x.day;
+                day = x.day;
+                return "<tr" + (d ? ' class="d"' : "") + "><th>" + ugfEsc(d.replace(/^(\w{3})\w*, (\w{3})\w* /, "$1 $2 ")) + "</th><td>" + ugfEsc(x.time) + '</td><td><a href="#" data-p="ev" data-n="' + pg.items.indexOf(x) + '">' + (x.c ? '<i style="background:' + ugfEsc(x.c) + '"></i>' : "") + ugfEsc(x.name) + "</a></td></tr>";
+            }).join("") + "</table>" : '<p class="none">No results found for <b>' + ugfEsc(q) + "</b>.</p>";
+            const table = look === "c" || look === "k";
+            return table ? '<div class="fr srch"><h1>Search results for ' + ugfEsc(q) + '</h1><div class="in"><div class="tb"><a href="#" data-p="home">&laquo; Back to ' + (look === "c" ? "Calendar" : "calendar") + "</a></div>" + list + "</div></div>" : '<div class="nw"><div class="nc wide">' + list + "</div></div>";
+        };
+        return spec;
+    }
+    function ugfPgCalTrash(look) {
+        const spec = ugfPgCalSpec(look);
+        spec.k = "caltrash";
+        ugfPgCalTrash.names = function() {
+            return Array.prototype.map.call(document.querySelectorAll('[role=navigation] li a[href*="r/trash"]'), function(x) {
+                return { name: ugfMirWords(x).join(" "), el: x };
+            });
+        };
+        spec.title = "Trash";
+        spec.app = "Calendar";
+        spec.ready = function(items) {
+            // (an empty trash says nothing at all)
+            if (!items.length) {
+                ugfPgCalTrash.since = 0;
+                return false;
+            }
+            ugfPgCalTrash.since = ugfPgCalTrash.since || Date.now();
+            return items.length > 1 || Date.now() - ugfPgCalTrash.since > 2500;
+        };
+        spec.act = function(pg, k, b) {
+            const n = ugfPgCalTrash.names()[+b.getAttribute("data-n")];
+            if (k === "cal" && n) {
+                ugfDvPress(n.el);
+            } else if (k === "press") {
+                const e = pg.rows[+b.getAttribute("data-r")];
+                const x = e && e.buttons[+b.getAttribute("data-n")];
+                if (x) {
+                    ugfDvPress(x);
+                }
+            }
+        };
+        spec.draw = function(pg) {
+            const m = document.querySelector("[role=main]");
+            pg.rows = [];
+            m.querySelectorAll('[role=row], [role=listitem], tr, li').forEach(function(r) {
+                const w = ugfMirWords(r);
+                if (w.length > 1 && !r.querySelector("[role=row], [role=listitem], tr, li, [role=columnheader], th")) {
+                    pg.rows.push({ words: w, buttons: Array.prototype.slice.call(r.querySelectorAll("button, [role=button]")) });
+                }
+            });
+            const names = ugfPgCalTrash.names();
+            const table = look === "c" || look === "k";
+            const said = pg.items.filter(function(x) {
+                return x.t === "p";
+            }).map(function(x) {
+                return x.text;
+            });
+            const empty = pg.items.find(function(x) {
+                return x.t === "button" && /empty trash|empty bin/i.test(x.name);
+            });
+            const list = pg.rows.length ? '<table class="tr1"><tr><th>DATE</th><th>TIME</th><th>TITLE</th><th>ORGANIZER</th><th>DELETION DATE</th><th></th></tr>' + pg.rows.map(function(r, i) {
+                const w = r.words.slice(0, 5);
+                return "<tr>" + w.map(function(t) {
+                    return "<td>" + ugfEsc(t) + "</td>";
+                }).join("") + '<td colspan="' + (6 - w.length) + '">' + r.buttons.map(function(x, n) {
+                    const t = x.getAttribute("aria-label") || ugfMirWords(x).join(" ");
+                    return t ? '<button type="button" data-p="press" data-r="' + i + '" data-n="' + n + '">' + ugfEsc(/restore/i.test(t) ? "Restore" : /delete/i.test(t) ? "Delete forever" : t) + "</button> " : "";
+                }).join("") + "</td></tr>";
+            }).join("") + "</table>" : '<p class="none">' + ugfEsc(said.find(function(t) {
+                return /no |nothing|empty/i.test(t);
+            }) || "There are no events in the trash.") + "</p>";
+            const cals = names.length > 1 ? names.map(function(n, i) {
+                return '<a href="#" data-p="cal" data-n="' + i + '">' + ugfEsc(n.name) + "</a>";
+            }).join(table ? " | " : "") : "";
+            const top = '<p class="nt">Events in Trash are deleted after 30 days. ' + (empty ? ugfPgControl(pg, empty) : "") + "</p>";
+            return table ? '<div class="fr"><h1>Trash</h1><div class="ts"><b>Trash</b></div><div class="in"><div class="tb"><a href="#" data-p="home">&laquo; Back to calendar</a> ' + (cals ? "<span>" + cals + "</span>" : "") + "</div>" + top + list + "</div></div>"
+                : '<div class="nw"><div class="nv"><div class="nh2">Trash for my calendars</div>' + cals.replace(/<a /g, '<a class="n1 p" ') + '</div><div class="nc wide">' + top + list + "</div></div>";
+        };
+        return spec;
+    }
+    // ---- Drive's settings: a box with General and Manage Apps (July 2014, June 2021); before Drive, Google Docs' golden page (July 2008)
+    function ugfPgDriveSettings(look) {
+        const docs = /^dl/.test(ugfDvEra());
+        const y = parseInt(layout, 10) || 2015;
+        const spec = { k: "dset", look: docs ? look : look === "c" ? "k" : look, app: "Drive", home: window.location.pathname.replace(/settings.*/, "my-drive"), dialog: !docs, title: "Settings" };
+        if (docs) {
+            spec.app = "Documents";
+            spec.home = "https://docs.google.com/document/u/0/";
+            spec.logo = look === "c" ? y < 2008 ? ugfDocsListArt().ds2006 : y < 2010 && !UGF_2009L ? ugfDocsArt().logo2008 : ugfDocsArt().logoSm : "";
+        }
+        spec.tab = docs ? "Settings - Google Docs" : "Settings - Google Drive";
+        spec.read = function() {
+            const m = document.querySelector("[role=main]");
+            return m ? ugfMirRead(m, "[role=complementary], [role=navigation], header") : [];
+        };
+        spec.ready = function(items) {
+            return items.filter(function(x) {
+                return /^(check|radio)$/.test(x.t);
+            }).length > 2 || items.length > 8;
+        };
+        const nav = function() {
+            return Array.prototype.filter.call(document.querySelectorAll("button, [role=button], [role=tab], [role=link], [role=menuitem], [role=treeitem]"), function(b) {
+                return !b.closest("#ugf-pg") && /^(general|privacy|notifications|manage apps)$/i.test(b.getAttribute("aria-label") || "") && b.getClientRects().length;
+            });
+        };
+        spec.act = function(pg, k, b) {
+            if (k === "nav") {
+                const n = nav()[+b.getAttribute("data-n")];
+                pg.open.at = b.textContent;
+                if (n) {
+                    ugfDvPress(n);
+                }
+                pg.main();
+                setTimeout(pg.update, 500);
+            }
+        };
+        spec.draw = function(pg) {
+            const at = pg.open.at || "General";
+            const secs = ugfPgSections(pg.items).filter(function(s) {
+                return s.items.length && s.title && !/^(appearance|sounds)$/i.test(s.title);
+            });
+            const words = { "uploads": "Convert uploads", "open pdfs": "Open PDFs" };
+            const rows = secs.map(function(s) {
+                return { label: words[s.title.toLowerCase()] || s.title, html: ugfPgSection(pg, s).replace(/Convert uploads to Google Docs editor format/, "Convert uploaded files to Google Docs editor format")
+                    .replace(/Create, open and edit your recent Google Docs, Sheets,? and Slides files on this device while offline/, y >= 2017 ? "Create, open and edit your recent Google Docs, Sheets, and Slides files on this device while offline" : "Sync your work to this computer so that you can edit offline.") };
+            });
+            const list = nav().map(function(n, i) {
+                const t = n.getAttribute("aria-label").replace(/^Manage apps$/i, "Manage Apps");
+                return /privacy/i.test(t) || /notif/i.test(t) && y < 2016 ? "" : '<a href="#" class="' + (t === at ? "on" : "") + '" data-p="nav" data-n="' + i + '">' + t + "</a>";
+            }).join("");
+            if (docs) {
+                return '<div class="fr"><h1>Settings</h1><div class="ts">' + (list || "<b>General</b>").replace(/<a href="#" class="on"[^>]*>([^<]*)<\/a>/, "<b>$1</b>") + '</div><div class="in"><div class="tb"><a href="#" data-p="home">&laquo; Back to Google Docs</a></div>' + ugfPgTable(rows) + "</div></div>";
+            }
+            return '<div class="scrim"></div><div class="dlg" role="dialog" aria-label="Settings"><div class="dt"><span>Settings</span><button type="button" class="done" data-p="home">' + (y >= 2018 ? "DONE" : "Done") + '</button></div><div class="db"><div class="dn">' + (list || '<a class="on">General</a>') + '</div><div class="dc">' + ugfPgTable(rows) + "</div></div></div>";
+        };
+        return spec;
+    }
+    // ---- Voice's settings: tabs on a blue band (April 2010; to 2016), then a list of sections and cards (February 2020)
+    function ugfPgVoiceSettings(look) {
+        const old = look === "c" || look === "k";
+        const y = parseInt(layout, 10) || 2015;
+        const A = ugfVoiceArt();
+        const spec = { k: "voset", look: look, app: "Voice", home: ugfVoiceBase() + "/calls", logo: y < 2010 ? A.logo09 : A.logo10, title: "Settings", x: true, tab: "Google Voice - Settings", saved: look === "g" ? "" : "Saved" };
+        const TABS = ["Phones", "Voicemail & " + (y < 2010 ? "SMS" : "Text"), "Calls", "Billing", "Account"];
+        spec.read = function() {
+            const m = document.querySelector("main, [role=main]") || document.body;
+            return ugfMirRead(m, "header, gv-side-nav, [role=navigation], [role=tablist]");
+        };
+        spec.ready = function(items) {
+            return items.filter(function(x) {
+                return x.t === "head";
+            }).length > 5;
+        };
+        const top = /^(account|messages|calls|voicemail|web notifications|payments|security|privacy & terms|do not disturb|accessibility)$/i;
+        const group = function(pg) {
+            let g = "";
+            const out = [];
+            ugfPgSections(pg.items).forEach(function(s) {
+                if (top.test(s.title)) {
+                    g = s.title;
+                }
+                if (s.items.length && g) {
+                    out.push({ g: g, s: s });
+                }
+            });
+            return out;
+        };
+        const tabOf = function(g, t) {
+            return /device|linked|port your|google voice number|call forwarding/i.test(t) ? 0 : /voicemail|message|email alerts/i.test(g + t) && !/calls/i.test(t) ? 1 : /payment/i.test(g) || /balance|recharge|calling rates/i.test(t) ? 3 : /^calls|disturb/i.test(g) || /spam/i.test(t) ? 2 : /^account$/i.test(g) ? 0 : 4;
+        };
+        spec.act = function(pg, k, b) {
+            if (k === "sec") {
+                pg.open.at = b.textContent;
+                const e = pg.shell.querySelector('[data-g="' + CSS.escape(b.textContent) + '"]');
+                pg.main();
+                const e2 = pg.shell.querySelector('[data-g="' + CSS.escape(b.textContent) + '"]') || e;
+                if (e2) {
+                    e2.scrollIntoView({ block: "start" });
+                }
+            }
+        };
+        const W = { "Google Voice number": "Your Google Voice Number", "Linked numbers": "Forwards to:", "Screen calls": "Call Screening:", "Anonymous caller ID": "Caller ID (out):", "Show my Google Voice number as caller ID when forwarding calls": "Caller ID (in):", "Voicemail greeting": "Voicemail Greeting:",
+            "Get voicemail via email": "Voicemail Notifications:", "Voicemail transcripts": "Voicemail Transcripts:", "Forward messages to email": "Text Forwarding:", "Get email alerts for missed calls": "Missed Calls:", "Filter spam calls and texts": "Global Spam Filtering:", "Incoming call options": "Call Options:",
+            "Current balance": "Credit:", "Auto-recharge": "Auto-recharge:", "Port your number to Google Voice": "Number porting:" };
+        spec.draw = function(pg) {
+            const all = group(pg);
+            if (old) {
+                const rows = all.filter(function(o) {
+                    return tabOf(o.g, o.s.title) === pg.tab && o.s.items.some(function(x) {
+                        return x.t !== "p";
+                    });
+                }).map(function(o) {
+                    const f = o.s.items[0];
+                    if (top.test(o.s.title) && f.t === "p" && o.s.items.length > 2) {
+                        return { label: W[f.text] || f.text + ":", html: ugfPgSection(pg, { title: f.text, items: o.s.items.slice(1) }, ["On", "Off"]) };
+                    }
+                    return { label: W[o.s.title] || (top.test(o.s.title) ? "" : o.s.title + ":"), html: ugfPgSection(pg, o.s, ["On", "Off"]) };
+                });
+                return '<div class="vf"><h1>Settings</h1><div class="ts">' + TABS.map(function(t, i) {
+                    return i === pg.tab ? "<b>" + ugfEsc(t) + "</b>" : '<a href="#" data-p="tab" data-n="' + i + '">' + ugfEsc(t) + "</a>";
+                }).join("") + '</div><div class="in">' + ugfPgTable(rows) + "</div></div>";
+            }
+            const gs = [];
+            all.forEach(function(o) {
+                if (gs.indexOf(o.g) < 0) {
+                    gs.push(o.g);
+                }
+            });
+            const at = pg.open.at || gs[0];
+            return '<div class="nw vo"><div class="nv">' + gs.map(function(g) {
+                return '<a href="#" class="n1' + (g === at ? " on" : "") + '" data-p="sec">' + ugfEsc(g) + "</a>";
+            }).join("") + '</div><div class="nc">' + gs.map(function(g) {
+                return '<section data-g="' + ugfEsc(g) + '"><h2>' + ugfEsc(g) + '</h2><div class="card">' + all.filter(function(o) {
+                    return o.g === g;
+                }).map(function(o) {
+                    const sw = o.s.items.find(function(x) {
+                        return x.t === "check" && x.name === o.s.title;
+                    });
+                    const rest = { title: o.s.title, items: o.s.items.filter(function(x) {
+                        return x !== sw;
+                    }) };
+                    const i = sw ? pg.items.indexOf(sw) : 0;
+                    return '<div class="cr"><div class="ct1">' + (top.test(o.s.title) ? "" : "<h3>" + ugfEsc(o.s.title) + "</h3>") + ugfPgSection(pg, rest) + "</div>" + (sw ? '<label class="sw"><input type="checkbox" data-c="' + i + '" title="' + ugfEsc(sw.name) + '"' + (sw.on ? " checked" : "") + "><i></i></label>" : "") + "</div>";
+                }).join("") + "</div></section>";
+            }).join("") + "</div></div>";
+        };
+        return spec;
+    }
+    // ---- an event: the green form of 2007, the grey page of June 2011, the Material one of October 2017 and 2019's
+    function ugfPgCalEvent(look) {
+        const spec = ugfPgCalSpec(look);
+        const isNew = !/\/eventedit\/[^/?]+/.test(window.location.pathname);
+        spec.k = "calevent";
+        spec.title = "";
+        spec.tab = "Google Calendar" + (look === "c" || look === "k" ? "" : " - Event details");
+        spec.enter = /date$|time$|^guests$/i;
+        spec.ph = look === "m" || look === "g" ? { "title": "Add title", "add location": "Add location", "location": "Add location", "guests": "Add guests", "description": "Add description" } : look === "k" ? { "title": "Untitled event", "guests": "Enter guest email addresses" } : null;
+        spec.read = function() {
+            const t = document.querySelector("#xTiIn, input[aria-label=Title], input[aria-label='Add title']");
+            let m = t;
+            while (m && m.parentElement !== document.body && !(m.querySelector("[role=tabpanel], #xEvtTab") && m.querySelector("[role=combobox]"))) {
+                m = m.parentElement;
+            }
+            return m ? ugfMirRead(m, "[role=complementary], [role=tooltip]") : [];
+        };
+        spec.ready = function(items) {
+            return items.some(function(x) {
+                return x.name === "Title";
+            }) && items.length > 20;
+        };
+        const f = function(pg, re, t) {
+            return pg.items.find(function(x) {
+                return (!t || x.t === t) && x.t !== "p" && x.t !== "head" && re.test(x.name || "");
+            });
+        };
+        const c = function(pg, re, t, name) {
+            const x = f(pg, re, t);
+            return x ? ugfPgControl(pg, x, name) : "";
+        };
+        const link = function(pg, re, name) {
+            const x = f(pg, re);
+            return x ? '<a href="#" data-p="press" data-i="' + pg.items.indexOf(x) + '">' + name + "</a>" : "";
+        };
+        // the reminders: each a way, a number and its unit, and "remove"
+        const reminders = function(pg) {
+            const out = [];
+            pg.items.forEach(function(x, i) {
+                if (x.t === "list" && /^notification method/i.test(x.name)) {
+                    const r = [];
+                    for (let j = i; j < Math.min(i + 6, pg.items.length); j++) {
+                        const y = pg.items[j];
+                        if (j > i && /^notification method|^add notification/i.test(y.name || "")) {
+                            break;
+                        }
+                        if (/^(list|text)$/.test(y.t)) {
+                            r.push(ugfPgControl(pg, y));
+                        } else if (y.t === "button" && /^remove/i.test(y.name)) {
+                            r.push('<a href="#" data-p="press" data-i="' + j + '" title="Remove">' + (look === "m" || look === "g" ? ugfPgIcon("close", 18) : look === "k" ? "&times;" : "remove") + "</a>");
+                        }
+                    }
+                    out.push('<div class="rm">' + r.join(" ") + "</div>");
+                }
+            });
+            return out.join("");
+        };
+        const guests = function() {
+            const seen = [];
+            document.querySelectorAll("[data-email], [data-hovercard-id*='@']").forEach(function(e) {
+                const m = e.getAttribute("data-email") || e.getAttribute("data-hovercard-id");
+                if (e.getClientRects().length && !e.closest("#ugf-pg, header, [role=banner], #gb, [role=listbox]") && !seen.some(function(s) {
+                    return s.m === m;
+                })) {
+                    const row = e.closest("[role=treeitem], [role=listitem], li") || e;
+                    seen.push({ m: m, n: ugfMirWords(row)[0] || m, x: row.querySelector("button[aria-label*='emove'], [role=button][aria-label*='emove']") });
+                }
+            });
+            return seen;
+        };
+        const guestList = function(pg) {
+            pg.guests = guests();
+            return pg.guests.map(function(g, i) {
+                return '<div class="gu"><span title="' + ugfEsc(g.m) + '">' + ugfEsc(g.n) + "</span>" + (g.x ? ' <a href="#" data-p="ung" data-n="' + i + '" title="Remove">' + (look === "c" ? "remove" : "&times;") + "</a>" : "") + "</div>";
+            }).join("");
+        };
+        spec.each = function(pg) {
+            const s = JSON.stringify(guests().map(function(g) {
+                return g.m;
+            }));
+            const a = document.activeElement;
+            if (s !== pg.gsig && !(a && a.matches("#ugf-pg textarea, #ugf-pg select"))) {
+                pg.gsig = s;
+                pg.main();
+            }
+        };
+        spec.act = function(pg, k, b) {
+            const flush = function() {
+                const a = document.activeElement;
+                if (a && pg.shell.contains(a)) {
+                    a.blur();
+                }
+                return ugfDvWait(function() {
+                    return !pg.busy;
+                }, 3000);
+            };
+            if (k === "press") {
+                const x = pg.items[+b.getAttribute("data-i")];
+                if (x) {
+                    ugfMirPress(x.el);
+                    setTimeout(pg.update, 600);
+                }
+            } else if (k === "ung") {
+                const g = pg.guests[+b.getAttribute("data-n")];
+                if (g && g.x) {
+                    ugfDvPress(g.x);
+                }
+            } else if (k === "keep") {
+                flush().then(function() {
+                    const s = f(pg, /^save$/i, "button");
+                    if (s) {
+                        ugfDvPress(s.el);
+                    }
+                });
+            } else if (k === "drop") {
+                // Discard: Google's own X, and yes to its question
+                const s = f(pg, /^cancel event|^close$/i, "button") || { el: document.getElementById("xCancelBu") };
+                if (!s.el) {
+                    window.location.href = spec.home;
+                    return;
+                }
+                ugfDvPress(s.el);
+                ugfDvWait(function() {
+                    return Array.prototype.find.call(document.querySelectorAll("[role=dialog] button, [role=alertdialog] button"), function(x) {
+                        return !x.closest("#ugf-pg") && /^discard/i.test(ugfMirWords(x).join(" "));
+                    });
+                }, 900).then(function(x) {
+                    if (x) {
+                        ugfDvPress(x);
+                    }
+                });
+            } else if (k === "del") {
+                const s = f(pg, /^delete event|^delete$/i, "button");
+                if (s) {
+                    ugfDvPress(s.el);
+                }
+            } else if (k === "fold") {
+                pg.open[b.getAttribute("data-n")] = !pg.open[b.getAttribute("data-n")];
+                pg.main();
+            } else if (k === "allcal") {
+                pg.open.repeat = b.checked;
+                pg.main();
+            }
+        };
+        spec.draw = function(pg) {
+            const title = c(pg, /^title$/i, "text");
+            const sd = c(pg, /^start date$/i, "text");
+            const st = c(pg, /^start time$/i, "text");
+            const et = c(pg, /^end time$/i, "text");
+            const ed = c(pg, /^end date$/i, "text");
+            const all = c(pg, /^all day$/i, "check", "All day");
+            const rep = f(pg, /^recurrence/i, "list");
+            const where = c(pg, /location$/i, "text");
+            const cal = c(pg, /^calendar$/i, "list");
+            const desc = c(pg, /^description$/i, "text");
+            const show = f(pg, /^show as/i, "list");
+            const vis = f(pg, /^visibility/i, "list");
+            const perms = c(pg, /^let guests modify/i, "check", look === "c" ? "modify event" : "modify event") + c(pg, /^let guests invite/i, "check", "invite others") + c(pg, /^let guests see/i, "check", "see guest list");
+            const add = c(pg, /^guests$/i, "text");
+            const del = f(pg, /^delete event|^delete$/i, "button");
+            const tz = link(pg, /^time zone$/i, "Time zone");
+            const video = link(pg, /google meet/i, look === "c" || look === "k" ? "Add video call" : "Add conferencing");
+            const file = link(pg, /drive attachment|add attachment/i, "Add attachment");
+            // Available / Busy and Default / Public / Private were choices side by side
+            const radios = function(x) {
+                const i = x ? pg.items.indexOf(x) : -1;
+                return !x ? "" : ugfMirOptions(x.el).map(ugfMirOptionName).map(function(t) {
+                    return '<label class="cl il"><input type="radio" name="o' + i + '" data-pick="' + i + '" value="' + ugfEsc(t) + '"' + (t === x.value ? " checked" : "") + "><span>" + ugfEsc(t.replace(/ visibility$/, "").replace(/^Free$/, "Available")) + "</span></label>";
+                }).join("");
+            };
+            if (look === "c") {
+                const bar = '<div class="tb"><a href="#" data-p="drop">&laquo; Back to Calendar</a> <button type="button" class="sv" data-p="keep">Save</button> <button type="button" data-p="drop">Cancel</button>' + (del ? ' <button type="button" data-p="del">Delete</button>' : "") + "</div>";
+                const fold = function(k, t, h) {
+                    return '<div class="gp"><div class="gt" data-p="fold" data-n="' + k + '">' + (pg.open[k] ? "&#9656;" : "&#9662;") + " " + t + "</div>" + (pg.open[k] ? "" : '<div class="gb">' + h + "</div>") + "</div>";
+                };
+                return '<div class="ev">' + bar + '<div class="ec"><table class="ef"><tr><th>What</th><td>' + title + "</td></tr><tr><th>When</th><td><div>" + sd + " " + st + " to " + et + " " + ed + "</div><div>" + all + " " + tz + '</div><div class="rp"><b>Repeats:</b> ' + (rep ? ugfPgControl(pg, rep) : "") + "</div></td></tr><tr><th>Where</th><td>" + where + "</td></tr><tr><th>Calendar</th><td>" + cal + "</td></tr><tr><th>Description</th><td>" + desc + '</td></tr></table><div class="es">' +
+                    fold("g", "Guests", '<div class="gl">' + guestList(pg) + '</div><label class="ag"><b>+</b> Add guests</label>' + add + '<div class="ln2"><b>Guests can</b><div>' + perms + "</div></div>") +
+                    fold("o", "Options", "<b>Reminder</b>" + reminders(pg) + '<div class="rm">' + link(pg, /^add notification/i, "Add a reminder") + '</div><div class="ln2"><b>Show me as</b><div>' + radios(show) + '</div></div><div class="ln2"><b>Privacy</b><div>This event is:<br>' + radios(vis) + "</div></div>") + "</div></div>" + bar + "</div>";
+            }
+            if (look === "k") {
+                const repeated = rep && !/^does not repeat$/i.test(rep.value);
+                const row = function(t, h) {
+                    return h ? '<div class="er"><label>' + t + "</label><div>" + h + "</div></div>" : "";
+                };
+                return '<div class="ev"><div class="tb"><a href="#" data-p="drop">&laquo; Back to calendar</a><button type="button" class="kbtn red" data-p="keep">SAVE</button><button type="button" class="kbtn" data-p="drop">Discard</button>' + (del ? '<button type="button" class="kbtn" data-p="del">Delete</button>' : "") + '</div><div class="ec"><div class="el"><div class="ti">' + title + '</div><div class="wh">' + sd + st + "<span>to</span>" + et + ed + tz + '</div><div class="ad">' + all + '<label class="cl"><input type="checkbox" data-p="allcal"' + (repeated || pg.open.repeat ? " checked" : "") + "><span>Repeat" + (repeated ? ": " + ugfEsc(rep.value) : "...") + "</span></label>" + (rep && (repeated || pg.open.repeat) ? ugfPgControl(pg, rep) : "") +
+                    '</div><div class="ets"><b>Event details</b></div>' + row("Where", where) + row("Video call", video) + row("Calendar", cal) + row("Description", desc) + row("Attachment", file) + row("Event color", link(pg, /event color/i, "Choose a color")) + row("Notifications", reminders(pg) + link(pg, /^add notification/i, "Add a notification")) + row("Show me as", radios(show)) + row("Visibility", radios(vis)) +
+                    '</div><div class="es"><div class="ets"><b>Add guests</b></div>' + add + '<div class="gl">' + guestList(pg) + '</div><div class="gc"><b>Guests can</b>' + perms + "</div></div></div></div>";
+            }
+            const row = function(icon, h) {
+                return h ? '<div class="er">' + ugfPgIcon(icon, 24, look === "g") + "<div>" + h + "</div></div>" : "";
+            };
+            return '<div class="ev"><div class="eh"><a href="#" class="ib" data-p="drop" title="Cancel event creation">' + ugfPgIcon("close", 24) + '</a><div class="ti">' + title + '</div><button type="button" class="sv" data-p="keep">' + (look === "m" ? "SAVE" : "Save") + "</button>" + (del ? '<a href="#" class="ma" data-p="del">Delete</a>' : "") + '</div><div class="wh">' + sd + st + "<span>to</span>" + et + ed + tz + '</div><div class="ad">' + all + (rep ? ugfPgControl(pg, rep) : "") + '</div><div class="ec"><div class="el"><div class="ets"><b>' + (look === "m" ? "EVENT DETAILS" : "Event Details") + "</b></div>" +
+                row("place", where) + row("videocam", video) + row("notifications", reminders(pg) + link(pg, /^add notification/i, look === "m" ? "ADD NOTIFICATION" : "Add notification")) + row("event", cal + link(pg, /event color/i, "Color")) + row("work", (show ? ugfPgControl(pg, show) : "") + (vis ? ugfPgControl(pg, vis) : "")) + row("notes", desc) + row("attach_file", file) +
+                '</div><div class="es"><div class="ets"><b>' + (look === "m" ? "GUESTS" : "Guests") + "</b></div>" + add + '<div class="gl">' + guestList(pg) + '</div><div class="gc"><b>' + (look === "m" ? "Guests can:" : "Guest permissions") + "</b>" + perms + "</div></div></div></div>";
+        };
+        spec.isNew = isNew;
+        return spec;
+    }
+    // ---- (11.2) Contacts: a contact being made or edited, duplicates, the trash; inside the period's own Contacts page
+    function ugfPgContactsPage() {
+        const p = (window.location.pathname || "/").replace(/^\/u\/\d+(?=\/|$)/, "").replace(/\/+$/, "") || "/";
+        if (p === "/trash") {
+            return "trash";
+        }
+        if (p === "/suggestions") {
+            return "merge";
+        }
+        return p === "/new" ? "new" : /^\/(person|new|edit)(\/|$)/.test(p) && ugfContactsEditing() ? "edit" : "";
+    }
+    function ugfPgContacts() {
+        const k = ugfPgContactsPage();
+        const era = ugfContactsEra();
+        const l = String(layout || "");
+        if (!k || !era) {
+            return null;
+        }
+        const look = { c2004: "c", c2007: "c", c2010: "c", c2011: "k", c2013: "k", c2015: "m", c2017: "m", c2018: "g" }[era];
+        const form = k === "new" || k === "edit";
+        const spec = { k: "ct" + (form ? "form" : k), app: "Contacts", look: look, era: era, home: ugfContactsBase() + "/", dialog: form && (look === "m" || look === "g"),
+            host: function() {
+                return document.querySelector("#ugf-contacts .ct-pgh");
+            } };
+        const esc = ugfEsc;
+        const byName = function(pg, re, t) {
+            return pg.items.filter(function(x) {
+                return (!t || x.t === t) && re.test(x.name || "");
+            });
+        };
+        const press = function(pg, re) {
+            const b = byName(pg, re, "button")[0];
+            if (b && !b.off) {
+                ugfMirPress(b.el);
+                return true;
+            }
+            return false;
+        };
+        spec.read = function() {
+            const main = Array.prototype.filter.call(document.querySelectorAll("main, [role=main]"), function(m) {
+                return !m.closest("#ugf-contacts") && m.getClientRects().length;
+            })[0];
+            return main ? ugfMirRead(main, "#ugf-contacts") : [];
+        };
+        if (form) {
+            spec.ready = function(items) {
+                return items.some(function(x) {
+                    return x.t === "text" && /^first name$/i.test(x.name);
+                }) || items.filter(function(x) {
+                    return x.t === "text";
+                }).length > 3;
+            };
+            spec.act = function(pg, k2, b) {
+                if (k2 === "done" || k2 === "cancel") {
+                    if (k2 === "done" && press(pg, /^save$/i)) {
+                        return;
+                    }
+                    if (!press(pg, /^(back|close|cancel)$/i)) {
+                        ugfContactsGo("/");
+                    }
+                } else if (k2 === "name") {
+                    pg.open.name = !pg.open.name;
+                    pg.main();
+                } else if (k2 === "more") {
+                    byName(pg, /^show more$/i, "button").forEach(function(x) {
+                        ugfMirPress(x.el);
+                    });
+                    pg.open.more = true;
+                    setTimeout(pg.update, 600);
+                }
+            };
+            // the name in one box, as it was: its first word, and the rest
+            spec.typed = function(pg, el) {
+                const w = el.value.trim().split(/\s+/);
+                const f = byName(pg, /^first name$/i, "text")[0];
+                const s = byName(pg, /^last name$/i, "text")[0];
+                return f && s ? pg.put(f, w[0] || "").then(function() {
+                    return pg.put(s, w.slice(1).join(" "));
+                }) : Promise.resolve();
+            };
+            spec.draw = function(pg) {
+                const it = pg.items;
+                const c = function(x, name) {
+                    return x ? ugfPgControl(pg, x, name) : "";
+                };
+                const one = function(re, t) {
+                    return byName(pg, re, t || "text")[0];
+                };
+                const F = one(/^first name$/i);
+                const L = one(/^last name$/i);
+                const full = [F && F.value, L && L.value].filter(Boolean).join(" ");
+                const save = byName(pg, /^save$/i, "button")[0];
+                const img = it.filter(function(x) {
+                    return x.t === "img" && /photo/i.test(x.name || x.text || "") && x.src;
+                })[0];
+                const setPic = byName(pg, /(set|change|edit) contact photo/i, "button")[0];
+                const pic = '<span class="cpic">' + (setPic ? '<button type="button" class="cph" data-c="' + it.indexOf(setPic) + '" title="Add a picture">' : "<span class=\"cph\">") +
+                    '<img src="' + esc(img ? img.src : ugfContactsArt().nopicture) + '" alt="">' + (look === "k" || look === "c" && era !== "c2007" ? "<i>Add a picture</i>" : "") + (setPic ? "</button>" : "</span>") + "</span>";
+                // the kinds of thing a contact has: Google's fields, each with the one that says what sort it is
+                const kinds = [["Email", /^e-?mail/i, "email"], ["Phone", /^phone/i, "phone"], ["Address", /^(street|address|country|postal|zip|city|state|po box)/i, "place"], ["Birthday", /^(month|day|year|enter (day|year))/i, "cake"],
+                    ["URL", /^(website|url)/i, "link"], ["Notes", /^notes$/i, "notes"]];
+                const used = new Set([F, L]);
+                const rows = [];
+                it.forEach(function(x, i) {
+                    if (used.has(x) || !/^(text|list)$/.test(x.t) || /^(label|calling code)/i.test(x.name)) {
+                        return;
+                    }
+                    const kd = kinds.find(function(q) {
+                        return q[1].test(x.name);
+                    });
+                    const next = it.slice(i + 1).findIndex(function(y) {
+                        return /^(text|list)$/.test(y.t) && !/^label/i.test(y.name) && !/^calling code/i.test(y.name);
+                    });
+                    const mine = it.slice(i + 1, next < 0 ? undefined : i + 1 + next);
+                    const lab = mine.find(function(y) {
+                        return y.t === "text" && /^label/i.test(y.name) && !used.has(y);
+                    });
+                    const rem = mine.find(function(y) {
+                        return y.t === "button" && /^remove/i.test(y.name);
+                    });
+                    const code = x.t === "text" && /^phone/i.test(x.name) && it.slice(0, i).reverse().find(function(y) {
+                        return /^calling code/i.test(y.name);
+                    });
+                    used.add(x);
+                    const prev = rows[rows.length - 1];
+                    if (kd && kd[0] === "Birthday" && prev && prev.k === "Birthday") {
+                        prev.more.push(x);   // (month, day and year in one line)
+                        prev.rem = rem || prev.rem;
+                        return;
+                    }
+                    if (lab) {
+                        used.add(lab);
+                    }
+                    rows.push({ k: kd ? kd[0] : x.name, icon: kd ? kd[2] : /company|job|department/i.test(x.name) ? "business" : /name|prefix|suffix|phonetic|file as/i.test(x.name) ? "person" : "label", x: x, lab: lab, rem: rem, code: code, more: [] });
+                });
+                const adds = it.filter(function(x) {
+                    return x.t === "button" && /^add (email|phone|address|birthday|website|event|related|custom|significant)/i.test(x.name);
+                });
+                const more = byName(pg, /^show more$/i, "button").length && !pg.open.more;
+                const part = function(x) {
+                    return (x.name.match(/month|day|year/i) || ["Birthday"])[0].replace(/^./, function(q) {
+                        return q.toUpperCase();
+                    });
+                };
+                const labels = byName(pg, /./, "button").filter(function(x) {
+                    return /manage labels/i.test(x.says || "");
+                })[0];
+                const also = function(r) {
+                    return r.more.map(function(x) {
+                        return " " + ugfPgControl(pg, x).replace('class="tx"', 'class="tx dy" placeholder="' + esc(part(x)) + '"');
+                    }).join("");
+                };
+                const field = function(r, ph) {
+                    return ugfPgControl(pg, r.x).replace("<input ", "<input placeholder=\"" + esc(ph) + "\" ") + also(r);
+                };
+                if (look === "m" || look === "g") {
+                    // the box "Create new contact" (September 2019), the icons of what each field is on its left
+                    const u = function(t) {
+                        return look === "m" ? t.toUpperCase() : t;
+                    };
+                    const fl = function(x, name) {
+                        return x ? '<label class="uf"><span>' + esc(name || x.name) + "</span>" + ugfPgControl(pg, x) + "</label>" : "";
+                    };
+                    let last = "";
+                    const get = function(re) {
+                        return rows.filter(function(r) {
+                            return re.test(r.k);
+                        });
+                    };
+                    const line = function(icon, h) {
+                        const i = icon === last ? "" : icon;
+                        last = icon;
+                        return '<div class="fl"><span class="fi">' + (i ? ugfPgIcon(i, 24, look === "g") : "") + "</span>" + h + "</div>";
+                    };
+                    const org = get(/^(company|job title)$/i);
+                    let h = line("person", fl(F, "First name") + fl(L, "Last name"));
+                    if (org.length) {
+                        h += line("business", org.map(function(r) {
+                            return fl(r.x);
+                        }).join(""));
+                    }
+                    rows.forEach(function(r) {
+                        if (org.indexOf(r) < 0) {
+                            const kid = /^(Birthday)$/.test(r.k);
+                            h += line(r.icon, (r.code ? ugfPgControl(pg, r.code) : "") + fl(r.x, r.k === "Birthday" ? part(r.x) : "") + r.more.map(function(x) {
+                                return fl(x, part(x));
+                            }).join("") + (r.lab ? fl(r.lab, "Label") : "") +
+                                (r.rem && !kid ? '<button type="button" class="ib" data-c="' + it.indexOf(r.rem) + '" title="Remove">' + ugfPgIcon("close", 20) + "</button>" : ""));
+                        }
+                    });
+                    return '<div class="scrim" data-p="cancel"></div><div class="cbox" role="dialog"><div class="ct1">' + (k === "new" ? "Create new contact" : "Edit contact") + '</div><div class="cbd">' + '<div class="fl pr">' + pic +
+                        (labels ? ugfPgControl(pg, labels, "Labels") : "") + "</div>" + h + (pg.open.more || !more ? '<div class="fl ad"><span class="fi"></span>' + adds.map(function(x) {
+                        return ugfPgControl(pg, x, x.name);
+                    }).join("") + "</div>" : "") + '</div><div class="cf">' + (more ? '<button type="button" class="bt" data-p="more">' + u("More fields") + "</button>" : "") + '<span class="sp"></span><button type="button" class="bt" data-p="cancel">' + u("Cancel") +
+                        '</button><button type="button" class="bt pri" data-p="done"' + (save && save.off ? " disabled" : "") + ">" + u("Save") + "</button></div></div>";
+                }
+                const nameBox = '<input type="text" class="cname" data-name title="Name" placeholder="' + (era === "c2007" || era === "c2004" ? "" : "Add name") + '" value="' + esc(full) + '" spellcheck="false">';
+                const J = rows.filter(function(r) {
+                    return /^(job title|company)$/i.test(r.k);
+                }).sort(function(a, b) {
+                    return /^job/i.test(a.k) ? -1 : 1;
+                });
+                const N = rows.filter(function(r) {
+                    return r.k === "Notes";
+                })[0];
+                const rest = rows.filter(function(r) {
+                    return J.indexOf(r) < 0 && r !== N;
+                });
+                const X = function(r) {
+                    return r.rem ? ' <a href="#" class="rm" data-press="' + it.indexOf(r.rem) + '">remove</a>' : "";
+                };
+                if (era === "c2007" || era === "c2004") {
+                    // October 2007: a name box, then each kind with "add" beside it
+                    const head = function(t, re) {
+                        const a = adds.find(function(x) {
+                            return re.test(x.name);
+                        });
+                        const got = rest.filter(function(r) {
+                            return r.k === t;
+                        });
+                        return !a && !got.length ? "" : '<div class="gh"><b>' + t + "</b>" + (a ? ' <a href="#" data-press="' + it.indexOf(a) + '">add</a>' : "") + "</div>" + got.map(function(r) {
+                            return '<div class="gr">' + ugfPgControl(pg, r.x) + also(r) + (r.lab ? ugfPgControl(pg, r.lab) : "") + X(r) + "</div>";
+                        }).join("");
+                    };
+                    const others = rest.filter(function(r) {
+                        return ["Email", "Phone", "Address", "Birthday"].indexOf(r.k) < 0;
+                    });
+                    return '<div class="cb07"><button type="button" class="bt b" data-p="done">Save</button> <button type="button" class="bt" data-p="cancel">Cancel</button></div><div class="f07"><div class="t07">' + pic + '<div><div class="gl">Name</div>' + nameBox +
+                        J.map(function(r) {
+                            return '<div class="gl">' + (/^job/i.test(r.k) ? "Title" : r.k) + "</div>" + ugfPgControl(pg, r.x);
+                        }).join("") + "</div></div>" + head("Email", /email/i) + head("Phone", /phone/i) + head("Address", /address/i) + head("Birthday", /birthday/i) + others.map(function(r) {
+                        return '<div class="gh"><b>' + esc(r.k) + '</b></div><div class="gr">' + ugfPgControl(pg, r.x) + (r.lab ? ugfPgControl(pg, r.lab) : "") + X(r) + "</div>";
+                    }).join("") + (N ? '<div class="gh"><b>Notes</b></div><div class="gr">' + ugfPgControl(pg, N.x) + "</div>" : "") + (more ? '<div class="gh"><a href="#" data-p="more">+ More Information</a></div>' : "") + "</div>";
+                }
+                // August 2010, July 2011 and the grey page after it: the words of each field on its left, Notes on the right
+                const typeOf = function(r) {
+                    return r.lab ? ugfPgControl(pg, r.lab).replace("<input ", '<input placeholder="' + (r.k === "Phone" ? "Mobile" : r.k === "Email" ? "Email" : r.k) + '" ') : "<span>" + esc(r.k === "Birthday" ? (/month/i.test(r.x.name) ? "Birthday" : "") : r.k) + "</span>";
+                };
+                const body = '<div class="fk"><div class="fkl">' + pic + '</div><div class="fkm">' + nameBox + '<div class="jt">' + J.map(function(r) {
+                    return field(r, r.k);
+                }).join('<span class="cm">,</span>') + '</div><table class="ff">' + rest.map(function(r) {
+                    return '<tr><th scope="row">' + typeOf(r) + "</th><td>" + field(r, "Add " + (r.k === "URL" ? "URL" : r.k === "Birthday" ? part(r.x).toLowerCase() : r.k.toLowerCase())) + X(r) + "</td></tr>";
+                }).join("") + '<tr><th></th><td class="ad">' + adds.map(function(x) {
+                    return '<a href="#" data-press="' + it.indexOf(x) + '">' + esc(x.name) + "</a>";
+                }).join("") + (more ? '<a href="#" data-p="more">More fields</a>' : "") + '</td></tr></table></div><div class="fkn">' + (N ? field(N, "").replace("<textarea ", '<textarea placeholder="Add a note" ') : "") + "</div></div>";
+                if (era === "c2010") {
+                    const bar = '<div class="cbar"><a href="#" data-p="cancel">&laquo; Go to My Contacts</a>' + (labels ? ugfPgControl(pg, labels, "Groups") : "") + '<span class="sp"></span><button type="button" class="bt b" data-p="done"' + (save && save.off ? " disabled>Saved" : ">Save now") + "</button></div>";
+                    return '<div class="fr10">' + bar + '<div class="fc10">' + body + "</div>" + bar + "</div>";
+                }
+                return '<div class="cbar"><button type="button" class="bt" data-p="cancel" title="Back">' + ugfNtIcon("arrow_back", 18) + "</button>" + (labels ? ugfPgControl(pg, labels, "Groups") : "") + '<span class="sp"></span><button type="button" class="bt b" data-p="done"' + (save && save.off ? " disabled>Saved" : ">Save now") + "</button></div>" + body;
+            };
+        } else if (k === "merge") {
+            spec.ready = function(items) {
+                return items.length > 1;
+            };
+            spec.act = function(pg, k2) {
+                if (k2 === "back") {
+                    ugfContactsGo("/");
+                }
+            };
+            // each card: the listings of one person, then Google's Dismiss and Merge
+            spec.draw = function(pg) {
+                const it = pg.items;
+                const cards = [];
+                let run = [];
+                let from = -1;
+                it.forEach(function(x, i) {
+                    if (x.t === "head" && /duplicat/i.test(x.text)) {
+                        from = i;
+                        run = [];
+                    }
+                    if (x.t !== "button" && x.t !== "p") {
+                        return;
+                    }
+                    const says = (x.says || "") + " " + x.name;
+                    if (/^merge cluster|^dismiss cluster/i.test(says) || from > -1 && /^(merge|dismiss)$/i.test(x.name)) {
+                        if (/dismiss/i.test(says)) {
+                            cards.push({ who: run.filter(function(y) {
+                                return y.t === "button";
+                            }), no: x, yes: null });
+                            run = [];
+                        } else if (cards.length) {
+                            cards[cards.length - 1].yes = x;
+                            run = [];
+                        }
+                    } else if (from > -1 && !/^merge all/i.test(says)) {
+                        run.push(x);
+                    }
+                });
+                const all = it.filter(function(x) {
+                    return x.t === "button" && /^merge all$/i.test(x.name);
+                })[0];
+                const kn = kept(pg);
+                const row = function(x) {
+                    const c = kn[x.name] && kn[x.name].shift() || {};
+                    return { name: x.name, email: c.email || "", phone: c.phone || "", photo: c.photo || "" };
+                };
+                const n = cards.length;
+                if (look === "m" || look === "g") {
+                    const up = look === "m";
+                    return '<div class="mh"><span>' + (look === "g" ? "Duplicates" : "Find duplicates") + '</span><span class="sp"></span>' + (all && n ? ugfPgControl(pg, all, (up ? "MERGE ALL" : "Merge all") + " (" + n + ")") : "") + "</div>" + cards.map(function(c) {
+                        const w = c.who.map(row);
+                        return '<div class="mc"><div class="mt"><span>' + esc(w[0] ? w[0].name : "") + '</span><span class="sp"></span>' + ugfPgControl(pg, c.no, up ? "DISMISS" : "Dismiss") + (c.yes ? ugfPgControl(pg, c.yes, up ? "MERGE" : "Merge").replace('class="bt', 'class="pri bt') : "") + "</div>" + w.map(function(p) {
+                            return '<div class="mr"><span class="av">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="">' : esc(p.name.charAt(0).toUpperCase())) + '</span><div><div class="n">' + esc(p.name) + '</div><div class="s">' + esc(p.email || p.phone) + "</div></div></div>";
+                        }).join("") + "</div>";
+                    }).join("") + (n ? "" : '<div class="none">No duplicates found</div>');
+                }
+                // December 2009 and on: one list, Merge at the foot
+                return '<div class="mm"><h2>' + (era === "c2007" || era === "c2004" ? "Got duplicate contacts?" : "Find &amp; merge duplicates") + "</h2><p>" + (n ? "We have found " + n + (n === 1 ? " duplicate" : " duplicates") + " for these contacts" : "We found no duplicate contacts.") + '</p><div class="mb">' +
+                    (all && n ? ugfPgControl(pg, all, "Merge").replace('class="bt', 'class="b pri bt') : "") + ' <button type="button" class="bt" data-p="back">Back</button></div>' + (n ? '<table class="ml"><tr><th>Name</th><th></th></tr>' + cards.map(function(c) {
+                    return "<tr><td>" + esc(c.who[0] ? c.who[0].name : "") + ' <span class="s">- (' + c.who.length + " contacts)</span></td><td>" + (c.yes ? '<a href="#" data-press="' + it.indexOf(c.yes) + '">merge</a> &nbsp; ' : "") + '<a href="#" data-press="' + it.indexOf(c.no) + '">dismiss</a></td></tr>';
+                }).join("") + "</table>" : "") + "</div>";
+            };
+        } else {
+            spec.ready = function(items) {
+                return items.some(function(x) {
+                    return /trash/i.test(x.text || x.name || "");
+                });
+            };
+            // July 2020's trash; before there was one, the grey or blue page keeps the same words
+            spec.draw = function(pg) {
+                const it = pg.items;
+                const note = it.filter(function(x) {
+                    return x.t === "p" && /30 days/.test(x.text);
+                })[0];
+                const empty = it.filter(function(x) {
+                    return x.t === "button" && /^empty trash/i.test(x.name);
+                })[0];
+                const rows = ugfContactsRows().rows;
+                return '<div class="tn"><span>' + esc(note ? note.text : "Contacts that have been in Trash more than 30 days will be deleted forever") + "</span> " + (empty && !empty.off ? ugfPgControl(pg, empty, look === "m" ? "EMPTY TRASH NOW" : "Empty Trash now") : "") + "</div>" +
+                    '<table class="tl"><tr><th>Name</th><th>Why in Trash?</th><th>Date deleted</th><th></th></tr>' + rows.map(function(r, i) {
+                        return "<tr><td>" + esc(r.name || r.email) + "</td><td>" + esc(r.cells && r.cells[1] || "Deleted in Google Contacts (web)") + "</td><td>" + esc(r.cells && r.cells[2] || "") + '</td><td><a href="#" data-row="' + i + '">Recover</a></td></tr>';
+                    }).join("") + "</table>" + (rows.length ? "" : '<div class="none">No contacts in Trash</div>');
+            };
+        }
+        // what the last list knew of each name (their mail and picture, which Google's cards show only as a picture)
+        const kept = function() {
+            const out = {};
+            try {
+                const s = JSON.parse(sessionStorage.getItem("UGF_CONTACTS_" + ugfContactsUser()) || "{}");
+                ((s.last && s.last.rows) || []).forEach(function(r) {
+                    (out[r.name] = out[r.name] || []).push(r);
+                });
+            } catch (e) {}
+            return out;
+        };
+        spec.l = l;
+        return spec;
+    }
+    // ---- (11.2) Classroom: Settings, To-do, Calendar and Archived classes, under the period's own bar
+    function ugfPgClassroom() {
+        const era = ugfClassroomEra();
+        const p = String(window.location.pathname || "/").replace(/\/+$/, "").replace(/^\/u\/\d+/, "");
+        const m = p === "/s" ? "set" : /^\/a\//.test(p) ? "todo" : /^\/calendar(\/|$)/.test(p) ? "cal" : p === "/h/archived" ? "arch" : "";
+        if (!era || !m) {
+            return null;
+        }
+        const look = era === "cr19" ? "g" : "m";
+        const esc = ugfEsc;
+        const spec = { k: "cr" + m, app: "Classroom", look: look, era: era, home: ugfClassroomBase() + "/h", host: function() {
+            return document.querySelector("#ugf-classroom .crh");
+        } };
+        spec.read = function() {
+            return ugfMirRead(document.body, "#ugf-classroom, [id^=ugf-]").filter(function(x) {
+                return !/^(skip to main content|main menu|help and feedback|screen reader support enabled\.?)$/i.test(x.name || x.text || "") && !/^google (apps|account)/i.test(x.name || "") && !x.el.closest("#gb") &&
+                    !(x.t === "link" && /\/(h|s|h\/archived|calendar\/this-week\/course\/all)$/.test(x.href || "") && /^(home|calendar|archived classes|settings)$/i.test(x.name));
+            });
+        };
+        spec.ready = function(items) {
+            return m === "arch" || items.length > (m === "set" ? 6 : 1);
+        };
+        spec.act = function(pg, k2) {
+            if (k2 === "open") {
+                pg.open.all = !pg.open.all;
+                pg.main();
+            }
+        };
+        const up = look === "m";
+        const U = function(t) {
+            return up ? String(t).toUpperCase() : t;
+        };
+        spec.draw = function(pg) {
+            const it = pg.items;
+            if (m === "set") {
+                // white cards, one for each of Google's headings: Profile, Notifications (Class settings, August 2018)
+                const top = /^(profile|notifications|general|settings)$/i;
+                const cards = [];
+                ugfPgSections(it).forEach(function(s) {
+                    if (top.test(s.title) || !cards.length) {
+                        cards.push({ t: /^classroom/i.test(s.title) ? "" : s.title, rows: s.items.length ? [{ title: "", items: s.items }] : [] });
+                    } else {
+                        cards[cards.length - 1].rows.push(s);
+                    }
+                });
+                return cards.filter(function(c) {
+                    return c.rows.length && c.t;
+                }).map(function(c) {
+                    return '<section class="sc"><h2>' + esc(c.t) + "</h2>" + c.rows.map(function(s) {
+                        const t = s.title.replace(/^(class notifications) .*/i, "$1");
+                        return '<div class="sr">' + (t ? '<div class="st1">' + esc(t) + "</div>" : "") + (t !== s.title ? '<div class="nt">' + esc(s.title.slice(t.length).trim()) + "</div>" : "") + '<div class="sb">' + s.items.filter(function(x) {
+                            return !(x.t === "p" && /^[.]$/.test(x.text));
+                        }).map(function(x) {
+                            return x.t === "check" ? '<label class="tg"><span>' + esc(x.name) + '</span><input type="checkbox" class="sw" data-c="' + it.indexOf(x) + '"' + (x.on ? " checked" : "") + (x.off ? " disabled" : "") + "></label>" :
+                                x.t === "p" ? '<span class="nt">' + esc(x.text) + "</span> " : ugfPgControl(pg, x, x.t === "button" && /show or hide/i.test(x.name) ? U("Show") : x.t === "button" ? U(x.name) : x.name) + " ";
+                        }).join("") + "</div></div>";
+                    }).join("") + "</section>";
+                }).join("");
+            }
+            if (m === "todo") {
+                const tabs = it.filter(function(x) {
+                    return x.t === "link" && /\/a\/(not-turned-in|missing|turned-in|review|needs-review|reviewed)/.test(x.href || "");
+                });
+                const cur = window.location.pathname;
+                const rest = it.filter(function(x) {
+                    return tabs.indexOf(x) < 0 && !(x.t === "head" && /^classroom/i.test(x.text));
+                });
+                const kind = /(\/a\/[\w-]+)/;
+                return '<div class="ttabs">' + tabs.map(function(x) {
+                    return '<a href="' + esc(x.href) + '"' + ((x.href.match(kind) || [])[1] === (cur.match(kind) || [])[1] ? ' class="on"' : "") + ">" + esc(U(up && /^(assigned|to-?do)$/i.test(x.name) ? "To-do" : x.name)) + "</a>";
+                }).join("") + '</div><div class="tb">' + rest.filter(function(x) {
+                    return x.t === "list";
+                }).map(function(x) {
+                    return '<div class="flt">' + ugfPgControl(pg, x) + "</div>";
+                }).join("") + ugfPgSections(rest).map(function(s) {
+                    const rows = s.items.filter(function(x) {
+                        return x.t === "link" || x.t === "button" && x.name;
+                    });
+                    const says = s.items.filter(function(x) {
+                        return x.t === "p";
+                    });
+                    return (s.title ? '<div class="tg1">' + esc(s.title) + "</div>" : "") + (rows.length ? '<div class="tc">' + rows.map(function(x) {
+                        return '<a class="tr1" href="' + esc(x.href || "#") + '"' + (x.href ? "" : ' data-press="' + it.indexOf(x) + '"') + '><span class="ti">' + ugfClassroomIcon("assignment", 24) + "</span><span>" + esc(x.name) + "</span></a>";
+                    }).join("") + "</div>" : "") + (says.length && !rows.length ? '<div class="none">' + says.map(function(x) {
+                        return "<div>" + esc(x.text) + "</div>";
+                    }).join("") + "</div>" : "");
+                }).join("") + "</div>";
+            }
+            if (m === "cal") {
+                const at = function(re) {
+                    return it.find(function(x) {
+                        return x.t === "link" && re.test(x.name);
+                    });
+                };
+                const wk = it.find(function(x) {
+                    return x.t === "p" && /\d{4}/.test(x.text) && /[-\u2013]/.test(x.text);
+                });
+                const days = [];
+                it.forEach(function(x) {
+                    if (x.t === "head" && /\d+$/.test(x.text) && !/^classroom/i.test(x.text)) {
+                        const w = x.text.split(" ");
+                        days.push({ d: w[w.length - 2], n: w[w.length - 1], today: /^today/i.test(x.text), items: [] });
+                    } else if (days.length && (x.t === "link" || x.t === "p" && x.text)) {
+                        days[days.length - 1].items.push(x);
+                    }
+                });
+                const a = function(x, icon, t) {
+                    return x ? '<a class="ib" href="' + esc(x.href) + '" title="' + t + '">' + ugfClassroomIcon(icon, 24) + "</a>" : "";
+                };
+                return '<div class="chd">' + it.filter(function(x) {
+                    return x.t === "list";
+                }).map(function(x) {
+                    return ugfPgControl(pg, x);
+                }).join("") + '<span class="sp"></span>' + a(at(/^previous/i), "chevron_left", "Previous week") + '<span class="wk">' + esc(wk ? wk.text : "") + "</span>" + a(at(/^next/i), "chevron_right", "Next week") + '<span class="sp"></span></div><div class="cw">' + days.map(function(d) {
+                    return '<div class="cd' + (d.today ? " today" : "") + '"><div class="dh"><span>' + esc(U(d.d)) + "</span><b>" + esc(d.n) + "</b></div>" + d.items.map(function(x) {
+                        return x.href ? '<a class="ev" href="' + esc(x.href) + '">' + esc(x.name) + "</a>" : '<div class="nt">' + esc(x.text) + "</div>";
+                    }).join("") + "</div>";
+                }).join("") + "</div>";
+            }
+            const cards = it.filter(function(x) {
+                return x.t === "link" && /\/c\/[\w-]+$/.test(x.href || "") && x.name;
+            });
+            return cards.length ? '<div class="ac">' + cards.map(function(x) {
+                return '<a class="ak" href="' + esc(x.href) + '"><span class="ah">' + esc(x.name) + '</span><span class="af">Archived</span></a>';
+            }).join("") + "</div>" : '<div class="none">No archived classes</div>';
+        };
+        return spec;
+    }
+    // ---- (11.2) News' and Photos' settings and lists, Translate's History and Saved: Google's words and controls, line by line
+    function ugfPgLines(pg, items) {
+        const esc = ugfEsc;
+        const out = [];
+        let ps = [];
+        let row = null;
+        const flush = function() {
+            if (ps.length) {
+                out.push('<div class="lr"><div class="lw">' + ps.map(function(x, i) {
+                    return '<div class="' + (i || ps.length === 1 ? "ld" : "l0") + '">' + esc(x.text) + "</div>";
+                }).join("") + "</div></div>");
+            }
+            ps = [];
+        };
+        const close = function() {
+            if (row) {
+                out.push('<div class="lr"><div class="lw">' + row.w + '</div><div class="lc">' + row.c + "</div></div>");
+            }
+            row = null;
+        };
+        items.forEach(function(x) {
+            if (x.t === "p") {
+                close();
+                ps.push(x);
+                return;
+            }
+            if (x.t === "img" || x.t === "tab" || x.t === "head") {
+                return;
+            }
+            if (x.t === "radio") {
+                close();
+                const lab = ps.splice(-2);
+                flush();
+                const t = lab.length ? lab[0].text : x.name;
+                const i = pg.items.indexOf(x);
+                out.push('<label class="lo"><input type="radio" name="r' + esc(x.group) + '" data-c="' + i + '"' + (x.on ? " checked" : "") + (x.off ? " disabled" : "") + '><span><span class="l1">' + esc(t) + "</span>" + (lab[1] ? '<span class="ld">' + esc(lab[1].text) + "</span>" : "") + "</span></label>");
+                return;
+            }
+            if (x.t === "button" && ps.length && x.name === ps.map(function(q) {
+                return q.text;
+            }).join(" ")) {
+                // (it only folds what stands under it, which is all shown here)
+                out.push('<div class="lg">' + ps.map(function(q, i) {
+                    return '<div class="' + (i ? "ld" : "l0") + '">' + esc(q.text) + "</div>";
+                }).join("") + "</div>");
+                close();
+                ps = [];
+                return;
+            }
+            const h = x.t === "check" ? '<input type="checkbox" class="sw" data-c="' + pg.items.indexOf(x) + '"' + (x.on ? " checked" : "") + (x.off ? " disabled" : "") + ' title="' + esc(x.name) + '">' : ugfPgControl(pg, x);
+            if (!ps.length && row && !(x.t === "check" && row.k === "check" || x.t === "list")) {
+                row.c += " " + h;
+                return;
+            }
+            close();
+            if (!ps.length) {
+                if (x.t === "list") {
+                    // (its label and its choice are one text on Google's page)
+                    const n = x.name.replace(String(x.value || ""), "").trim() || x.name;
+                    row = { w: '<div class="l0">' + esc(n) + "</div>", c: h };
+                } else {
+                    const w = x.words && x.words.length > 1 ? x.words : [x.name];
+                    row = { k: x.t, w: x.t === "check" ? '<div class="l0">' + esc(w[0]) + "</div>" + (w[1] ? '<div class="ld">' + esc(w.slice(1).join(" ")) + "</div>" : "") : h, c: x.t === "check" ? h : "" };
+                }
+                return;
+            }
+            row = { w: ps.map(function(q, i) {
+                return '<div class="' + (i ? "ld" : "l0") + '">' + esc(q.text) + "</div>";
+            }).join(""), c: h, k: x.t };
+            ps = [];
+        });
+        close();
+        flush();
+        return out.join("");
+    }
+    function ugfPgListed(app, k, sel, read, title, lk) {
+        const look = lk || ugfPgLook();
+        const spec = { k: k, app: app, look: look, era: String(layout || ""), home: "/", host: function() {
+            return document.querySelector(sel);
+        }, read: read, ready: function(items) {
+            return items.length > 1;
+        } };
+        spec.draw = function(pg) {
+            const tabs = pg.items.filter(function(x) {
+                return x.t === "tab";
+            });
+            return (title ? '<h2 class="lh0">' + ugfEsc(title) + "</h2>" : "") + (tabs.length ? '<div class="ltabs">' + tabs.map(function(x) {
+                return '<a href="#" data-press="' + pg.items.indexOf(x) + '"' + (x.on ? ' class="on"' : "") + ">" + ugfEsc(x.name) + "</a>";
+            }).join("") + "</div>" : "") + ugfPgSections(pg.items).map(function(s) {
+                const h = ugfPgLines(pg, s.items);
+                return !h ? "" : '<section class="ls">' + (s.title && s.title !== (title || "Settings") ? "<h3>" + ugfEsc(s.title) + "</h3>" : "") + h + "</section>";
+            }).join("");
+        };
+        return spec;
+    }
+    function ugfPgMain(own) {
+        const m = Array.prototype.filter.call(document.querySelectorAll("main, [role=main]"), function(x) {
+            return !x.closest('[id^="ugf-"]') && x.getClientRects().length;
+        });
+        return m.length ? ugfMirRead(m[m.length - 1], own) : [];
+    }
+    function ugfPgPhotos() {
+        return ugfPhView().view !== "settings" ? null : ugfPgListed("Photos", "phset", "#ugf-photos .phs", function() {
+            return ugfPgMain("#ugf-photos").filter(function(x) {
+                return !/^(show more|show less)$/i.test(x.name || "") || x.t !== "button";
+            });
+        }, /^ph/.test(ugfPhEra()) ? "" : "Settings", { pw07: "c", pw10: "c", pw11: "c", gp13: "k", ph15: "m", ph17: "m" }[ugfPhEra()] || "g");
+    }
+    function ugfPgNews() {
+        const p = window.location.pathname;
+        return !/^\/(settings|my)(\/|$)/.test(p) ? null : ugfPgListed("News", /^\/my/.test(p) ? "nwlib" : "nwset", "#ugf-news .nwh", function() {
+            return ugfPgMain("#ugf-news").filter(function(x) {
+                return !(x.t === "link" && /policies\.google|\/about$/.test(x.href)) && !(x.t === "p" && x.text === "\u00b7");
+            });
+        }, "", { n2017: "m", n2019: "g", n2012: "k" }[ugfNewsEra()] || "c");
+    }
+    function ugfPgTranslate() {
+        const sh = document.querySelector("#ugf-tr[trp]");
+        const m = sh ? ["", sh.getAttribute("trp")] : null;
+        // the panel beside Google's translator: the box next to the one that holds it
+        return !m ? null : ugfPgListed("Translate", "tr" + m[1], "#ugf-tr .trh", function() {
+            const w = document.querySelector('[role=main]:not([id^="ugf-"] *)');
+            for (let e = w; e && e !== document.body; e = e.parentElement) {
+                const s = Array.prototype.filter.call(e.parentElement ? e.parentElement.children : [], function(x) {
+                    const r = x.getBoundingClientRect();
+                    return x !== e && !/^ugf-/.test(x.id) && r.width > 200 && r.height > 300 && r.left > window.innerWidth / 2;
+                })[0];
+                if (s) {
+                    return ugfMirRead(s, '[id^="ugf-"]').filter(function(x) {
+                        return !(x.t === "button" && /^close/i.test(x.name));
+                    }).map(function(x) {
+                        return x.t === "link" && /^learn more/i.test(x.name) ? Object.assign(x, { name: "Learn more" }) : x;
+                    });
+                }
+            }
+            return [];
+        }, "");
+    }
+    function ugfPgCss(spec) {
+        const S = "#ugf-pg";
+        const l = String(layout || "");
+        const look = spec.look;
+        const roboto = look === "m" || look === "g" || spec.dialog && parseInt(l, 10) >= 2014;
+        const font = roboto ? 'Roboto, arial, sans-serif' : "arial, sans-serif";
+        const R = look === "g" ? "4px" : "2px";
+        const blue = look === "g" ? "#1a73e8" : "#4285f4";
+        const vo = spec.app === "Voice";
+        const acc = vo ? (look === "g" ? "#00796b" : "#0f9d58") : blue;
+        const base = ugfNtBaseCss("ugf-pg").filter(function(r) {
+            return r.indexOf("html[gplex-nt]") !== 0;
+        }).join("\n");
+        // Google's page has the period skin's rules, all of them !important: these stand in a layer of their own, which wins
+        const layer = function(css) {
+            return "@layer ugfpg {\n#ugf-pg :is(input, select, textarea, button) { all: revert !important; box-sizing: border-box !important; }\n" + css.replace(/\{([^{}]*)\}/g, function(m, b) {
+                return "{" + b.split(";").map(function(d) {
+                    return d.trim() && !/!important/.test(d) ? d.trim() + " !important" : d.trim();
+                }).filter(Boolean).join("; ") + "; }";
+            }) + "\n}";
+        };
+        if (spec.host) {
+            return base + "\n" + layer(ugfPgCssIn(spec));
+        }
+        return (roboto ? '@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Google+Sans:wght@400;500&display=swap");\n' : "") + base + "\n" + layer(`
+html[gplex-pg], html[gplex-pg] body { overflow: hidden !important; }
+html[gplex-pg] #ugf-gmail-accfence { z-index: 2147483600 !important; }
+html[gplex-pg] #ugf-gmail-accmenu, html[gplex-pg] #ugf-gmail-appsmenu { z-index: 2147483601 !important; text-align: left; }
+html[gplex-pg] [ugf-dv-up] { z-index: 2147483500 !important; }
+html[gplex-dv-reveal] ${S} { display: none !important; }
+${S} .sr { width: 100%; font-size: ${look === "c" ? "12px" : look === "k" ? "13px" : "14px"}; } ${S} .sr tr.d { border-top: 1px solid ${look === "c" ? "#c3d9ff" : look === "k" ? "#ebebeb" : "#dadce0"}; } ${S} .sr th { width: 150px; text-align: left; white-space: nowrap; padding: 6px 17px; font-weight: ${look === "c" ? "bold" : "normal"}; color: ${look === "c" ? "#000" : look === "k" ? "#222" : "#3c4043"}; } ${S} .sr td { padding: 6px 10px; } ${S} .sr td:nth-child(2) { width: 160px; color: #555; white-space: nowrap; } ${S} .sr i { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: ${look === "c" || look === "k" ? "1px" : "50%"}; }
+${look === "c" ? `${S} .fr.srch { background: #c3d9ff; } ${S} .srch .in { background: #fff; }` : ""}
+${S} { display: flex; flex-direction: column; overflow: hidden; font-family: ${font}; ${spec.dialog ? "background: transparent;" : ""} }
+${S} .pm { flex: 1; min-height: 0; overflow: auto; position: relative; } ${S} .pm a { color: ${look === "c" ? "#00c" : look === "k" ? "#15c" : acc}; cursor: pointer; text-decoration: none; } ${S} .pm a:hover { text-decoration: underline; }
+${S} :is(button, input, select, textarea) { font: 13px ${font}; } ${S} table { border-collapse: collapse; } ${S} h1, ${S} h2, ${S} h3, ${S} p { margin: 0; }
+${S} .cl { display: flex; align-items: flex-start; gap: 5px; cursor: pointer; } ${S} .st .ln .tx[title*="time zone" i]:not([title^="Label"]) { width: 330px; } ${S} .cl.il { display: inline-flex; margin-right: 14px; } ${S} .cl input { margin: 1px 0 0; flex: none; } ${S} .nt { color: ${look === "c" ? "#444" : "#666"}; font-size: 11px; font-weight: normal; } ${S} .ln + .ln { margin-top: 6px; }
+${S} .say { position: fixed; z-index: 5; left: 50%; top: 40px; transform: translateX(-50%); padding: 3px 12px; font-weight: bold; background: #f9edbe; border: 1px solid #f0c36d; color: #222; border-radius: 2px; }
+${S} .lh { padding: 8px 10px 6px; } ${S} .lh img { display: block; max-height: 60px; }
+${S} .khead { display: flex; align-items: center; height: 60px; background: #f1f1f1; border-bottom: 1px solid #e5e5e5; padding: 0 30px 0 0; flex: none; } ${S} .khead .glogo { flex: none; display: flex; padding: 0 0 0 17px; margin-right: 44px; } ${S} .khead .glogo img { height: 37px; display: block; } ${S} .khead .glogo img.n { height: 30px; }
+${S} .ksrch { display: flex; margin: 0 18px 0 0; flex: 0 1 435px; } ${S} .ksrch .q { flex: 1; min-width: 0; height: 29px; border: 1px solid #d9d9d9; border-top-color: #c0c0c0; padding: 1px 8px; font-size: 14px; background: #fff; } ${S} .ksrch .q:focus { outline: 0; border-color: #4d90fe; }
+${S} .kbtn { display: inline-flex; align-items: center; justify-content: center; height: 27px; padding: 0 12px; border: 1px solid #dcdcdc; border-radius: 2px; background: linear-gradient(#f5f5f5, #f1f1f1); color: #444; font: bold 11px arial, sans-serif; cursor: pointer; } ${S} .kbtn:hover { border-color: #c6c6c6; color: #222; } ${S} .kbtn.blue { height: 29px; width: 64px; margin-left: 14px; border-color: #3079ed; background: linear-gradient(#4d90fe, #4787ed); color: #fff; } ${S} .kbtn.red { border-color: #d14836; background: linear-gradient(#dd4b39, #d14836); color: #fff; }
+` + (spec.dialog ? `
+${S} .dvh { display: flex; align-items: center; height: 64px; padding: 0 16px 0 22px; border-bottom: 1px solid #e0e0e0; font: 22px ${look === "g" ? '"Google Sans", ' : ""}Roboto, arial, sans-serif; color: #5f6368; } ${S} .dvh img { width: 40px; height: 40px; margin-right: 8px; } ${S} .dvh > i { flex: 0 1 720px; height: 46px; margin: 0 auto 0 72px; background: #f1f3f4; border-radius: ${look === "g" ? 8 : 2}px; font: 16px/46px Roboto, arial, sans-serif; padding-left: 60px; } ${S} .un { position: absolute; inset: 0; background: #fff; } ${S} .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.5); } ${S} .dlg { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(976px, calc(100% - 60px)); height: min(560px, calc(100% - 60px)); background: #fff; box-shadow: 0 4px 16px rgba(0,0,0,.3); display: flex; flex-direction: column; ${look === "k" ? "border: 1px solid #acacac;" : ""} }
+${S} .dt { flex: none; height: 74px; background: ${look === "g" ? "#ececec" : "#ebebeb"}; border-bottom: 1px solid #ccc; display: flex; align-items: center; justify-content: space-between; padding: 0 26px 0 24px; font-size: 17px; color: #222; } ${S} .done { height: 29px; min-width: 70px; padding: 0 16px; border: 1px solid #3079ed; border-radius: 2px; background: ${/^201[2-5]/.test(l) ? "linear-gradient(#4d90fe, #4787ed)" : "#4285f4"}; color: #fff; font-weight: bold; font-size: 12px; cursor: pointer; }
+${S} .db { flex: 1; min-height: 0; display: flex; } ${S} .dn { flex: 0 0 148px; border-right: 1px solid #ddd; padding-top: 24px; } ${S} .dn a { display: block; padding: 0 0 0 21px; border-left: 3px solid transparent; line-height: 27px; color: #222; font-size: 13px; } ${S} .dn a.on { color: #dd4b39; border-left-color: #dd4b39; line-height: 21px; margin: 3px 0; }
+${S} .dc { flex: 1; min-width: 0; overflow: auto; padding: 4px 24px 24px; } ${S} .st { width: 100%; } ${S} .st tr { border-bottom: 1px solid #e5e5e5; } ${S} .st th { width: 198px; text-align: left; vertical-align: top; padding: 19px 12px 18px 0; font-size: 13px; color: #111; font-weight: ${look === "g" ? 500 : 700}; } ${S} .st td { padding: 19px 0 18px; vertical-align: top; line-height: 18px; color: #111; } ${S} .bt { background: #fff; border: 1px solid #dadce0; border-radius: 2px; color: ${blue}; font-weight: 500; height: 30px; padding: 0 14px; cursor: pointer; } ${S} .dc a { color: #15c; }
+` : "") + (look === "c" && !spec.dialog ? `
+${S} .fr { margin: 0 8px 12px; background: #f7d67b; padding: 6px 7px 7px; min-width: 600px; } ${S} h1 { font: bold 14px arial, sans-serif; padding: 0 2px 7px; } ${S} .ts { display: flex; font-size: 11px; } ${S} .ts > * { padding: 5px 8px 6px; font-weight: bold; } ${S} .ts a { text-decoration: underline; } ${S} .ts b { background: #fff7de; }
+${S} .in { background: #fff7de; padding: 8px 6px 4px; } ${S} .tb { font-size: 12px; padding: 4px 6px 9px; } ${S} .tb a { font-weight: bold; text-decoration: underline; margin-right: 3px; } ${S} .sv { font-weight: bold !important; }
+${S} .st { width: 100%; border-top: 2px solid #f7d67b; } ${S} .st tr { border-bottom: 1px solid #f7d67b; } ${S} .st th { width: 26%; text-align: left; vertical-align: top; padding: 10px 6px; font-size: 12px; } ${S} .st td { padding: 9px 6px; font-size: 12px; vertical-align: top; } ${S} .st + .tb { padding-top: 10px; }
+${S} .lab { font-size: 12px; padding: 4px 6px 8px; } ${S} .lab > b { font-size: 13px; } ${S} .lab p { margin-top: 8px; font-size: 11px; } ${S} .lt { width: 100%; border-top: 2px solid #f7d67b; font-size: 11px; } ${S} .lt tr { border-bottom: 2px solid #f7d67b; } ${S} .lt td { padding: 8px 6px 10px; } ${S} .lt p { margin-top: 10px; max-width: 420px; } ${S} .ed { width: 110px; } ${S} .ed .cl { display: flex; margin-bottom: 2px; }
+${S} .gh { font-weight: bold; padding: 12px 6px 6px; } ${S} .ct { width: 100%; border-top: 1px solid #f7d67b; font-size: 12px; } ${S} .ct th { text-align: left; font-size: 11px; padding: 7px 6px; } ${S} .ct td { padding: 7px 6px; border-top: 1px solid #f7d67b; font-weight: bold; } ${S} .mk { padding: 10px 6px; font-size: 12px; } ${S} .none, ${S} .in > .nt { padding: 10px 6px; }
+${S} .ev { margin: 0 8px 12px; background: #c3d9ff; padding: 4px; min-width: 700px; } ${S} .ec { display: flex; gap: 11px; background: #fff; } ${S} .ef { flex: 1.62; background: #cee7d2; font-size: 12px; } ${S} .ef th { text-align: left; vertical-align: top; padding: 9px 4px 9px 12px; width: 82px; } ${S} .ef td { padding: 6px 14px 6px 0; vertical-align: top; } ${S} .ef td > div + div { margin-top: 7px; } ${S} .ef td > .tx { width: 100%; max-width: 520px; } ${S} .ef td div .tx { width: 94px; } ${S} .ef textarea { width: 100%; max-width: 520px; height: 84px; }
+${S} .ef .cl { display: inline-flex; margin-right: 12px; } ${S} .rp { background: #cee7d2; } ${S} .rp select { max-width: 330px; } ${S} .es { flex: 1; display: flex; flex-direction: column; gap: 12px; font-size: 12px; } ${S} .gt { background: #dedede; font-weight: bold; font-size: 13px; padding: 4px 6px; cursor: pointer; } ${S} .gb { background: #eff1f1; padding: 7px 9px 10px; } ${S} .gp { background: #eff1f1; } ${S} .es .tx { width: 100%; } ${S} .rm .tx { width: 34px; } ${S} .rm { margin: 4px 0 0 6px; font-size: 11px; } ${S} .rm select { font-size: 11px; } ${S} .rm a { text-decoration: underline; }
+${S} .ag { color: #00c; font-weight: bold; display: block; margin: 2px 0 4px; } ${S} .ag b { background: #36c; color: #fff; padding: 0 3px; } ${S} .ln2 { display: flex; gap: 12px; border-top: 1px solid #ccc; margin-top: 10px; padding-top: 9px; } ${S} .ln2 > b { flex: 0 0 76px; } ${S} .gu { padding: 2px 0; } ${S} .gu a { font-size: 11px; text-decoration: underline; }
+${S} .vf { margin: 0 8px 12px; border: 3px solid #bcf; border-top: 0; min-width: 600px; } ${S} .vf h1 { background: #bcf; font-size: 16px; padding: 5px 9px 8px; } ${S} .vf .ts { background: #ebeff9; font-size: 13px; } ${S} .vf .ts > * { padding: 7px 11px; font-weight: normal; } ${S} .vf .ts b { background: #fff; font-weight: bold; } ${S} .vf .in { background: #fff; } ${S} .vf .st { border-top: 0; } ${S} .vf .st tr { border-bottom: 1px dotted #aaa; } ${S} .vf .st th, ${S} .vf .st td { font-size: 13px; }
+` : "") + (look === "k" && !spec.dialog ? `
+${S} .fr h1 { font: bold 20px arial, sans-serif; padding: 11px 4px 12px 17px; } ${S} .ts { display: flex; font-size: 13px; border-bottom: 1px solid #e5e5e5; padding-left: 9px; } ${S} .ts > * { padding: 5px 8px 6px; font-weight: bold; } ${S} .ts a { text-decoration: underline; } ${S} .ts b { background: #f1f1f1; }
+${S} .tb { padding: 12px 17px 10px; } ${S} .tb a { font-weight: bold; margin-right: 6px; text-decoration: underline; } ${S} .tb button:not(.kbtn) { height: 21px; padding: 0 8px; border: 1px solid #bbb; border-radius: 2px; background: linear-gradient(#fff, #eee); cursor: pointer; } ${S} .sv { font-weight: bold !important; }
+${S} .st { width: 100%; border-top: 1px solid #eee; } ${S} .st tr { border-bottom: 1px solid #eee; } ${S} .st tr.alt { background: #fafafa; } ${S} .st th { width: 262px; text-align: left; vertical-align: top; padding: 13px 8px 13px 17px; font-size: 13px; } ${S} .st td { padding: 12px 17px 12px 0; vertical-align: top; }
+${S} .lab { padding: 14px 17px 2px; line-height: 17px; } ${S} .lab p { margin-top: 8px; } ${S} .lt { width: 100%; border-top: 1px solid #eee; } ${S} .lt tr { border-bottom: 1px solid #eee; } ${S} .lt td { padding: 13px 17px; line-height: 17px; } ${S} .lt p { margin-top: 8px; max-width: 560px; } ${S} .ed { width: 130px; } ${S} .ed .cl { display: flex; margin-bottom: 4px; }
+${S} .gh { font-weight: bold; padding: 16px 17px 12px; } ${S} .ct { width: calc(100% - 34px); margin: 0 17px; } ${S} .ct th { text-align: left; font-weight: normal; padding: 8px; border-bottom: 1px solid #e5e5e5; } ${S} .ct td { padding: 9px 8px; border-bottom: 1px solid #e5e5e5; font-weight: bold; } ${S} .ct a { text-decoration: underline; } ${S} .mk { padding: 12px 25px; } ${S} .none, ${S} .in > .nt { padding: 12px 17px; font-size: 13px; }
+${S} .ev .tb { height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 17px; border-bottom: 1px solid #ebebeb; } ${S} .ev .ec { display: flex; gap: 40px; padding: 14px 17px 30px; align-items: flex-start; } ${S} .el { flex: 0 1 610px; min-width: 0; } ${S} .ti .tx { width: min(413px, 100%); height: 29px; font: bold 15px arial, sans-serif; padding: 0 5px; } ${S} .ev .tx, ${S} .ev textarea { border: 1px solid #d9d9d9; border-top-color: #c0c0c0; padding: 0 5px; background: #fff; } ${S} .wh { display: flex; align-items: center; gap: 6px; margin-top: 8px; flex-wrap: wrap; } ${S} .wh .tx { width: 90px; height: 25px; } ${S} .ad { display: flex; align-items: center; gap: 14px; margin: 12px 0 14px; } ${S} .ad select { max-width: 260px; }
+${S} .ets { border-bottom: 1px solid #e5e5e5; height: 27px; } ${S} .ets b { display: inline-block; height: 28px; line-height: 26px; padding: 0 9px; border: 1px solid #e5e5e5; border-bottom-color: #fff; background: #fff; font-weight: normal; color: #333; } ${S} .er { display: flex; gap: 11px; margin-top: 14px; } ${S} .er > label { flex: 0 0 87px; text-align: right; color: #333; padding-top: 4px; } ${S} .er > div { flex: 1; min-width: 0; padding-top: 3px; } ${S} .er > div > .tx { width: min(481px, 100%); height: 25px; margin-top: -3px; } ${S} .er textarea { width: min(481px, 100%); height: 76px; padding: 4px 5px; }
+${S} .rm { margin-bottom: 6px; } ${S} .rm .tx { width: 40px; height: 22px; } ${S} .es { flex: 1 1 260px; min-width: 200px; } ${S} .es > .tx { width: 100%; height: 25px; margin: 14px 0 8px; } ${S} .gu { padding: 3px 0; } ${S} .gc { margin-top: 12px; } ${S} .gc b { display: block; margin-bottom: 6px; } ${S} .gc .cl { margin-bottom: 5px; }
+${S} .vf h1 { font: normal 20px arial, sans-serif; color: #dd4b39; padding: 16px 17px 14px; } ${S} .vf .ts > * { padding: 7px 11px; font-weight: normal; } ${S} .vf .ts a { text-decoration: none; } ${S} .vf .ts b { font-weight: bold; background: #fff; border: 1px solid #e5e5e5; border-bottom-color: #fff; margin-bottom: -1px; } ${S} .vf .st { border-top: 0; }
+` : "") + ((look === "m" || look === "g") && !spec.dialog ? `
+${S} .nh { flex: none; height: 64px; display: flex; align-items: center; padding: 0 16px 0 12px; border-bottom: 1px solid ${look === "g" ? "#dadce0" : "#e0e0e0"}; background: #fff; } ${S}[page=calevent] > .nh { display: none; } ${S} .nt1 { font: 400 22px/28px "Google Sans", Roboto, arial, sans-serif; color: ${look === "g" ? "#5f6368" : "#555"}; margin-left: 12px; flex: 1; } ${look === "m" ? `${S} .nt1 { font-family: Roboto, arial, sans-serif; font-size: 20px; }` : ""} ${S} .nh .kcorner { flex: none; } ${S} a.ib, ${S} .kcorner a.kic { color: #5f6368; } ${S} a.ib:hover { text-decoration: none; } ${S} .kcorner .me .pfp { width: 32px; height: 32px; border-radius: 50%; }
+${S} .nw { display: flex; min-height: 100%; font-size: 14px; color: #3c4043; } ${S} .nv { flex: 0 0 256px; padding: 14px 0 30px; position: sticky; top: 0; align-self: flex-start; max-height: 100vh; overflow: auto; } ${S} .n0, ${S} .n1 { display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 0 12px 0 16px; color: #3c4043; font: 500 14px/20px ${look === "g" ? '"Google Sans", ' : ""}Roboto, arial, sans-serif; border-radius: ${look === "g" ? "0 20px 20px 0" : "0"}; } ${S} .n1 { padding-left: 32px; font-weight: 400; font-family: Roboto, arial, sans-serif; } ${S} .n1:hover, ${S} a.n0:hover { background: #f1f3f4; text-decoration: none; }
+${S} .on0 { color: ${acc}; background: ${look === "g" ? "#e8f0fe" : "transparent"}; } ${S} .n1s { position: relative; margin-left: 16px; border-left: 1px solid #dadce0; margin-top: 6px; } ${S} .n1s .n1 { padding-left: 16px; min-height: 36px; } ${S} .n1.on { color: ${acc}; box-shadow: inset 2px 0 ${acc}; } ${S} .nh2 { padding: 22px 16px 8px; font: 500 14px/20px ${look === "g" ? '"Google Sans", ' : ""}Roboto, arial, sans-serif; } ${S} .n1.p { padding-left: 32px; min-height: 34px; }
+${S} .nc { flex: 1; min-width: 0; max-width: 640px; padding: 24px 24px 90px 40px; } ${S} .nc.wide { max-width: none; } ${S} section { margin-bottom: 40px; } ${S} section h2 { font: 400 18px/24px ${look === "g" ? '"Google Sans", ' : ""}Roboto, arial, sans-serif; color: #5f6368; margin-bottom: 14px; } ${S} .ff { position: relative; width: min(408px, 100%); margin: 0 0 8px; background: ${look === "g" ? "#f1f3f4" : "#f5f5f5"}; border-radius: ${look === "g" ? "4px 4px 0 0" : "2px"}; } ${S} .ff label { position: absolute; left: 12px; top: 7px; font-size: 12px; color: #5f6368; pointer-events: none; } ${S} .ff select, ${S} .ff .tx { width: 100%; height: 52px; border: 0; border-bottom: 1px solid ${look === "g" ? "#80868b" : "#ccc"}; background: transparent; padding: 20px 10px 0 9px; font: 14px Roboto, arial, sans-serif; color: #202124; } ${S} .ff .tx { padding-left: 12px; }
+${S} .ff :focus { outline: 0; border-bottom: 2px solid ${blue}; } ${S} .nc .ln { margin: 0 0 12px; line-height: 20px; } ${S} .nc .cl { gap: 14px; } ${S} .cl input { accent-color: ${acc}; width: 16px; height: 16px; margin-top: 2px; } ${S} .nt { font-size: 12px; color: #5f6368; line-height: 16px; } ${S} .bt { height: 36px; padding: 0 ${look === "g" ? 23 : 16}px; background: #fff; border: ${look === "g" ? "1px solid #dadce0" : "0"}; border-radius: ${R}; color: ${acc}; font: 500 14px ${look === "g" ? '"Google Sans", ' : ""}Roboto, arial, sans-serif; cursor: pointer; ${look === "m" ? "text-transform: uppercase; padding: 0 8px;" : ""} } ${S} .bt:hover { background: #f8f9fa; } ${S} .bt:disabled { color: #9aa0a6; }
+${S} .tr1 { width: 100%; font-size: 13px; } ${S} .tr1 th { text-align: left; font: 500 11px Roboto, arial, sans-serif; color: #5f6368; padding: 10px 8px; } ${S} .tr1 td { height: 40px; padding: 0 8px; border-top: 1px solid #e0e0e0; } ${S} .tr1 tr:hover td { background: #f6f6f6; } ${S} .none { padding: 24px 0; color: #5f6368; }
+${S} .vo .nv { flex-basis: 220px; } ${S} .vo .n1 { padding-left: 16px; min-height: 40px; border-radius: ${look === "g" ? "0 20px 20px 0" : 0}; } ${S} .vo .n1.on { box-shadow: none; background: ${look === "g" ? "#dbf0ef" : "#eee"}; font-weight: 500; } ${S} .vo .nc { max-width: 560px; margin: 0 auto; } ${S} .card { border: 1px solid #e2e3e5; border-radius: ${look === "g" ? "8px" : "2px"}; background: #fff; ${look === "m" ? "border: 0; box-shadow: 0 1px 3px rgba(0,0,0,.3);" : ""} } ${S} .cr { display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-top: 1px solid #e2e3e5; } ${S} .cr:first-child { border-top: 0; } ${S} .ct1 { flex: 1; min-width: 0; } ${S} .cr h3 { font: 400 14px/20px Roboto, arial, sans-serif; color: #202124; } ${S} .cr .ln { margin: 2px 0 0; } ${S} .cr .ln.button { margin-top: 10px; display: inline-block; margin-right: 8px; }
+${S} .sw { position: relative; flex: none; width: 36px; height: 20px; cursor: pointer; } ${S} .sw input { position: absolute; opacity: 0; inset: 0; width: 36px; height: 20px; margin: 0; cursor: pointer; } ${S} .sw i { position: absolute; left: 1px; top: 3px; width: 34px; height: 14px; border-radius: 7px; background: #bdc1c6; pointer-events: none; } ${S} .sw i::after { content: ""; position: absolute; left: 0; top: -3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.4); transition: left .1s; } ${S} .sw input:checked + i { background: ${look === "g" ? "#80cbc4" : "#87cfac"}; } ${S} .sw input:checked + i::after { left: 14px; background: ${acc}; } ${S} .sw input:focus-visible + i { outline: 2px solid ${acc}; outline-offset: 4px; }
+${S} .ev { padding: 0 16px 40px; font-size: 14px; color: #3c4043; } ${S} .eh { display: flex; align-items: center; gap: 12px; padding: 12px 0 8px; } ${S} .eh .ti { flex: 0 1 560px; } ${S} .ti .tx { width: 100%; height: 40px; border: 0; border-bottom: 1px solid #dadce0; border-radius: 0; background: ${look === "m" ? "#f5f5f5" : "transparent"}; font: 400 22px ${look === "g" ? '"Google Sans", ' : ""}Roboto, arial, sans-serif; padding: 0 8px; } ${S} .ev .tx:focus { outline: 0; border-bottom: 2px solid ${blue}; } ${S} .eh .sv { height: 36px; padding: 0 24px; border: 0; border-radius: ${R}; background: ${blue}; color: #fff; font: 500 14px ${look === "g" ? '"Google Sans", ' : ""}Roboto, arial, sans-serif; cursor: pointer; } ${S} .ma { padding: 0 8px; font-weight: 500; }
+${S} .wh, ${S} .ad { display: flex; align-items: center; gap: 8px; margin: 6px 0 0 52px; flex-wrap: wrap; } ${S} .ad { margin-top: 10px; gap: 16px; } ${S} .wh .tx, ${S} .el .tx, ${S} .es .tx, ${S} .ev select, ${S} .ev textarea { height: 36px; border: 0; border-bottom: 1px solid transparent; border-radius: ${look === "g" ? "4px" : "2px"}; background: ${look === "g" ? "#f1f3f4" : "#f5f5f5"}; padding: 0 10px; font: 14px Roboto, arial, sans-serif; color: #3c4043; } ${S} .wh .tx { width: 112px; } ${S} .wh > .tx ~ .tx { width: 88px; } ${S} .wh > .tx:last-of-type { width: 112px; } ${S} .wh a { margin-left: 8px; font-weight: 500; }
+${S} .ev .ec { display: flex; gap: 40px; margin: 18px 0 0 0; align-items: flex-start; } ${S} .el { flex: 1.7; min-width: 0; } ${S} .es { flex: 1; min-width: 200px; max-width: 360px; } ${S} .ets { border-bottom: 1px solid #dadce0; margin-left: 52px; } ${S} .es .ets { margin-left: 0; margin-bottom: 12px; } ${S} .ets b { display: inline-block; padding: 0 12px; line-height: 44px; color: ${blue}; box-shadow: inset 0 -${look === "g" ? 3 : 2}px ${blue}; font: 500 14px/44px ${look === "g" ? '"Google Sans", ' : ""}Roboto, arial, sans-serif; } ${S} .er { display: flex; gap: 28px; margin-top: 12px; align-items: flex-start; } ${S} .er > .mi { flex: none; color: #5f6368; margin-top: 6px; } ${S} .er > div { flex: 1; min-width: 0; line-height: 36px; } ${S} .er > div > .tx, ${S} .er textarea { width: 100%; } ${S} .er textarea { height: 110px; padding: 10px; line-height: 20px; } ${S} .er select { margin-right: 8px; } ${S} .er a { font-weight: 500; }
+${S} .rm { margin-bottom: 6px; display: flex; align-items: center; gap: 6px; } ${S} .rm .tx { width: 60px; } ${S} .rm a { display: inline-flex; color: #5f6368; } ${S} .es > .tx { width: 100%; } ${S} .gu { padding: 8px 4px; } ${S} .gc { margin-top: 20px; } ${S} .gc b { display: block; font-weight: 500; margin-bottom: 8px; } ${S} .gc .cl { margin-bottom: 8px; gap: 12px; text-transform: none; } ${S} .gc .cl span::first-letter { text-transform: uppercase; }
+` : ""));
+    }
+    // the pages inside a product's own frame: Contacts' form, duplicates and trash; Classroom's settings, to-do, calendar, archived
+    function ugfPgCssIn(spec) {
+        const S = "#ugf-pg";
+        const e = spec.era;
+        const look = spec.look;
+        const gm = look === "g";
+        const mat = look === "m" || gm;
+        const face = mat ? "Roboto, arial, sans-serif" : "arial, sans-serif";
+        const head = gm ? '"Google Sans", Roboto, arial, sans-serif' : face;
+        const blue = gm ? "#1a73e8" : e === "c2017" || e === "c2015" ? "#2196f3" : "#4285f4";
+        let c = `
+${S} { position: ${spec.dialog ? "fixed" : "static"}; inset: ${spec.dialog ? "0" : "auto"}; width: auto; height: auto; min-width: 0; background: transparent; display: block; overflow: visible; font: 13px ${face}; color: #222; text-align: left; z-index: ${spec.dialog ? 60 : "auto"}; }
+${S} .pm { overflow: visible; position: static; height: auto; } ${S} a { color: ${look === "c" ? "#00c" : look === "k" ? "#15c" : blue}; cursor: pointer; text-decoration: none; } ${S} a:hover { text-decoration: underline; }
+${S} :is(button, input, select, textarea) { font: 13px ${face}; } ${S} table { border-collapse: collapse; } ${S} h2, ${S} p { margin: 0; } ${S} .sp { flex: 1; } ${S} .bt { cursor: pointer; } ${S} .say { display: none; }
+#ugf-contacts .ct-pgh:not(.over) { overflow: auto; }
+`;
+        if (spec.app === "Contacts") {
+            if (!mat) {
+                c += `
+${S} .cpic { flex: none; } ${S} .cph { position: relative; display: block; width: 80px; height: 80px; padding: 0; border: 0; background: #e8e8e8; cursor: pointer; } ${S} .cph img { width: 80px; height: 80px; object-fit: cover; display: block; } ${S} .cph i { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.45); color: #fff; font: 11px/18px arial, sans-serif; text-align: center; }
+${S} .cbar { display: flex; align-items: center; gap: 8px; } ${S} .rm { font-size: 11px; margin-left: 6px; } ${S} .gr .tx.dy, ${S} .ff td .tx.dy { width: 52px; }
+${S} .mm { padding: 14px 16px; max-width: 560px; } ${S} .mm h2 { font: bold 14px arial, sans-serif; margin-bottom: 8px; } ${S} .mb { margin: 12px 0 14px; } ${S} .ml { width: 100%; } ${S} .ml th { text-align: left; background: #e5ecf9; padding: 4px 6px; font-size: 12px; } ${S} .ml td { padding: 6px; border-bottom: 1px solid #ddd; } ${S} .ml td:last-child { text-align: right; } ${S} .s { color: #666; }
+${S} .tn { background: #fff1a8; text-align: center; padding: 6px; } ${S} .tl { width: 100%; } ${S} .tl th { text-align: left; background: #e5ecf9; padding: 5px 8px; font-size: 12px; } ${S} .tl td { padding: 6px 8px; border-bottom: 1px solid #e5e5e5; } ${S} .none { padding: 24px; text-align: center; color: #555; }
+`;
+            }
+            if (e === "c2007" || e === "c2004") {
+                c += `
+${S} .cb07 { background: #c3d9ff; padding: 4px 8px; } ${S} .b { font-weight: bold; } ${S} .f07 { padding: 10px 12px 24px; font-size: 12px; max-width: 520px; } ${S} .t07 { display: flex; gap: 14px; } ${S} .gl { color: #444; font-size: 11px; margin: 4px 0 2px; } ${S} .cname { width: 260px; font: bold 13px arial, sans-serif; } ${S} .t07 .tx { width: 260px; }
+${S} .gh { margin: 13px 0 4px; } ${S} .gh a { margin-left: 4px; text-decoration: underline; } ${S} .gr { margin: 3px 0 3px 8px; display: flex; gap: 6px; align-items: center; } ${S} .gr .tx { width: 200px; } ${S} .gr .tx + .tx { width: 90px; } ${S} .gr textarea { width: 300px; height: 70px; }
+#ugf-contacts[pgv][era="c2007"] .ct-main { display: block; overflow: auto; background: #fff; }
+`;
+            } else if (e === "c2010") {
+                c += `
+${S} .fr10 { border: 2px solid #6694e3; background: #6694e3; } ${S} .cbar { background: #e0ecff; min-height: 29px; padding: 0 8px; font-weight: bold; } ${S} .bt { height: 22px; padding: 0 8px; border: 1px solid #bbb; border-radius: 3px; background: linear-gradient(#fff, #e3e3e3); } ${S} .bt[disabled] { color: #999; cursor: default; } ${S} .fc10 { background: #e0ecff; padding: 0 9px; } ${S} .fk { background: #fff; border: 1px solid #ccc; border-radius: 5px; padding: 14px; }
+`;
+            } else if (look === "k") {
+                c += `
+${S} .cbar { padding: 0 0 14px; } ${S} .bt { display: inline-flex; align-items: center; height: 29px; padding: 0 12px; border: 1px solid #dcdcdc; border-radius: 2px; background: linear-gradient(#f5f5f5, #f1f1f1); color: #444; font: bold 11px arial, sans-serif; } ${S} .bt:hover { border-color: #c6c6c6; color: #222; } ${S} .bt[disabled] { color: #aaa; cursor: default; } ${S} .fk { padding-top: 4px; } ${S} .ml th, ${S} .tl th { background: #f5f5f5; color: #555; font-weight: normal; } ${S} .tn { background: #f9edbe; border: 1px solid #f0c36d; border-radius: 2px; }
+#ugf-contacts[pgv] .ct-main { padding-top: 4px; } ${S} .mb .b { border-color: #3079ed; background: linear-gradient(#4d90fe, #4787ed); color: #fff; } ${S} .mm h2 { font: 16px arial, sans-serif; }
+`;
+            }
+            if (e === "c2010" || look === "k") {
+                c += `
+${S} .fk { display: flex; gap: 16px; align-items: flex-start; } ${S} .fkl { flex: none; } ${S} .fkm { flex: 1; min-width: 0; } ${S} .fkn { flex: 0 0 200px; } ${S} .fkn textarea { width: 100%; height: 340px; border: 1px solid ${look === "k" ? "#d9d9d9" : "#ccc"}; padding: 7px; background: #fff; resize: none; }
+${S} .fkm :is(.tx, .cname, select) { height: 24px; border: 1px solid transparent; background: transparent; padding: 0 5px; } ${S} .fkm :is(.tx, .cname, select):hover { border-color: #ccc; } ${S} .fkm :is(.tx, .cname, select):focus { border-color: ${look === "k" ? "#4d90fe" : "#6694e3"}; outline: 0; background: #fff; } ${S} .fkm ::placeholder { color: #999; opacity: 1; }
+${S} .fkm .cname { width: 100%; height: 28px; font: ${look === "k" ? "20px" : "bold 18px"} arial, sans-serif; } ${S} .jt { display: flex; align-items: center; color: #999; margin-bottom: 14px; } ${S} .jt .tx { width: 120px; } ${S} .ff { width: 100%; } ${S} .ff th { width: 92px; text-align: right; font-weight: normal; color: #777; padding: 0 8px 8px 0; vertical-align: top; line-height: 24px; } ${S} .ff th .tx { width: 88px; text-align: right; color: #777; } ${S} .ff td { padding: 0 0 8px; } ${S} .ff td .tx { width: min(280px, 72%); } ${S} .ad a { display: inline-block; margin: 5px 14px 0 6px; }
+`;
+            }
+            if (mat) {
+                c += `
+#ugf-contacts .ct-pgh.over { position: static; } ${S} .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.5); } ${S} .cbox { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(700px, calc(100% - 32px)); max-height: calc(100% - 48px); display: flex; flex-direction: column; background: #fff; border-radius: ${gm ? 8 : 2}px; box-shadow: 0 11px 15px -7px rgba(0,0,0,.2), 0 24px 38px 3px rgba(0,0,0,.14); }
+${S} .ct1 { flex: none; padding: 18px 24px 14px; font: ${gm ? "500 16px/24px" : "500 20px/28px"} ${head}; color: #202124; border-bottom: 1px solid ${gm ? "#dadce0" : "transparent"}; } ${S} .cbd { overflow: auto; padding: 12px 24px 8px; } ${S} .fl { display: flex; align-items: flex-end; gap: 16px; min-height: 54px; } ${S} .fi { flex: 0 0 24px; height: 24px; color: #5f6368; margin-bottom: 6px; } ${S} .fi .mi { display: block; }
+${S} .uf { position: relative; flex: 1; min-width: 0; display: block; padding-top: 16px; } ${S} .uf > span { position: absolute; left: 0; top: 2px; font-size: 12px; color: #5f6368; } ${S} .uf :is(.tx, select, textarea) { display: block; width: 100%; height: 30px; border: 0; border-bottom: 1px solid ${gm ? "#80868b" : "rgba(0,0,0,.24)"}; border-radius: 0; background: transparent; padding: 0; font: 16px ${face}; color: #202124; } ${S} .uf textarea { height: 34px; resize: vertical; padding-top: 6px; } ${S} .uf :focus { outline: 0; border-bottom: 2px solid ${blue}; }
+${S} .fl > select { flex: 0 0 92px; width: 92px; height: 30px; border: 0; border-bottom: 1px solid #80868b; background: transparent; } ${S} .fl > .uf + .uf { flex: ${gm ? 1 : 1}; } ${S} .pr { min-height: 72px; align-items: center; } ${S} .cph { display: block; width: 64px; height: 64px; border: 0; border-radius: 50%; padding: 0; overflow: hidden; background: #e8eaed; cursor: pointer; } ${S} .cph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+${S} .ib { width: 32px; height: 32px; border: 0; background: transparent; color: #5f6368; padding: 6px; cursor: pointer; } ${S} .bt { height: 36px; padding: 0 ${gm ? 16 : 12}px; border: 0; border-radius: ${gm ? 4 : 2}px; background: transparent; color: ${blue}; font: 500 14px ${head}; } ${S} .bt:hover { background: ${gm ? "#f6fafe" : "rgba(33,150,243,.08)"}; } ${S} .bt[disabled] { color: rgba(0,0,0,.38); cursor: default; } ${S} .cf { flex: none; display: flex; align-items: center; gap: 8px; padding: 10px 16px 14px; } ${S} .ad { min-height: 44px; flex-wrap: wrap; gap: 4px; }
+${S} .mh { display: flex; align-items: center; min-height: 56px; font: 400 18px ${head}; color: #3c4043; } ${S} .mc { background: #fff; border-radius: ${gm ? 8 : 2}px; margin-bottom: 16px; ${gm ? "border: 1px solid #dadce0;" : "box-shadow: 0 1px 4px rgba(0,0,0,.3);"} } ${S} .mt { display: flex; align-items: center; min-height: 56px; padding: 0 12px 0 20px; border-bottom: 1px solid #e5e5e5; font: 500 14px ${head}; } ${S} .pri { ${gm ? "" : `background: ${blue}; color: #fff;`} } ${S} .pri[disabled] { ${gm ? "" : "background: transparent;"} }
+${S} .cf .pri { background: transparent; color: ${blue}; } ${S} .cf .pri[disabled] { color: rgba(0,0,0,.38); } ${S} .mr { display: flex; align-items: center; gap: 20px; padding: 12px 20px; font-size: 14px; } ${S} .av { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #78909c; color: #fff; font: 20px/40px ${face}; text-align: center; overflow: hidden; } ${S} .av img { width: 40px; height: 40px; display: block; } ${S} .mr .s { color: #5f6368; font-size: 13px; margin-top: 2px; }
+#ugf-contacts[pgv] .ct-pgh { padding: 8px 24px 24px; } ${S} .pm { max-width: ${e === "c2015" ? "790px" : "none"}; margin: 0 auto; } ${S} .tn { display: flex; align-items: center; justify-content: space-between; background: ${gm ? "#f1f3f4" : "#fff"}; padding: 8px 8px 8px 16px; min-height: 48px; font-size: 14px; border-radius: ${gm ? 8 : 2}px; } ${S} .tl { width: 100%; font-size: 14px; } ${S} .tl th { text-align: left; font: 500 12px ${face}; color: #5f6368; padding: 14px 16px; border-bottom: 1px solid #dadce0; } ${S} .tl td { padding: 14px 16px; } ${S} .none { padding: 48px; text-align: center; color: #5f6368; font-size: 14px; }
+`;
+            }
+        } else if (spec.app !== "Classroom") {
+            const line = look === "c" ? "#e5ecf9" : gm ? "#dadce0" : "#e5e5e5";
+            c += `
+${S} { max-width: ${spec.app === "Translate" ? "none" : "760px"}; ${mat ? "font-size: 14px;" : ""} } ${S} .lh0 { font: ${look === "c" ? "bold 16px" : gm ? "400 22px" : mat ? "400 20px" : "18px"} ${head}; padding: ${mat ? "16px 0 14px" : "8px 0 10px"}; color: ${look === "k" ? "#dd4b39" : "inherit"}; } ${S} h3 { font: ${mat ? "500 14px/20px" : "bold 13px/18px"} ${head}; margin: 0; padding: ${mat ? "18px 0 8px" : "10px 6px 5px"}; ${look === "c" ? "background: #e5ecf9; padding: 4px 6px;" : ""} }
+${S} .lr { display: flex; align-items: center; gap: 24px; padding: ${mat ? "14px 0" : "9px 6px"}; border-bottom: 1px solid ${line}; } ${S} .lw { flex: 1; min-width: 0; } ${S} .l0 { font-size: ${mat ? 14 : 13}px; ${look === "c" ? "font-weight: bold;" : ""} } ${S} .ld { display: block; color: ${look === "c" ? "#444" : "#5f6368"}; font-size: ${mat ? 13 : 12}px; margin-top: 3px; } ${S} .lc { flex: none; } ${S} .l1 { display: block; } ${S} .lg { padding: ${mat ? "22px 0 8px" : "12px 6px 6px"}; font-weight: ${mat ? 500 : "bold"}; } ${S} .lg .ld { font-weight: normal; } #ugf-photos[era="gp13"] .phd { padding: 18px 24px 4px; font: 20px arial, sans-serif; color: #404040; }
+${S} .lo { display: flex; align-items: flex-start; gap: ${mat ? 16 : 6}px; padding: ${mat ? "10px 0" : "6px"}; cursor: pointer; } ${S} .lo input { flex: none; margin: 2px 0 0; ${mat ? `width: 18px; height: 18px; accent-color: ${blue};` : ""} } ${S} .ltabs { display: flex; gap: ${mat ? 0 : 14}px; border-bottom: 1px solid ${line}; } ${S} .ltabs a { padding: ${mat ? "0 18px" : "5px 0"}; ${mat ? `line-height: 44px; color: #5f6368; font: 500 14px/44px ${head};` : ""} } ${S} .ltabs a.on { ${mat ? `color: ${blue}; box-shadow: inset 0 -3px ${blue};` : "color: #000; font-weight: bold;"} }
+${S} .bt { ${mat ? `height: 36px; padding: 0 16px; border: ${gm ? "1px solid #dadce0" : "0"}; border-radius: ${gm ? 4 : 2}px; background: transparent; color: ${blue}; font: 500 14px ${head};` : look === "k" ? "height: 27px; padding: 0 10px; border: 1px solid #dcdcdc; border-radius: 2px; background: linear-gradient(#f5f5f5, #f1f1f1); color: #444; font: bold 11px arial, sans-serif;" : ""} } ${S} select { max-width: 260px; ${mat ? "height: 34px; border: 1px solid #dadce0; border-radius: 4px; background: #fff; padding: 0 8px;" : ""} }
+${mat ? `${S} .sw { appearance: none; position: relative; display: block; width: 36px; height: 14px; border-radius: 7px; background: #bdbdbd; margin: 0 4px; cursor: pointer; } ${S} .sw::after { content: ""; position: absolute; left: 0; top: -3px; width: 20px; height: 20px; border-radius: 50%; background: #fafafa; box-shadow: 0 1px 3px rgba(0,0,0,.4); } ${S} .sw:checked { background: #a1c2fa; } ${S} .sw:checked::after { left: 16px; background: ${blue}; }` : ""}
+#ugf-photos .phs { padding: ${mat ? "0 24px 40px" : "4px 12px 30px"}; } ${spec.app === "Translate" ? `${S} { padding: 0 24px 24px; } ${S} .lr { flex-direction: column; align-items: flex-start; gap: 12px; }` : ""}
+`;
+        } else {
+            const bg = gm ? "#fff" : "#eee";
+            const acc = gm ? "#1967d2" : "#4285f4";
+            c += `
+#ugf-classroom .crh { display: block; min-height: calc(100vh - 64px); background: ${bg}; } ${S} { font-size: 14px; color: #3c4043; }
+${S} .sc { max-width: ${gm ? 760 : 758}px; margin: 24px auto; background: #fff; ${gm ? "border: 1px solid #dadce0; border-radius: 8px;" : "border-radius: 2px; box-shadow: 0 1px 4px rgba(0,0,0,.25);"} padding: 20px 24px; } ${S} .sc h2 { font: ${gm ? "400 32px/40px" : "700 20px/28px"} ${head}; color: ${gm ? "#1967d2" : "#263238"}; margin-bottom: 10px; } ${S} .sr { padding: 10px 0; } ${S} .st1 { font: 500 14px/20px ${gm ? head : face}; margin-bottom: 4px; } ${S} .sb { line-height: 24px; } ${S} .nt { color: #5f6368; font-size: 13px; }
+${S} .bt { height: 36px; border: 0; background: transparent; color: ${acc}; font: 500 14px ${head}; padding: 0 8px; margin-left: -8px; } ${S} .tg { display: flex; align-items: center; justify-content: space-between; min-height: 44px; cursor: pointer; } ${S} .sw { appearance: none; position: relative; width: 36px; height: 14px; border-radius: 7px; background: #bdbdbd; margin: 0 4px; cursor: pointer; } ${S} .sw::after { content: ""; position: absolute; left: 0; top: -3px; width: 20px; height: 20px; border-radius: 50%; background: #fafafa; box-shadow: 0 1px 3px rgba(0,0,0,.4); } ${S} .sw:checked { background: ${gm ? "#8ab4f8" : "#a1c2fa"}; } ${S} .sw:checked::after { left: 16px; background: ${acc}; }
+${S} .ttabs { display: flex; justify-content: ${gm ? "flex-start" : "center"}; height: 48px; ${gm ? "border-bottom: 1px solid #e0e0e0; padding-left: 24px;" : "background: #4b4b4b;"} } ${S} .ttabs a { display: flex; align-items: center; padding: 0 24px; font: 500 14px ${head}; color: ${gm ? "#5f6368" : "rgba(255,255,255,.7)"}; border-bottom: 3px solid transparent; } ${S} .ttabs a:hover { text-decoration: none; } ${S} .ttabs a.on { color: ${gm ? acc : "#fff"}; border-bottom-color: ${gm ? acc : "#fff"}; }
+${S} .tb { max-width: 760px; margin: 0 auto; padding: 24px 16px; } ${S} .flt select { width: 218px; height: 44px; border: 1px solid #dadce0; border-radius: ${gm ? 4 : 2}px; background: #fff; padding: 0 12px; font-size: 14px; margin-bottom: 16px; } ${S} .tg1 { font: 500 16px/48px ${head}; border-bottom: 1px solid #e0e0e0; } ${S} .tc { background: #fff; } ${S} .tr1 { display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 0 16px; color: #3c4043; border-bottom: 1px solid #e8e8e8; } ${S} .tr1:hover { background: #f5f5f5; text-decoration: none; } ${S} .ti { width: 36px; height: 36px; padding: 6px; border-radius: 50%; background: #4285f4; color: #fff; }
+${S} .none { text-align: center; color: #5f6368; padding: 90px 16px; line-height: 24px; } ${S} .chd { display: flex; align-items: center; height: 64px; padding: 0 24px; } ${S} .chd select { height: 40px; border: 1px solid #dadce0; border-radius: ${gm ? 4 : 2}px; background: #fff; padding: 0 10px; } ${S} .wk { font: 400 16px ${head}; min-width: 200px; text-align: center; } ${S} .ib { display: inline-flex; width: 40px; height: 40px; align-items: center; justify-content: center; color: #5f6368; }
+${S} .cw { display: grid; grid-template-columns: repeat(7, 1fr); margin: 0 24px 24px; min-height: calc(100vh - 160px); background: #fff; border: 1px solid #e0e0e0; } ${S} .cd { border-left: 1px solid #e0e0e0; padding: 0 6px; min-width: 0; } ${S} .cd:first-child { border-left: 0; } ${S} .dh { text-align: center; padding: 14px 0; color: #5f6368; font-size: 12px; } ${S} .dh b { display: block; font: 400 24px/34px ${head}; color: #3c4043; } ${S} .today .dh, ${S} .today .dh b { color: ${acc}; } ${S} .ev { display: block; background: #4285f4; color: #fff; border-radius: ${gm ? 4 : 2}px; padding: 6px 8px; font-size: 12px; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; }
+${S} .ac { display: flex; flex-wrap: wrap; gap: 24px; padding: 24px; } ${S} .ak { width: 300px; height: 200px; background: #fff; border: 1px solid #dadce0; border-radius: ${gm ? 8 : 2}px; overflow: hidden; display: flex; flex-direction: column; color: #3c4043; } ${S} .ah { height: 100px; padding: 16px; font: 400 22px ${head}; color: #fff; background: #78909c repeating-linear-gradient(135deg, rgba(255,255,255,.12) 0 10px, transparent 10px 20px); } ${S} .af { padding: 16px; color: #5f6368; }
+`;
+        }
+        return c;
     }
     // which Meet a layout gets
     //   h15 Late 2015-2016: hangouts.google.com's video-call page (August 2015 - 2017), Meet's forerunner; (8.40) the layouts
@@ -140448,9 +145696,17 @@ html[gplex-meet] #ugf-gmail-accmenu a, html[gplex-meet] #ugf-gmail-appsmenu a { 
     // the page around its threads or around its message box; c is { id, name }
     function ugfChatView(c) {
         const key = c.id.split("/")[1];
-        const box = ugfChatAll("[data-soft-view-id]").filter(function(v) {
+        // (11.2) Google has more than one of them for a conversation (one round its header, one round its messages and box): the
+        // one with the messages, else the one with the message box
+        const views = ugfChatAll("[data-soft-view-id]").filter(function(v) {
             return ugfChatIsOf(v, key);
-        })[0] || null;
+        });
+        const has = function(sel) {
+            return views.filter(function(v) {
+                return !!v.querySelector(sel);
+            })[0];
+        };
+        const box = has("[data-message-multiplat-item-id][data-id], [jsname=bgckF]") || has("[role=main], [contenteditable=true][role=textbox]") || views[0] || null;
         const from = box ? null : ugfChatAll("[data-local-topic-id][data-p]").filter(function(t) {
             return ugfChatIsOf(t, key);
         })[0] || ugfChatComposer(c, false);
@@ -141721,10 +146977,16 @@ html[gplex-meet] #ugf-gmail-accmenu a, html[gplex-meet] #ugf-gmail-appsmenu a { 
         if (!c.box) {
             return null;
         }
-        c.box.querySelectorAll("[aria-haspopup]").forEach(function(b) {
-            if (!hit && c.name && String(b.textContent || b.getAttribute("aria-label")).indexOf(c.name) > -1) {
-                hit = b;
-            }
+        // (11.2) its header is in a container of its own
+        const key = c.id.split("/")[1];
+        [c.box].concat(ugfChatAll("[data-soft-view-id]").filter(function(v) {
+            return v !== c.box && ugfChatIsOf(v, key);
+        })).forEach(function(v) {
+            v.querySelectorAll("[aria-haspopup]").forEach(function(b) {
+                if (!hit && c.name && String(b.textContent || b.getAttribute("aria-label")).indexOf(c.name) > -1) {
+                    hit = b;
+                }
+            });
         });
         return hit;
     }
@@ -141959,7 +147221,7 @@ html[gplex-meet] #ugf-gmail-accmenu a, html[gplex-meet] #ugf-gmail-appsmenu a { 
             add(".bn", "font-size: 11px; color: #999; margin-bottom: 2px;");
             add(".bt", "font-size: 11px; color: #999; margin-top: 4px;");
             add(".win .box", "height: 48px; flex: none; display: flex; align-items: center; border-top: 1px solid #e0e0e0; padding: 0 8px 0 12px; color: #999;");
-            add(".win .box input", "font-size: 13px; color: #333;");
+            add(".win .box input", "flex: 1 1 auto; min-width: 0; font-size: 13px; color: #333;");
             add(".win .box input::placeholder", "color: #999;");
             add(".menu", "position: fixed; min-width: 160px; background: #fff; color: #333; box-shadow: 0 2px 10px rgba(0,0,0,.3); padding: 8px 0; z-index: 3;");
             add(".menu > div", "padding: 8px 24px; cursor: pointer;");
@@ -144848,6 +150110,9 @@ ${H} .dsep { height: 1px; background: #e0e0e0; margin: 8px 0; }
                 const go2 = {
                     search: function() {
                         const q = shell.querySelector("form input").value;
+                        if (!ugfVoiceClean(q)) {
+                            shell.querySelector("form input").focus();
+                        }
                         if (ugfVoiceClean(q) && !ugfVoiceSearch(q)) {
                             say("Search isn't available on this page.");
                         }
@@ -145337,7 +150602,7 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
             ugfPeriodSkin(page ? 0 : skinYear);
         }, 200);
         ugfAppVeil("Contacts", function() {
-            return !!ugfContactsView() && !page && !gaveUpAt && !handed && !ugfContactsEditing();
+            return !!ugfContactsView() && !page && !gaveUpAt && !handed && (ugfContactsView().v === "pg" || !ugfContactsEditing());
         });
         const here = function() {
             return window.location.pathname + window.location.search;
@@ -145371,10 +150636,10 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
             }
             if (!view) {
                 say(at, window.location.pathname + " is a page Gplex leaves as Google's");
-            } else if (ugfContactsEditing()) {
+            } else if (view.v !== "pg" && ugfContactsEditing()) {
                 say(at, "a contact being made or edited, left to Google's form");
             }
-            if (!view || handed || ugfContactsEditing()) {
+            if (!view || handed || view.v !== "pg" && ugfContactsEditing()) {
                 drop();
                 return;
             }
@@ -145546,9 +150811,12 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
         }
         m = p.match(/^\/person\/([^/]+)$/);
         if (m) {
-            return { v: "person", id: m[1], k: "person:" + m[1] };
+            const pk = ugfPgContactsPage();
+            return pk ? { v: "pg", pg: pk, k: "pg:" + pk + ":" + m[1] } : { v: "person", id: m[1], k: "person:" + m[1] };
         }
-        return null;
+        // (11.2) the form, the duplicates and the trash, drawn in the period's frame (ugfPgContacts)
+        const pk2 = ugfPgContactsPage();
+        return pk2 ? { v: "pg", pg: pk2, k: "pg:" + pk2 } : null;
     }
     function ugfContactsBase() {
         return ((window.location.pathname || "").match(/^\/u\/\d+/) || [""])[0];
@@ -145613,6 +150881,9 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
     // the page has what a view needs: the contact's name, or the list's rows, Google's picture for an empty list, or (settled) its
     // column headers with no row under them
     function ugfContactsReady(view) {
+        if (view.v === "pg") {
+            return true;
+        }
         if (view.v === "person") {
             return !!ugfContactsHead();
         }
@@ -146173,10 +151444,10 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
         const state = { view: ugfContactsView(), rows: new Map(), labels: [], counts: kept.counts || {}, person: null, sel: {}, local: "", page: 0, open: {},
             secs: [], sig: "", pend: null, pendAt: 0, shown: [], handed: false, harvest: 0, menu: null, gTitle: document.title };
         const keep = function() {
-            const rows = state.view.v === "person" ? [] : list(true).slice(0, 800).map(function(r) {
+            const rows = state.view.v === "person" || state.view.v === "pg" ? [] : list(true).slice(0, 800).map(function(r) {
                 return { key: r.key, id: r.id, name: r.name, email: r.email, phone: r.phone, job: r.job, labels: r.labels, photo: r.photo, starred: r.starred, pos: r.pos };
             });
-            const v = state.view.v === "person" ? kept.last : { k: state.view.k, rows: rows };
+            const v = state.view.v === "person" || state.view.v === "pg" ? kept.last : { k: state.view.k, rows: rows };
             try {
                 sessionStorage.setItem(store, JSON.stringify({ counts: state.counts, last: v }));
                 kept.last = v;
@@ -146269,7 +151540,7 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
         // the rows of the list on show, in Google's order (or the kept list beside an open contact); whole: without the Starred filter of 2014
         const list = function(whole) {
             let rows = [];
-            if (state.view.v === "person") {
+            if (state.view.v === "person" || state.view.v === "pg") {
                 rows = ((kept.last && kept.last.rows) || []).slice();
             } else {
                 state.rows.forEach(function(r) {
@@ -146305,7 +151576,7 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
         };
         // the place on show (beside an open contact: the list it was opened from, else My Contacts)
         const current = function() {
-            if (state.view.v !== "person") {
+            if (state.view.v !== "person" && !(state.view.v === "pg" && /^(new|edit)$/.test(state.view.pg))) {
                 return state.view;
             }
             return (kept.last && ugfContactsViewOf(kept.last.k)) || { v: "all", k: "all" };
@@ -146520,6 +151791,7 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
         };
         // ---- the list
         const PAGE = era === "c2010" ? 50 : 250;
+        const pgOff = ' aria-disabled="true" style="opacity: .4; pointer-events: none"';
         const pageRows = function(rows) {
             const pages = Math.max(1, Math.ceil(rows.length / PAGE));
             state.page = Math.min(state.page, pages - 1);
@@ -146534,10 +151806,10 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
             return '<span class="cb' + (on ? " on" : "") + '" data-a="check"></span>';
         };
         const listHtml = function() {
-            const v = state.view;
+            const v = state.view.v === "pg" ? { v: "all", k: "all" } : state.view;
             const rows = list();
             const none = function(text) {
-                if (rows.length || v.v === "person") {
+                if (rows.length || v.v === "person" || state.view.v === "pg") {
                     return "";
                 }
                 return '<div class="none">' + esc(state.done || Date.now() - state.at > 2500 ? text : "Loading...") + "</div>";
@@ -146579,7 +151851,7 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
                 return '<div class="frame"><div class="tool"><span class="gb sel" data-a="selmenu">' + check() + "&#9662;</span>" +
                     '<span class="gb" data-a="compose">Email</span><span class="gb" data-a="moremenu">More actions &#9662;</span><span class="sp"></span>' +
                     (rows.length ? '<span class="pager"><b>' + (pg.from + 1) + "</b> - <b>" + (pg.from + pg.rows.length) + "</b> of <b>" + (count(v.k) || rows.length) + "</b>" +
-                        '<span class="pg" data-a="prev">&lsaquo;</span><span class="pg" data-a="next">&rsaquo;</span></span>' : "") + '</div><div class="panel ct-scroll">' +
+                        '<span class="pg"' + (state.page < 1 ? pgOff : "") + ' data-a="prev">&lsaquo;</span><span class="pg"' + (state.page >= pg.pages - 1 ? pgOff : "") + ' data-a="next">&rsaquo;</span></span>' : "") + '</div><div class="panel ct-scroll">' +
                     (v.v === "all" ? "" : '<div class="lh">' + esc(lbl) + "</div>") +
                     '<table class="lt">' + pg.rows.map(function(r, i) {
                         return '<tr class="r' + (state.sel[r.key] ? " chk" : "") + '" data-k="' + esc(r.key) + '" data-a="open"><td class="pt">' + (i === 0 ? "&#9656;" : "") + '</td><td class="c">' + check(r) +
@@ -146768,6 +152040,9 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
         };
         // ---- the toolbar of the grey looks (over the list, or the contact)
         const toolHtml = function() {
+            if (state.view.v === "pg") {
+                return "";
+            }
             if (state.view.v === "person") {
                 return '<span class="kbtn" data-a="back" title="Back">' + ic("arrow_back", 18) + '</span><span class="kbtn" data-a="email1" title="Email">' + ic("email", 18) + "</span>" +
                     '<span class="kbtn" data-a="pmore">More &#9662;</span>';
@@ -146779,7 +152054,7 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
             return '<span class="kbtn sel" data-a="selmenu">' + check() + '<i class="car">&#9662;</i></span><span class="kbtn" data-a="compose" title="Email">' + ic("email", 18) + "</span>" +
                 '<span class="kbtn" data-a="moremenu">More <i class="car">&#9662;</i></span><span class="sp"></span>' +
                 (first ? '<span class="range">' + esc(shownName(first).split(" ")[0]) + " - " + esc(shownName(last).split(" ")[0]) + "</span>" : "") +
-                '<span class="kbtn pg" data-a="prev" title="Newer">' + ic("chevron_left", 18) + '</span><span class="kbtn pg" data-a="next" title="Older">' + ic("chevron_right", 18) + "</span>";
+                '<span class="kbtn pg"' + (state.page < 1 ? pgOff : "") + ' data-a="prev" title="Newer">' + ic("chevron_left", 18) + '</span><span class="kbtn pg"' + (state.page >= pg.pages - 1 ? pgOff : "") + ' data-a="next" title="Older">' + ic("chevron_right", 18) + "</span>";
         };
         const drawNav = function() {
             const box = shell.querySelector(".ct-nav");
@@ -146798,7 +152073,24 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
             const q = box.querySelector(".csrch .q");
             const typed = q ? q.value : "";
             const had = q && document.activeElement === q;
-            const html2 = state.view.v === "person" && era !== "c2007" ? cardHtml() : listHtml();
+            const pgv = state.view.v === "pg";
+            // (11.2) the form of 2015 and on is a box over the list
+            const over = pgv && /^(new|edit)$/.test(state.view.pg) && /^c201[578]$/.test(era);
+            const html2 = pgv && !over ? '<div class="ct-scroll ct-pgh" data-k="' + esc(state.view.k) + '"></div>' : state.view.v === "person" && era !== "c2007" ? cardHtml() : listHtml();
+            shell.toggleAttribute("pgv", pgv && !over);
+            const oh = shell.querySelector(":scope > .ct-pgh");
+            if (oh && !over) {
+                oh.remove();
+            } else if (!oh && over) {
+                shell.insertAdjacentHTML("beforeend", ugfTT('<div class="ct-pgh over"></div>'));
+            }
+            if (pgv && !over && box.querySelector(".ct-pgh") && box.querySelector(".ct-pgh").getAttribute("data-k") === state.view.k) {
+                if (state.navSig !== navHtml()) {
+                    state.navSig = navHtml();
+                    drawNav();
+                }
+                return;
+            }
             const sig = html2 + "|" + navHtml();
             if (sig === state.sig) {
                 return;
@@ -146940,6 +152232,8 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
             const q = form.querySelector(".q").value.trim();
             if (q) {
                 window.open(web ? "https://www.google.com/search?q=" + encodeURIComponent(q) : mailBase + "#search/" + encodeURIComponent(q), "_blank", "noopener");
+            } else {
+                window.open(web ? "https://www.google.com/" : mailBase, "_blank", "noopener");
             }
         };
         const act = function(el, ev) {
@@ -147043,8 +152337,7 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
                 ugfContactsSettings();   // (9.1.4) F8: Google's menu's More settings, not the menu itself
             } else if (a === "edit") {
                 if (ugfContactsFind(/^edit( contact)?$/i)) {
-                    state.handed = true;
-                    ugfDvPress(ugfContactsFind(/^edit( contact)?$/i));
+                    ugfContactsQuiet(ugfContactsFind(/^edit( contact)?$/i));   // (11.2) its form is drawn too
                 } else {
                     console.log("[Gplex] Contacts: no Edit on Google's page");
                 }
@@ -147159,7 +152452,11 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
             state.done = false;
             state.keepScroll = false;
             state.page = 0;
-            if (v.v !== "person") {
+            if (v.v === "pg") {
+                state.harvest++;
+                state.local = "";
+                read();
+            } else if (v.v !== "person") {
                 state.rows = new Map();
                 state.secs = [];
                 state.sel = {};
@@ -147228,7 +152525,7 @@ html[gplex-voice] #ugf-gmail-accmenu a, html[gplex-voice] #ugf-gmail-appsmenu a 
                 if (p && JSON.stringify(p) !== JSON.stringify(state.person)) {
                     state.person = p;
                 }
-            } else {
+            } else if (state.view.v !== "pg") {
                 read();
             }
             drawMain();
@@ -147859,7 +153156,11 @@ html[gplex-contacts] #ugf-gmail-accmenu a, html[gplex-contacts] #ugf-gmail-appsm
             kind = "classwork";
             id = m[1];
         }
-        return { kind: kind, id: id, key: kind ? kind + ":" + p : "", path: p };
+        const pg = !kind && ugfPgClassroom();   // (11.2)
+        if (pg) {
+            kind = pg.k;
+        }
+        return { kind: kind, id: id, key: kind ? kind + ":" + (pg ? "" : p) : "", path: p };
     }
     function ugfClassroomBase() {
         return "https://classroom.google.com/u/" + ugfDvAuthUser();
@@ -148041,6 +153342,9 @@ html[gplex-contacts] #ugf-gmail-accmenu a, html[gplex-contacts] #ugf-gmail-appsm
     // ---- Classroom: what Google's page holds; ready once there is enough to draw, with the hooks that matched. late: an
     // empty list may be believed (the page has had time to fill it); kept: what Classwork's rows showed when first read
     function ugfClassroomRead(at, late, kept) {
+        if (at.kind.indexOf("cr") === 0) {   // (11.2) its page is read by ugfPgClassroom
+            return { ready: true, hooks: {}, cards: [], empty: false };
+        }
         if (at.kind === "home") {
             return ugfClassroomHome(late);
         }
@@ -148785,8 +154089,20 @@ html[gplex-contacts] #ugf-gmail-accmenu a, html[gplex-contacts] #ugf-gmail-appsm
                 return;
             }
             state.refs = [];
-            const theme = ugfClassroomTheme(era, at.kind === "home" ? "#5a5a5a" : state.d.hue);
+            const theme = ugfClassroomTheme(era, at.kind === "home" || at.kind.indexOf("cr") === 0 ? "#5a5a5a" : state.d.hue);
             const x = { era: era, at: at, d: state.d, st: state, ref: ref, th: theme };
+            if (at.kind.indexOf("cr") === 0) {
+                if (!pg.querySelector(".crh")) {
+                    pg.innerHTML = ugfTT(ugfClassroomBar(x) + '<div class="crh"></div>');
+                    ugfNtMenus(pg, era === "cr19");
+                    state.fav = A.fav14;
+                    ugfApplyFavicon(A.fav14);
+                    ugfKeepFavicon(function() {
+                        return state.fav;
+                    });
+                }
+                return;
+            }
             const h = at.kind === "home" ? ugfClassroomHomeHtml(x) : at.kind === "stream" ? ugfClassroomStreamHtml(x) : ugfClassroomWorkHtml(x);
             if (at.kind !== "home") {
                 shell.style.setProperty("--c", theme.c);
@@ -148965,6 +154281,10 @@ html[gplex-contacts] #ugf-gmail-accmenu a, html[gplex-contacts] #ugf-gmail-appsm
             corner = ugfNtKCorner();
         }
         const menu = '<a class="ib menu" href="#" data-a="drawer" title="Main menu">' + ic("menu", 24) + "</a>";
+        const own = { crset: "Settings", crtodo: "To-do", crcal: "Calendar", crarch: "Archived classes" }[x.at.kind];
+        if (own) {
+            return (gb ? ugfNtGbar("dark", "", "2011") : "") + '<div class="bar">' + menu + (e === "cr19" ? '<span class="brand"><span>' + own + "</span></span>" : '<span class="' + (e === "cr17" ? "word" : "ttl") + '">' + own + "</span>") + '<span class="sp"></span>' + corner + "</div>";
+        }
         if (x.at.kind === "home") {
             const plus = d.plus ? '<a class="ib plus" href="#" data-a="pop" data-r="' + x.ref(d.plus) + '" title="Join or create class">' + ic("add", e === "cr17" ? 22 : 24) + "</a>" : "";
             const brand = ab ? '<span class="ttl">Home</span>' : e === "cr17" ? '<span class="word">Google Classroom</span>'
@@ -149868,7 +155188,8 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
         html.setAttribute("gplex-ph", era);
         const style = document.createElement("style");
         style.id = "ugf-photos-styles";
-        style.textContent = ugfPhotosCss(era, A).join("\n");
+        style.textContent = ugfPhotosCss(era, A).join("\n") + "#ugf-photos .pfaces { display: flex; flex-wrap: wrap; gap: 16px; } #ugf-photos .pfaces a { width: 150px; text-align: center; color: inherit; font-size: 13px; } #ugf-photos .pfaces img { display: block; width: 150px; height: 150px; margin-bottom: 8px; border-radius: " + (gp ? "0" : "2px") +
+            "; } #ugf-photos .ofc { display: inline-block; margin: 8px; text-align: center; font-size: 12px; } #ugf-photos .ofc img { width: 100px; height: 100px; }";
         (document.head || document.documentElement).appendChild(style);
         const shell = document.createElement("div");
         shell.id = "ugf-photos";
@@ -149969,7 +155290,7 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
                 }
                 return;
             }
-            const re = { library: /^(All photos|Photos)$/, albums: /^Albums$/, favorites: /^Favorites$/, archive: /^Archive$/, trash: /^(Trash|Bin)$/, sharing: /^Sharing$/, people: /^People( & pets)?$/ }[v];
+            const re = { library: /^(All photos|Photos)$/, albums: /^Albums$/, favorites: /^Favorites$/, archive: /^Archive$/, trash: /^(Trash|Bin)$/, sharing: /^(Sharing|Updates)$/, people: /^People( & pets)?$/ }[v];
             let a = null;
             if (re) {
                 document.querySelectorAll("a[aria-label]").forEach(function(x) {
@@ -150210,6 +155531,11 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
                 };
                 const tl = state.photos.length ? '<span class="otl"><a data-a="slideshow">Slideshow</a> | <a data-a="selall">Select all</a></span>' : "";
                 const alb = '<div class="oas">' + albums.map(pwCover).join("") + "</div>";
+                if (v === "people") {
+                    return boxed("<b>People in my photos</b>" + n(state.people.length), state.people.length ? '<div class="oas">' + state.people.map(function(p) {
+                        return '<a class="ofc" href="' + esc(p.href) + '"><img src="' + esc(ugfPhSized(p.base, "s144-c")) + '" alt=""><br>' + esc(p.name || "Add a name") + "</a>";
+                    }).join("") + "</div>" : '<div class="pempty">' + (state.loaded ? "No people were found in your photos yet." : "Loading...") + "</div>");
+                }
                 if (v === "albums" || v === "library" || v === "sharing") {
                     return (albums.length || v !== "library" ? boxed("<b>Albums</b>" + n(albums.length), albums.length ? alb : '<div class="pempty">' + (state.loaded ? "No albums yet." : "Loading...") + "</div>") : "") +
                         (v === "library" ? boxed("<b>Recent Photos</b>" + n(state.photos.length), pwGrid(state.photos), tl) : "");
@@ -150626,6 +155952,12 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
                 return '<div class="pempty">' + esc(state.loaded ? t || emptyWords() : "Loading...") + "</div>";
             };
             const albums = v === "sharing" ? state.shares : state.albums;
+            if (v === "people") {
+                // (11.2) the faces, each with its name
+                return '<div class="phd"><span>People</span></div>' + (state.people.length ? '<div class="pfaces">' + state.people.map(function(p) {
+                    return '<a href="' + esc(p.href) + '"><img src="' + esc(ugfPhSized(p.base, "s180-c")) + '" alt=""><span>' + esc(p.name || "Add a name") + "</span></a>";
+                }).join("") + "</div>" : none("No people were found in your photos yet."));
+            }
             if (v === "albums" || v === "sharing") {
                 const body = albums.length ? (gp ? gpAlbums(albums) : phAlbums(albums)) : none(v === "sharing" ? "No shared albums yet." : "No albums yet.");
                 return gp ? body : '<div class="phd"><span>' + esc(heading()) + '</span><span class="sp"></span>' + (v === "albums" ? '<a class="plink" data-a="newalbum">' + mi("add", 20) + "<span>" + (gm ? "Create album" : "New album") + "</span></a>" : "") + "</div>" + body;
@@ -150767,7 +156099,7 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
             if (v === "search") {
                 return current() === "favorites" ? W.fav : "Search results";
             }
-            return { library: W.lib, albums: W.albums, archive: "Archive", trash: "Trash", sharing: pw ? "Shared Gallery" : "Sharing", explore: "Explore", people: "People", photos: "Photos", assistant: "Assistant" }[v] || "";
+            return { library: W.lib, albums: W.albums, archive: "Archive", trash: "Trash", sharing: pw ? "Shared Gallery" : "Sharing", explore: "Explore", people: "People", settings: "Settings", photos: "Photos", assistant: "Assistant" }[v] || "";
         };
         const drawContent = function() {
             const box = shell.querySelector(".pcontent");
@@ -150777,7 +156109,12 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
             const v = state.view.view;
             let h = "";
             const head = heading();
-            if (pw) {
+            if (v === "settings") {
+                if (pw) {
+                    pwSide();
+                }
+                h = '<div class="phs"></div>';   // (11.2) ugfPgPhotos
+            } else if (pw) {
                 h = pwContent();
                 pwSide();
             } else if (gp || ph) {
@@ -154437,7 +159774,7 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
         }
         const p = window.location.pathname || "/";
         // the front page, the sections and search; stories, publishers and settings stay Google's
-        if (!/^\/($|home|topstories|foryou|headlines|topics\/|stories\/|search)/.test(p)) {
+        if (!/^\/($|home|topstories|foryou|headlines|topics\/|stories\/|search)/.test(p) && !(ugfPgLook() && /^\/(settings|my|publications)(\/|$)/.test(p) && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ""))) {
             return false;
         }
         return ugfNtOn("UGF_NEWS_ON");
@@ -155357,6 +160694,14 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
             if (s) {
                 return { sec: "story", story: s[1] };
             }
+            // (11.2) settings, what is followed and saved, one paper's page
+            const pb = p.match(/^\/publications\/([\w-]+)/);
+            if (pb) {
+                return { sec: "story", pub: pb[1] };
+            }
+            if (/^\/(settings|my)(\/|$)/.test(p)) {
+                return { sec: "PG", pg: /^\/my/.test(p) ? (material ? "Favorites" : "Saved") : "Settings" };
+            }
             const m = p.match(/^\/topics\/([\w-]+)/);
             if (m) {
                 let sec = "";
@@ -155390,6 +160735,9 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
             }
             if (s.sec === "search") {
                 return byQ(s.q);
+            }
+            if (s.pub) {
+                return ugfNewsLoad("/publications/" + s.pub + "?" + qs(), "");
             }
             if (s.sec === "story") {
                 return ugfNewsLoad("/stories/" + s.story + "?" + qs(), "");
@@ -155634,7 +160982,7 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
             }
             const isTop = st.sec === "top";
             const s0 = secOf(st.sec);
-            const name = st.sec === "search" ? st.q : (st.sec === "topic" || st.sec === "story" ? st.t || "" : s0 ? s0.label : "");
+            const name = st.sec === "PG" ? st.pg : st.sec === "search" ? st.q : (st.sec === "topic" || st.sec === "story" ? st.t || "" : s0 ? s0.label : "");
             const title = function(t) {
                 document.title = material ? (isTop ? "Google News" : t + (st.sec === "search" || !t ? "" : " - Latest") + " - Google News") : (isTop || !t ? "Google News" : st.sec === "search" ? t + " - Google News" : "Google News - " + t);
             };
@@ -155682,6 +161030,11 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
                 });
             };
             setTitle(era === "n2019" && isTop ? "" : st.sec === "search" && !material ? "Search results for " + st.q : name);
+            if (st.sec === "PG") {
+                document.title = name + " - Google News";
+                shell.querySelector(".stories").innerHTML = trusted_policy.createHTML('<div class="nwh"></div>');   // (11.2) ugfPgNews
+                return;
+            }
             load(st).then(function(f) {
                 if (my !== seq) {
                     return;
@@ -155902,7 +161255,7 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
         const go = function(next, push) {
             st = next;
             try {
-                const url = st.sec === "search" ? searchLink(st.q) : st.sec === "story" ? "/stories/" + st.story + "?" + qs() : st.topic ? "/topics/" + st.topic + "?" + qs() : "/?" + qs();
+                const url = st.sec === "search" ? searchLink(st.q) : st.pub ? "/publications/" + st.pub + "?" + qs() : st.sec === "PG" ? window.location.pathname : st.sec === "story" ? "/stories/" + st.story + "?" + qs() : st.topic ? "/topics/" + st.topic + "?" + qs() : "/?" + qs();
                 history[push ? "pushState" : "replaceState"]({ ugfNewsSt: st }, "", url);
             } catch (e) {}
             paint();
@@ -156084,6 +161437,18 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
             paint();
         });
         paint();
+        // (11.2) Google's account button comes after Gplex has drawn
+        let looks = 0;
+        const late = setInterval(function() {
+            if (++looks > 40) {
+                clearInterval(late);
+            } else if (ugfWhoArrived(shell) && !shell.querySelector(".pdlg") && !(document.activeElement && shell.contains(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))) {
+                clearInterval(late);
+                const y = shell.scrollTop;
+                paint();
+                shell.scrollTop = y;
+            }
+        }, 700);
         // fresh stories now and then, as Google News did every few minutes
         setInterval(function() {
             if (!document.hidden && !shell.querySelector(".pdlg")) {
@@ -156207,11 +161572,12 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
         }
         const p = window.location.pathname || "/";
         // the translator itself, with its documents and websites; images, saved and history stay Google's
-        if (!/^\/(|m)$/.test(p)) {
+        const old = ugfPgLook() && !/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "");
+        if (!(old ? /^\/(|m|saved|history)$/ : /^\/(|m)$/).test(p)) {
             return false;
         }
         const q = new URLSearchParams(window.location.search);
-        if (q.get("u") || q.get("op") === "images") {
+        if (q.get("u") || q.get("op") === "images" && !old) {
             return false;
         }
         return ugfNtOn("UGF_TRANSLATE_ON");
@@ -156251,6 +161617,18 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
         return '<img src="' + (old ? A.tlogo2009 : A.tlogo2010) + '" width="' + Math.round((old ? 205 : 211) * h / 40) + '" height="' + h + '" alt="Google translate">';
     }
     // (10.1.0.38) the languages Google's own page listed at the time (translate.google.com, 9 July 2009, 2 December 2009, 1 June 2010); the menus have every language there is now
+    // (11.2) Translate's About, Community, Toolkit and Website Translator pages are closed or today's: the Wayback Machine's
+    // copies nearest the layout's year (2022 keeps Google's own)
+    function ugfTrPast(what) {
+        const L = String(layout || "");
+        const y = L === "2007" ? 2008 : parseInt(L, 10) || 2008;
+        const w = "https://web.archive.org/web/";
+        if (what === "about") {
+            return y > 2021 ? "https://translate.google.com/about" + "/" : w + (y > 2018 ? "20200625131901/https://translate.google.com/about" + "/" : (y > 2014 ? "20170623005015" : y > 2012 ? "20150101033554" : y > 2010 ? "20130101033449" : "20101226002421") + "/http://translate.google.com/about/intl/en_ALL/");
+        }
+        return w + (what === "community" ? "20151231233356/https://translate.google.com/community" : what === "website" ? "20150215181603/https://translate.google.com/manager/website/"
+            : y > 2014 ? "20151202183039/https://support.google.com/translatortoolkit/" : y > 2011 ? "20140902072811/https://support.google.com/translate/toolkit/" : "20110123065129/http://translate.google.com/support/toolkit/");
+    }
     function ugfTrThen(when) {
         const a = "Albanian|Arabic|Bulgarian|Catalan|Chinese|Croatian|Czech|Danish|Dutch|English|Estonian|Filipino|Finnish|French|Galician|German|Greek|Hebrew|Hindi|Hungarian|Indonesian|Italian|Japanese|Korean|Latvian|Lithuanian|Maltese|Norwegian|Persian|Polish|Portuguese|Romanian|Russian|Serbian|Slovak|Slovenian|Spanish|Swedish|Thai|Turkish|Ukrainian|Vietnamese";
         const b = "|Afrikaans|Belarusian|Icelandic|Irish|Macedonian|Malay|Swahili|Welsh|Yiddish";
@@ -156502,9 +161880,9 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
         const who = ugfCalWho(), signed = !!(who.email || who.name);
         const sign = signed ? "" : '<a class="sign" href="https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Ftranslate.google.com%2F">Sign in</a>';
         const help = "https://support.google.com/translate";
-        const add = "https://translate.google.com/contribute";
+        const add = ugfTrPast("community");
         const bar = look === "16" ? "" : '<div class="gb">' + ic("menu", "menu", "Main menu") + '<span class="lg"><i></i>Translate</span>' + (flat ? sign : "") + "</div>";
-        const drawer = look === "16" ? "" : '<div class="shade"' + act("shut") + '></div><div class="drawer"><div class="dh"><a class="ic i-apps" href="https://about.google/products/" aria-label="Google apps"></a>' + sign + '</div><div class="lg"><i></i>Translate</div><div class="ds"><a href="https://translate.google.com/about/">About Google Translate</a><a href="' + add + '">Community</a></div>' +
+        const drawer = look === "16" ? "" : '<div class="shade"' + act("shut") + '></div><div class="drawer"><div class="dh"><a class="ic i-apps" href="https://about.google/products/" aria-label="Google apps"></a>' + sign + '</div><div class="lg"><i></i>Translate</div><div class="ds"><a href="' + ugfTrPast("about") + '">About Google Translate</a><a href="' + add + '">Community</a></div>' +
             '<div class="ds"><a href="#" data-a="classic">Classic</a></div><div class="ds"><a href="https://policies.google.com/">Privacy &amp; Terms</a><a href="' + help + '">Help</a><a href="' + help + '">Send feedback</a><a href="https://about.google/">About Google</a></div></div>';
         const lang = function(w) {
             return flat ? '<span class="lb"' + act("langs", ' data-w="' + w + '"') + "></span>" + (w === "sl" ? t.S : t.T) : '<span class="lb">' + ic("arrow") + (w === "sl" ? t.S : t.T) + "</span>";
@@ -156517,7 +161895,7 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
             '<div class="transliteration-source"></div>' + (look === "19" ? '<div class="row">' + (mic ? ic("mic", "mic", "Speak") : "") + ic("say", "says", "Listen") + "</div>" : "") + '</div></div><div class="res"></div>' +
             (look === "16" ? '<a class="fox" href="' + add + '"><span>Help improve Google Translate</span>' + ic("fwd") + "</a>" : look === "19" ? '<a class="fb" href="' + help + '">Send feedback</a>' : "") +
             (flat ? '<div class="fi"><a href="#" data-a="history"><i class="f-h"></i>History</a><a href="#" data-a="starred"><i class="f-s"></i>Saved</a><a href="' + add + '"><i class="f-c"></i>Community</a></div>' :
-                '<div class="ft"><a href="#" data-a="history">History</a><a href="#" data-a="starred">Starred</a>' + (look === "17" ? '<br><a class="imp" href="' + add + '"><i></i>Improve translations</a>' : '<div class="fb2">&copy;' + year + ' Google - <a href="#" data-a="classic">Classic</a> - <a href="https://translate.google.com/about/">About</a> - <a href="' + add + '">Community</a> - <a href="' + help + '">Feedback</a></div>') + "</div>") +
+                '<div class="ft"><a href="#" data-a="history">History</a><a href="#" data-a="starred">Starred</a>' + (look === "17" ? '<br><a class="imp" href="' + add + '"><i></i>Improve translations</a>' : '<div class="fb2">&copy;' + year + ' Google - <a href="#" data-a="classic">Classic</a> - <a href="' + ugfTrPast("about") + '">About</a> - <a href="' + add + '">Community</a> - <a href="' + help + '">Feedback</a></div>') + "</div>") +
             ask + '</div><div class="page list"><div class="tb">' + ic("back", "home", "Back") + '<span class="backbutton-label"' + act("home") + "></span>" + (flat ? '<span class="cl"' + act("clearlist") + ">Clear history</span>" : "") + '</div><div class="outer-wrap"></div></div>' +
             '<div class="page langs"><div class="tb">' + ic("back", "nolangs", "Back") + '<b class="lt"></b><input class="lf" type="text" placeholder="Search languages" autocomplete="off">' + ic("find", "findlang", "Search") + '</div><div class="ll"></div></div></div>' +
             '<div class="shade2"' + act("noshare") + '></div><div class="share"><h3>Share this translation</h3><a data-s="sms"><i class="s-sms"></i>SMS</a><a data-s="mail"><i class="s-mail"></i>Email</a><a data-s="wa"><i class="s-wa"></i>WhatsApp</a><a data-s="tw"><i class="s-tw"></i>Twitter</a><a data-s="more"><i class="s-more"></i>More</a></div>' + drawer;
@@ -156766,7 +162144,7 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
                 '</div></div><div class="inline lang_list"><div class="margin_left"><div class="lang-btn"><div class="arrow jfk-button-img"></div>' + T + '</div></div></div></div><div class="secondary-header"><div class="source-input"><div class="source-header"><div class="src-tts ttsbutton jfk-button-flat jfk-button" aria-label="Listen"' + act("says") + ">" + img + '</div><span class="source-lang"></span></div><div id="input-wrap">' +
                 box("orig", 1, ' placeholder="Touch to type"') + '<div class="clear-wrap"><div class="clear jfk-button-flat jfk-button" aria-label="Clear text"' + act("clear") + ">" + img + '</div></div></div><div class="transliteration-source"></div><div class="go-wrap"><div class="go-button jfk-button"' + act("go") + '>TRANSLATE<div class="go jfk-button-action">' + img +
                 '</div></div></div></div></div><div class="cllist res"></div><div class="gp-footer"><a class="ft-bigger" href="#" data-a="history">HISTORY</a><a class="ft-bigger" href="#" data-a="starred">STARRED</a><br><br><div class="footer-bottom">&copy;' + year + " Google&nbsp;-&nbsp;" + classic +
-                '&nbsp;-&nbsp;<a href="https://translate.google.com/about/">About</a>&nbsp;-&nbsp;<a href="https://translate.google.com/contribute">Community</a>&nbsp;-&nbsp;<a href="' + help + '">Feedback</a></div></div></div><div class="page list"><div class="toolbar jfk-button"' + act("home") + '><div class="backbutton">' + img + '<div class="backbutton-label"></div></div></div><div class="outer-wrap"></div></div></div>';
+                '&nbsp;-&nbsp;<a href="' + ugfTrPast("about") + '">About</a>&nbsp;-&nbsp;<a href="' + ugfTrPast("community") + '">Community</a>&nbsp;-&nbsp;<a href="' + help + '">Feedback</a></div></div></div><div class="page list"><div class="toolbar jfk-button"' + act("home") + '><div class="backbutton">' + img + '<div class="backbutton-label"></div></div></div><div class="outer-wrap"></div></div></div>';
         }
         shell.innerHTML = trusted_policy.createHTML(h);
         document.body.appendChild(shell);
@@ -157180,7 +162558,7 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
                 '</select> <b>&raquo;</b> <select class="tl2">' + opts("en") + '</select> <input type="button" class="goweb" value="Translate"></div></div>' +
                 '<div class="tsh">Translate a Document</div><div class="tbox">' + fileIn + '<div class="ctl"><select class="sl3">' + opts(st.sl === "auto" ? "es" : st.sl) +
                 '</select> <b>&raquo;</b> <select class="tl3">' + opts(st.tl) + '</select> <input type="button" class="godoc" value="Translate"></div></div>' + docresHtml +
-                '<div class="tfoot"><a href="https://www.google.com/">Google Home</a> - <a href="https://translate.google.com/about/">About Google Translate</a><br><br>&copy;2008 Google</div>';
+                '<div class="tfoot"><a href="https://www.google.com/">Google Home</a> - <a href="' + ugfTrPast("about") + '">About Google Translate</a><br><br>&copy;2008 Google</div>';
         } else if (era === "t2009") {
             // (10.1.0.38) "Late 2008-2009": the Home page of December 2008 to October 2009, as Google's page of 9 July 2009 has it
             h = ugfNtGbar("classic", "Translate", "2009") + '<div class="thead"><a href="/">' + ugfTrLogo2010(40) + '</a><div class="ttabs"><a href="#" class="on" data-view="home">Home</a><a href="#" data-view="tw">Text and Web</a>' +
@@ -157189,14 +162567,14 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
                 '<span class="dx">Upload a document, or <a href="#" class="nodoc">translate text or a webpage</a>.</span></div><div class="io"><textarea class="src" rows="3"></textarea><div class="res"></div></div><div class="docw">' + fileIn + '</div>' +
                 '<div class="ctl"><select class="sl">' + opts(st.sl, true) + '</select><span class="arrow">&gt;</span><select class="tl">' + opts(st.tl) + '</select><a href="#" class="swap">swap</a><input type="button" class="go" value="Translate"></div>' + docresHtml +
                 '<div class="cols"><div><h2>Search other languages</h2><div class="sec">Enter a search phrase in your own language to find information in other languages.<br><a class="bl" href="https://www.google.com/">Translate and search</a></div>' +
-                '<h2>Translation tools</h2><div class="sec">Get translation with a single click and make your webpage instantly available in other languages.<br><a class="bl" href="https://www.google.com/language_tools">Get translation tools now</a><p style="margin:14px 0 0"><b style="color:red">New!</b> Create content in other languages in an easy-to-use translation editor.<br><a class="bl" href="https://translate.google.com/toolkit">Start using Google Translator Toolkit</a></p></div></div>' +
+                '<h2>Translation tools</h2><div class="sec">Get translation with a single click and make your webpage instantly available in other languages.<br><a class="bl" href="https://www.google.com/language_tools">Get translation tools now</a><p style="margin:14px 0 0"><b style="color:red">New!</b> Create content in other languages in an easy-to-use translation editor.<br><a class="bl" href="' + ugfTrPast("toolkit") + '">Start using Google Translator Toolkit</a></p></div></div>' +
                 '<div class="rc"><h3>Languages available for translation</h3><div class="grid">' + ugfTrThen("2009") + '</div></div></div></div>' +
-                '<div class="tfoot"><a href="https://www.google.com/">Google Home</a> - <a href="https://translate.google.com/about/">About Google Translate</a><br><br>&copy;2009 Google</div>';
+                '<div class="tfoot"><a href="https://www.google.com/">Google Home</a> - <a href="' + ugfTrPast("about") + '">About Google Translate</a><br><br>&copy;2009 Google</div>';
         } else if (era === "t2010") {
             // (10.1.0.38) December 2009 (Late 2009-Early 2010) and June 2010 (2010), from Google's own pages of those days
             h = ugfNtGbar("classic", "Translate", "2010") +
                 '<div class="thead">' + ugfTrLogo2010(40) + (v === "9" ? "" : '<span class="lay"><a href="#" class="ly" data-ly="under" title="Show the translation below"></a><a href="#" class="ly" data-ly="side" title="Show the translation at the side"></a></span>') + '</div>' +
-                '<div class="tbody"><div class="tnav"><b>Translation</b><a href="https://www.google.com/">Translated Search</a><a href="https://translate.google.com/toolkit">Translator Toolkit</a><a href="https://www.google.com/language_tools">Tools and Resources</a></div>' +
+                '<div class="tbody"><div class="tnav"><b>Translation</b><a href="https://www.google.com/">Translated Search</a><a href="' + ugfTrPast("toolkit") + '">Translator Toolkit</a><a href="https://www.google.com/language_tools">Tools and Resources</a></div>' +
                 '<div class="tmain"><div class="tform"><h2>Translate text, webpages and documents</h2><div class="hint"><span class="tx">Enter text or a webpage URL, or <a href="#" class="todoc">upload a document</a>.</span>' +
                 '<span class="dx">Upload a document, or <a href="#" class="nodoc">translate text or a webpage</a>.</span></div>' +
                 '<textarea class="src" rows="4"></textarea><div class="docw">' + fileIn + '</div><div class="ctl"><table><tr><td>Translate from:</td><td><select class="sl">' + opts(st.sl, true) + '</select></td>' +
@@ -157207,7 +162585,7 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
                 '<div class="tfoot">&copy;' + (v === "9" ? "2009 Google - " : '2010 Google - <a href="#" class="instant">' + (st.instant ? "Turn off instant translation" : "Turn on instant translation") + "</a> - ") + '<a href="https://policies.google.com/privacy">Privacy Policy</a> - <a href="https://support.google.com/translate">Help</a></div>';
         } else if (era === "t2010n") {
             // (10.1.0.38) "2010-Early 2011": the two-column page Google tested in August 2010 and had for everybody by September
-            const about = "https://translate.google.com/about/";
+            const about = ugfTrPast("about");
             h = ugfNtGbar("classic", "Translate", "2010") + '<div class="nw"><div class="thead"><a href="/">' + ugfTrLogo2010(40) + '</a></div><div class="two"><div class="cl"><div class="langs"><label>From:</label><a href="#" class="gm" data-menu="s"><span class="sln"></span></a>' +
                 '<a href="#" class="swap" title="Swap languages"></a><label>To:</label><a href="#" class="gm" data-menu="t"><span class="tln"></span></a><input type="button" class="go" value="Translate"></div>' +
                 '<div class="srcw"><textarea class="src"></textarea></div><div class="docw">' + fileIn + '</div><div class="hint"><span class="tx">Type text or a website address or <a href="#" class="todoc">translate a document</a>.</span><span class="dx">Choose a document to translate, or <a href="#" class="nodoc">cancel</a>.</span></div>' +
@@ -157221,7 +162599,7 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
                 '<li><a href="' + about + '"><i></i></a><strong>Stumbled across a foreign website?</strong> Download <a href="' + about + '">Google Chrome</a>, a fast and secure web browser with built-in translation.</li>' +
                 '<li><a href="' + about + '"><i></i></a><strong>Phrasebooks and pronunciations in your pocket!</strong> Install our <a href="' + about + '">Android app</a> before your trip to Rio.</li>' +
                 '<li><a href="' + about + '"><i></i></a><strong>Linguists, robots or aliens?</strong> Learn about <a href="' + about + '">the technology</a> behind Google Translate and how you can help us improve.</li></ul></div>' +
-                '<div class="nf home"><span>&copy;2010</span><a href="https://www.google.com/services/">Business Tools</a><a href="https://translate.google.com/toolkit">Translator Toolkit</a><a href="' + about + '">About Google Translate</a><a href="https://blog.google/products/translate/">Blog</a><a href="https://policies.google.com/privacy">Privacy</a><a href="https://support.google.com/translate">Help</a></div>' +
+                '<div class="nf home"><span>&copy;2010</span><a href="https://www.google.com/services/">Business Tools</a><a href="' + ugfTrPast("toolkit") + '">Translator Toolkit</a><a href="' + about + '">About Google Translate</a><a href="https://blog.google/products/translate/">Blog</a><a href="https://policies.google.com/privacy">Privacy</a><a href="https://support.google.com/translate">Help</a></div>' +
                 '<div class="nf mkt"><div><span>Google Translate for my:</span><a href="' + about + '"><i style="background-position:-17px -72px"></i>Searches</a><a href="' + about + '"><i style="background-position:-68px -72px"></i>Videos</a><a href="' + about + '"><i style="background-position:-51px -72px"></i>Email</a><a href="' + about +
                 '"><i style="background-position:-85px -72px"></i>Phone</a><a href="' + about + '"><i style="background-position:0 -72px"></i>Chat</a><a href="' + about + '"><i style="background-position:-34px -72px"></i>Business</a></div>' +
                 '<div class="r2"><a href="' + about + '">About Google Translate</a><a href="#" class="instant">' + (st.instant ? "Turn off instant translation" : "Turn on instant translation") + '</a><a href="https://policies.google.com/privacy">Privacy</a><a href="https://support.google.com/translate">Help</a></div></div></div>';
@@ -157252,7 +162630,7 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
             const resTools = old11 ? "" : '<div class="btools"><span class="l">' + (v === "12" ? "" : tb("star", 23, "Save to Phrasebook")) + (left15 ? tb("copy", -1, "Copy") + tb("roman", 2, "Read phonetically") + tb("listen", 4, "Listen") + tb("share", -1, "Share") : v === "12" ? "" : tb("selall", 7, "Select all") + (v === "14" && l2014 ? tb("edit", 15, "Edit") : "")) +
                 '</span><span class="r">' + (left15 ? tb("edit lab", 15, "Improve this translation", v === "15n" ? "Wrong?" : "Suggest an edit") : (v === "14" ? tb("listen", 4, "Listen") + tb("roman", 2, "Read phonetically") : tb("roman", 2, "Read phonetically") + tb("listen", 4, "Listen")) + tb("rate", 3, "Rate translation")) + "</span></div>";
             const grey = v === "16" || v === "17";
-            const about = "https://translate.google.com/about/";
+            const about = ugfTrPast("about");
             const help = "https://support.google.com/translate";
             h = (ugfNtHasGbar() ? ugfNtGbar("dark", "Translate") : "") + '<div class="khead">' + (old11 ? '<a href="/" class="l11" title="Google Translate"></a>' : ugfCalHeadLogo()) + ugfNtHeadCorner() + "</div>" +
                 (old11 ? "" : '<div class="kbar"><a href="/" class="label">Translate</a>' + (era === "t2012" ? fromTo : "") + '<span class="sp"></span>' + (grey ? instA : "") + (v === "12" ? "" : '<a href="#" class="kb pbk" title="Phrasebook"><i></i></a>') + "</div>") +
@@ -157264,15 +162642,15 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
                 '<span class="dx">Choose a document to translate, or <a href="#" class="nodoc">cancel</a>.</span></div>' + (old11 ? '<div class="stools">' + '<a href="#" class="kb listen s"><i class="g" style="background-position:-84px 0"></i>Listen</a><a href="#" class="kb roman s"><i class="g" style="background-position:-42px 0"></i>Read phonetically</a></div>' : "") + '<div class="translit s"></div></div>' +
                 '<div class="pane">' + (era === "t2012" && !old11 ? grp("t", st.recentTl) : "") + '<div class="resbox"><div class="res"></div>' + resTools + '</div>' + (old11 ? '<div class="stools"><a href="#" class="kb listen"><i class="g" style="background-position:-84px 0"></i>Listen</a><a href="#" class="kb roman"><i class="g" style="background-position:-42px 0"></i>Read phonetically</a><a href="#" class="kb rate"><i class="g" style="background-position:-63px 0"></i>Rate translation<small></small></a></div>' : "") +
                 '<div class="translit t"></div>' + (era === "t2012" ? '<div class="dict"></div>' : "") + "</div></div>" + docresHtml + (era === "t2015" ? '<div class="cards"><div class="cl"></div><div class="cr"></div></div>' : "") +
-                (v === "15n" || v === "16" ? '<div class="promo"><a href="#" class="px" title="Dismiss"></a><a class="pg" href="https://translate.google.com/contribute"></a><a class="pb1" href="https://translate.google.com/contribute"><i></i>Join the Translate Community</a></div>' : "") +
+                (v === "15n" || v === "16" ? '<div class="promo"><a href="#" class="px" title="Dismiss"></a><a class="pg" href="' + ugfTrPast("community") + '"></a><a class="pb1" href="' + ugfTrPast("community") + '"><i></i>Join the Translate Community</a></div>' : "") +
                 (old11 ? '<div class="kf11"><div><span>Google Translate for my:</span>' + ["Searches", "Videos", "Email", "Phone", "Chat", "Business"].map(function(x) {
                     return '<a href="' + about + '">' + x + "</a>";
                 }).join("") + '</div><div><a href="' + about + '">About Google Translate</a>' + instA + '<a href="https://policies.google.com/privacy">Privacy</a><a href="' + help + '">Help</a></div></div>'
-                    : '<div class="biz"><span>Google Translate for Business:</span><a href="https://translate.google.com/toolkit">Translator Toolkit</a><a href="https://translate.google.com/manager/website/">Website Translator</a>' + (v === "17" ? "" : '<a href="https://marketfinder.thinkwithgoogle.com/">Global Market Finder</a>') + "</div>") + "</div>" +
+                    : '<div class="biz"><span>Google Translate for Business:</span><a href="' + ugfTrPast("toolkit") + '">Translator Toolkit</a><a href="' + ugfTrPast("website") + '">Website Translator</a>' + (v === "17" ? "" : '<a href="https://marketfinder.thinkwithgoogle.com/">Global Market Finder</a>') + "</div>") + "</div>" +
                 (v === "12" || old11 ? "" : '<div class="pb"><div class="pbh"><span class="pbt">My Phrasebook</span><input type="text" class="pbq" spellcheck="false"><a href="#" class="blue pbs" title="Search">' + ugfNtIcon("search", 16) + '</a></div><div class="pbl"></div></div>') + "</div>" +
-                (old11 ? "" : '<div class="kfoot">' + (grey ? '<a href="' + about + '">About Google Translate</a><a href="https://translate.google.com/contribute">Community</a><a href="' + about + '">Mobile</a><s></s><a class="gp" href="https://blog.google/products/translate/" title="Google Translate"></a><a class="bl" href="https://blog.google/products/translate/" title="Blog"></a>' +
+                (old11 ? "" : '<div class="kfoot">' + (grey ? '<a href="' + about + '">About Google Translate</a><a href="' + ugfTrPast("community") + '">Community</a><a href="' + about + '">Mobile</a><s></s><a class="gp" href="https://blog.google/products/translate/" title="Google Translate"></a><a class="bl" href="https://blog.google/products/translate/" title="Blog"></a>' +
                     '<span class="fr"><a href="https://about.google/">About Google</a><a href="https://policies.google.com/">Privacy &amp; Terms</a><a href="' + help + '">Help</a><a class="fbk" href="' + help + '"><i></i><b>Send feedback</b></a></span>'
-                    : instA + '<span class="fr"><a href="' + about + '">About Google Translate</a><a href="' + about + '">Mobile</a>' + (v === "14" && l2014 || v === "15n" ? '<a href="https://translate.google.com/contribute">Community</a>' : "") +
+                    : instA + '<span class="fr"><a href="' + about + '">About Google Translate</a><a href="' + about + '">Mobile</a>' + (v === "14" && l2014 || v === "15n" ? '<a href="' + ugfTrPast("community") + '">Community</a>' : "") +
                         '<a href="https://policies.google.com/">' + (l2015 ? "Privacy &amp; Terms" : "Privacy") + '</a><a href="' + help + '">Help</a><a href="' + help + '"><b>Send feedback</b></a></span>') + "</div>");
         } else {
             const tab = function(side, codes) {
@@ -157297,7 +162675,7 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
                 (l === "2022" ? '<div class="mweb"><input type="text" class="wurl" placeholder="Website" spellcheck="false"><a href="#" class="ib goweb" title="Translate website">' + ugfNtIcon("arrow_forward", 24) + "</a></div>" : "") +
                 "</div>" + docresHtml +
                 '<div class="fb"><a href="https://support.google.com/translate">Send feedback</a></div>' +
-                '<div class="circles"><a href="https://translate.google.com/history"><span>' + ugfNtIcon("history", 32) + "</span>History</a><a href=\"https://translate.google.com/saved\"><span>" + ugfNtIcon("star", 32) + '</span>Saved</a><a href="https://translate.google.com/contribute"><span>' +
+                '<div class="circles"><a href="https://translate.google.com/history"><span>' + ugfNtIcon("history", 32) + "</span>History</a><a href=\"https://translate.google.com/saved\"><span>" + ugfNtIcon("star", 32) + '</span>Saved</a><a href="' + ugfTrPast("community") + '"><span>' +
                 ugfNtIcon("person", 32) + "</span>Contribute</a></div>";
         }
         shell.innerHTML = trusted_policy.createHTML(h);
@@ -157307,6 +162685,22 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
         };
         const src = $(".src");
         src.value = st.text;
+        // (11.2) /history and /saved: the panel of 2018 on, at the right of the page; before it the phrasebook
+        const side = (window.location.pathname.match(/^\/(history|saved)$/) || [])[1];
+        if (side && $(".circles")) {
+            const pn = document.createElement("div");
+            pn.className = "trp";
+            const mine = side === "saved" ? pbList2() : [];
+            pn.innerHTML = trusted_policy.createHTML('<div class="trt"><span>' + (side === "saved" ? "Saved" : "History") + '</span><a class="ib" href="/" title="Close">' + ugfNtIcon("close", 24) + "</a></div>" + mine.map(function(e) {
+                return '<div class="tre"><div>' + esc(ugfTrName(e[0])) + " &rarr; " + esc(ugfTrName(e[1])) + "</div><p>" + esc(e[2]) + "</p><p>" + esc(e[3]) + "</p></div>";
+            }).join("") + '<div class="trh"></div>');
+            shell.appendChild(pn);
+            shell.setAttribute("trp", side);
+        } else if (side === "saved" && $(".pbk")) {
+            setTimeout(function() {
+                $(".pbk").click();
+            }, 0);
+        }
         // ---- text, a document or a website
         const setMode = function(m) {
             st.mode = m;
@@ -157681,6 +163075,13 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
                 return [];
             }
         };
+        function pbList2() {
+            try {
+                return JSON.parse(localStorage.getItem("ugfTrPhrases") || "[]");
+            } catch (e) {
+                return [];
+            }
+        }
         const pbSave = function(list) {
             try {
                 localStorage.setItem("ugfTrPhrases", JSON.stringify(list.slice(0, 1000)));
@@ -157765,7 +163166,7 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
         let timer = 0;
         const save = function() {
             try {
-                history.replaceState(history.state, "", "/?sl=" + encodeURIComponent(st.sl) + "&tl=" + encodeURIComponent(st.tl) +
+                history.replaceState(history.state, "", (side || "/").replace(/^(?!\/)/, "/") + "?sl=" + encodeURIComponent(st.sl) + "&tl=" + encodeURIComponent(st.tl) +
                     (src.value && st.mode === "text" ? "&text=" + encodeURIComponent(src.value.slice(0, 1500)) : "") +
                     "&op=" + (st.mode === "docs" ? "docs" : st.mode === "web" ? "websites" : "translate"));
             } catch (e) {}
@@ -160152,6 +165553,9 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
             T + ' .ptools { display: flex; align-items: center; padding: 4px 12px 8px 12px; color: #5f6368; } ' + T + ' .ptools .sp { flex: 1; } ' + T + ' .cnt { margin-left: auto; font-size: 12px; color: #5f6368; padding-right: 12px; }',
             T + ' .fb { text-align: right; padding: 8px 12px; font-style: italic; font-size: 12px; color: #5f6368; }',
             T + ' .circles { display: flex; justify-content: center; gap: 62px; margin-top: 60px; } ' + T + ' .circles a { display: flex; flex-direction: column; align-items: center; gap: 10px; color: #5f6368; font-family: Roboto, arial, sans-serif; }',
+            T + '[trp] { padding-right: 352px; box-sizing: border-box; }', T + ' .trp { position: fixed; z-index: 6; right: 0; top: 64px; bottom: 0; width: 352px; box-sizing: border-box; overflow: auto; background: #fff; border-left: 1px solid #dadce0; font: 14px/20px Roboto, arial, sans-serif; color: #3c4043; }',
+            T + ' .trt { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 12px 0 24px; border-bottom: 1px solid #dadce0; font: 400 18px "Google Sans", Roboto, arial, sans-serif; }', T + ' .trt .ib { display: inline-flex; color: #5f6368; padding: 8px; }', T + ' .tre { padding: 14px 24px; border-bottom: 1px solid #dadce0; } ' + T + ' .tre div { font-size: 12px; color: #5f6368; } ' + T + ' .tre p { margin: 6px 0 0; font-size: 16px; }',
+            T + '[trp="history"] .circles a:nth-child(1), ' + T + '[trp="saved"] .circles a:nth-child(2) { color: #1967d2; }',
             T + ' .circles span { display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; border: 1px solid #dadce0; border-radius: 50%; }',
             T + ' .lmenu { position: absolute; z-index: 20; background: #fff; box-shadow: 0 1px 3px rgba(60,64,67,.3), 0 4px 8px 3px rgba(60,64,67,.15); padding: 8px 0; display: grid; grid-auto-flow: column; max-height: 60vh; overflow: auto; width: calc(100% - 32px); }',
             T + ' .lmenu a { display: flex; align-items: center; gap: 8px; padding: 8px 16px; color: #3c4043; white-space: nowrap; } ' + T + ' .lmenu a:hover { background: #f1f3f4; } ' + T + ' .lmenu a.on { color: #1a73e8; }',
@@ -160230,7 +165634,9 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
             right: "M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z",
             drop: "M7 10l5 5 5-5z",
             chev: "M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z",
-            star: "M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"
+            star: "M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z",
+            movies: "M18 3v2h-2V3H8v2H6V3H4v18h2v-2h2v2h8v-2h2v2h2V3h-2zM8 17H6v-2h2v2zm0-4H6v-2h2v2zm0-4H6V7h2v2zm10 8h-2v-2h2v2zm0-4h-2v-2h2v2zm0-4h-2V7h2v2z",
+            books: "M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"
         };
         const s = size || 24;
         return '<i class="mi"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="' + s + '" height="' + s + '"><path d="' + (P[n] || "") + '"/></svg></i>';
@@ -160258,9 +165664,208 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
             // (9.1) with Gplex's views of it: ?gplex-tab=top, new or ec (Top Charts, New Releases, Editors' Choice)
             return { page: "home", games: m[1] === "games", tab: /^(top|new|ec)$/.test(q.get("gplex-tab") || "") ? q.get("gplex-tab") : "" };
         }
+        return ugfPlayRoute2(p, q);
+    }
+    // (11.2) the rest of the store: the library (My apps, My movies & TV, My books, the wishlist), the movie and book shops, their
+    // searches and one movie's or book's page. They were today's Google Play in every layout.
+    // How they looked: androidpolice June 2012 and July 2013, androidcentral February 2015 (My Android apps), makeuseof April 2014 and
+    // genealogygems May 2017 (My books), the wishlist of July 2013; nobody pictured My movies & TV whole, it goes by the others
+    function ugfPlayRoute2(p, q) {
+        const lib = { "/apps": "apps", "/library/games": "apps", "/movies": "movies", "/books": "books" }[p];
+        if (lib) {
+            return { page: "list", kind: "lib", dept: lib };
+        }
+        if (p === "/wishlist" || p === "/books/wishlist") {
+            return { page: "list", kind: "wish", dept: "apps" };
+        }
+        let m = p.match(/^\/store\/(movies|books)(?:\/category\/(\w+))?$/);
+        if (m) {
+            return { page: "list", kind: "shop", dept: m[1], sub: m[2] || "" };
+        }
+        m = p.match(/^\/store\/(movies|tv|books|audiobooks)(?:\/\w+)?\/details(?:\/[^/]+)?$/);
+        if (m && q.get("id")) {
+            return { page: "item", dept: /books/.test(m[1]) ? "books" : "movies", id: q.get("id") };
+        }
+        if (p === "/store/search" && q.get("q") && /^(movies|books)$/.test(q.get("c") || "")) {
+            return { page: "list", kind: "find", dept: q.get("c"), q: q.get("q") };
+        }
         return null;
     }
-    function ugfPlayEra() {
+    // a movie, show or book Google links to: its name, the line under it, rating, price and cover
+    function ugfPlayLinkItem(a) {
+        const app = ugfPlayLinkApp(a);
+        if (!app) {
+            return null;
+        }
+        app.href = String(a.getAttribute("href") || "").replace(/^https:\/\/play\.google\.com/, "");
+        return app;
+    }
+    function ugfPlayItems(root) {
+        const out = [];
+        const seen = {};
+        root.querySelectorAll('a[href*="/store/apps/details?id="], a[href*="/store/movies/details"], a[href*="/store/tv/"][href*="id="], a[href*="/store/books/details"], a[href*="/store/audiobooks/details"]').forEach(function(a) {
+            const x = !a.closest("#ugf-play, header, nav") && ugfPlayLinkItem(a);
+            if (x && x.icon && !seen[x.id]) {
+                seen[x.id] = true;
+                out.push(x);
+            }
+        });
+        return out;
+    }
+    // what a page of the library, a shop or a search holds; null while there is nothing yet
+    function ugfPlayOther(route) {
+        const secs = [];
+        const used = {};
+        document.querySelectorAll("section").forEach(function(sec) {
+            if (sec.closest("#ugf-play") || sec.parentElement.closest("section")) {
+                return;
+            }
+            const head = sec.querySelector("header");
+            const words = head ? ugfMeetCallText(head, null) : [];
+            const more = head && head.querySelector("a[href]");
+            const apps = ugfPlayItems(sec).filter(function(x) {
+                const had = route.page === "item" && x.id === route.id || route.kind === "lib" && used[x.id];
+                used[x.id] = true;
+                return !had;
+            });
+            if (apps.length) {
+                secs.push({ title: words[0] || "", sub: words[1] || "", more: more ? more.getAttribute("href") : "", apps: apps });
+            }
+        });
+        if (!secs.length) {
+            const all = ugfPlayItems(document.body);
+            if (all.length) {
+                secs.push({ title: "", sub: "", more: "", apps: all });
+            }
+        }
+        return secs;
+    }
+    // Google Play Books' own library (another page of Google's): its books link to the reader
+    function ugfPlayBooks() {
+        const out = [];
+        const seen = {};
+        document.querySelectorAll('a[href*="/books/reader"], a[href*="/books/publisher"], [role=listitem] a[href*="id="]').forEach(function(a) {
+            const id = (String(a.getAttribute("href")).match(/[?&]id=([^&#]+)/) || [])[1];
+            const card = a.closest("[role=listitem], li, mat-card, article") || a.parentElement;
+            const img = a.querySelector("img") || card.querySelector("img");
+            const words = ugfMeetCallText(card, null).filter(function(t) {
+                return t.length > 1;
+            });
+            const name = words[0] || a.getAttribute("aria-label") || img && img.getAttribute("alt") || "";
+            if (id && name && !seen[id] && !a.closest("#ugf-play")) {
+                seen[id] = true;
+                out.push({ id: "b:" + id, name: name, dev: words[1] || "", rating: null, icon: img ? img.src : "", href: a.href.replace(/^https:\/\/play\.google\.com/, "") });
+            }
+        });
+        return out;
+    }
+    // one movie or book, from what Google's page marks (itemprop) and says
+    function ugfPlayItem(route) {
+        const h1 = Array.prototype.find.call(document.querySelectorAll("h1"), function(h) {
+            return !h.closest("#ugf-play") && /\S/.test(h.textContent);
+        });
+        if (!h1) {
+            return null;
+        }
+        const img = document.querySelector('img[itemprop="image"]');
+        const d = document.querySelector('[data-g-id="description"]');
+        const box = h1.parentElement && h1.parentElement.parentElement;
+        const lines = [];
+        Array.prototype.forEach.call(box ? box.children : [], function(c) {
+            if (!c.contains(h1)) {
+                Array.prototype.forEach.call(c.children.length ? c.children : [c], function(x) {
+                    const t = String(x.textContent || "").replace(/\s+/g, " ").trim();
+                    if (t && x.tagName !== "META") {
+                        lines.push(t);
+                    }
+                });
+            }
+        });
+        const val = function(sel) {
+            const e = document.querySelector(sel);
+            return e ? String(e.textContent || "").replace(/\s+/g, " ").trim() : "";
+        };
+        const buy = [];
+        document.querySelectorAll('[itemprop="offers"]').forEach(function(o) {
+            const b = o.closest("button") || o.parentElement && o.parentElement.closest("div");
+            const t = (b && b.getAttribute("aria-label") || b && b.textContent || "").replace(/\s+/g, " ").trim();
+            if (t && t.length < 40 && buy.indexOf(t) < 0 && !o.closest("section")) {
+                buy.push(t);
+            }
+        });
+        const star = document.querySelector('[itemprop="starRating"] [aria-label], [itemprop="starRating"]');
+        const pages = Array.prototype.find.call(document.querySelectorAll("[aria-label='Information badges'] div"), function(x) {
+            return /^Pages$/.test(x.textContent) && x.previousElementSibling;
+        });
+        const hold = document.createElement("div");
+        if (d) {
+            hold.appendChild((d.querySelector("[inert]") || d).cloneNode(true));
+            hold.querySelectorAll("br, p, li, div").forEach(function(e) {
+                e.appendChild(document.createTextNode("\n"));
+            });
+        }
+        return { name: h1.textContent.trim(), icon: img ? img.src : "", lines: lines, desc: hold.textContent.replace(/\n{3,}/g, "\n\n").trim(), buy: buy.slice(0, 4),
+            rating: star ? parseFloat(((star.getAttribute("aria-label") || star.textContent).match(/\d(?:[.,]\d)?/) || ["0"])[0].replace(",", ".")) : 0,
+            facts: [["Content rating", val('[itemprop="contentRating"]')], ["Pages", pages ? pages.previousElementSibling.textContent.trim() : ""], ["Published", val('[itemprop="datePublished"]')]].filter(function(x) {
+                return x[1];
+            }), secs: ugfPlayOther(route).filter(function(s) {
+                return s.apps.length > 1;
+            }) };
+    }
+    // the genres Google's page lists for a shop
+    function ugfPlayGenres(dept) {
+        const out = [];
+        const seen = {};
+        document.querySelectorAll('a[href*="/store/' + dept + '/category/"]').forEach(function(a) {
+            const t = ugfMeetCallText(a, null)[0] || String(a.textContent || "").replace(/\s+/g, " ").trim();
+            const h = String(a.getAttribute("href")).replace(/^https:\/\/play\.google\.com/, "");
+            if (t && t.length < 34 && !a.closest("#ugf-play") && !seen[t] && !/^(see more|arrow_forward)$/i.test(t)) {
+                seen[t] = true;
+                out.push([t, h]);
+            }
+        });
+        return out;
+    }
+    function ugfPlayDeptColor(era, dept) {
+        return dept === "movies" ? era === "p13" ? "#ce5043" : "#ed3b3b" : era === "p13" ? "#1aa1e1" : era === "p19" ? "#039be5" : "#1ba5e6";
+    }
+    function ugfPlayCss2(era, dept) {
+        const P = "#ugf-play";
+        const c = dept === "apps" ? "" : ugfPlayDeptColor(era, dept);
+        const card = era !== "p11" && era !== "p12";
+        const r = [
+            P + " .gp-empty { margin: 8px 0 60px; font: 16px/24px " + (card ? "Roboto, " : "") + "Arial, sans-serif; color: #666; max-width: 640px; } " + P + " .gp-empty a { display: inline-block; margin-top: 16px; padding: 0 16px; font-size: 14px; font-weight: bold; line-height: 32px; color: #fff; background: " +
+                (c || (era === "p17" || era === "p19" ? "#689f38" : "#a4c639")) + "; border-radius: 2px; }",
+            P + " .pi { display: flex; gap: 30px; background: #fff; padding: 24px; margin-top: 24px; font-size: 14px; line-height: 21px; color: #333; " + (card ? "box-shadow: 0 1px 2px rgba(0,0,0,.15); max-width: 940px;" : "") + " } " + P + " .pi .cv { flex: 0 0 200px; } " +
+                P + " .pi .cv img { display: block; width: 200px; height: auto; }",
+            P + " .pi h1 { margin: 0 0 6px; font: " + (card ? "300 32px/38px Roboto, " : "bold 20px/26px ") + "Arial, sans-serif; color: #333; } " + P + " .pi .ln { color: #777; } " + P + " .pi .by { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; } " +
+                P + " .pi .by a { padding: 0 16px; line-height: 34px; font-weight: bold; color: #fff; background: " + (c || "#a4c639") + "; border-radius: 2px; }",
+            P + " .pi .ds { white-space: pre-line; margin-top: 12px; } " + P + " .pi dl { display: flex; flex-wrap: wrap; gap: 8px 40px; margin: 18px 0 0; } " + P + " .pi dt { font-weight: bold; } " + P + " .pi dd { margin: 0; color: #666; } " + P + " .pi .bd { min-width: 0; flex: 1; }",
+            "@media (max-width: 640px) { " + P + " .pi { flex-direction: column; gap: 16px; padding: 16px; } " + P + " .pi .cv { flex: none; } " + P + " .pi .cv img { width: 130px; } " + P + " .pi h1 { font-size: 24px; line-height: 30px; } }"
+        ];
+        if (era === "p12") {
+            r.push(P + " .ppempty { background: #fff; padding: 20px 40px; } " + P + " .pppage > .pi { margin-top: 0; }");
+        }
+        if (c) {
+            r.push(P + " .gp-navhead { background: " + c + "; } " + P + " .gp-navlist a.on, " + P + " .gp-navsub a.on, " + P + " .gp-card .cp { color: " + c + " !important; } " + P + " .gp-sub .tab.on { border-bottom-color: " + c + "; } " + P + " .gp-more { background: " + c + " !important; }",
+                P + " .gp-sub .up { margin-left: auto; padding: 0 16px; line-height: 32px; font-size: 14px; font-weight: 700; color: #fff; background: " + c + "; border-radius: 2px; } " + P + " .gp-sub .up + .gp-subr { margin-left: 12px; }",
+                // covers stand up; the names keep their place under them
+                P + " .gp-card { height: auto; } " + P + " .gp-card .ci { padding: 0 !important; background: #eee; } " + P + " .gp-card .ci img { aspect-ratio: 2 / 3; object-fit: cover; } " + P + " .gp-cards { grid-auto-rows: auto !important; }",
+                P + " .ppt .ic, " + P + " .ppt .ic img { height: 117px; object-fit: cover; } " + P + " .ppt { height: 201px; } " + P + " .gp-navhead { font-size: 17px !important; white-space: nowrap; gap: 14px !important; padding: 0 14px 0 20px !important; } " + P + " .am-tile .ic img { height: 104px; object-fit: cover; } " + P + " .am-tile { height: auto; }");
+        }
+        if (c) {
+            r.push(P + "[ph] .gp-card { height: auto !important; padding-bottom: 34px; } " + P + "[ph] .gp-card .ci { height: auto !important; } " + P + "[ph] .gp-card .ci img { width: 100% !important; height: auto !important; max-height: none !important; margin: 0 !important; } " + P + "[ph] .ppt { height: auto !important; min-height: 201px; }");
+        }
+        if (card) {
+            r.push(P + "[ph] .gp-empty { padding: 0 20px; }");
+        }
+        // "My Android apps", July 2013 to 2015: 320 x 155 cards, the picture on the left, a green tick for "installed"
+        r.push(P + " .gp-wide .gp-cards { grid-template-columns: repeat(auto-fill, 320px) !important; gap: 10px !important; } " + P + " .gp-wide .gp-card { position: relative; display: flex; width: 320px; height: 155px; box-sizing: border-box; } " +
+            P + " .gp-wide .gp-card .ci { flex: 0 0 155px; padding: 15px !important; box-sizing: border-box; } " + P + " .gp-wide .gp-card .cd { flex: 1; min-width: 0; height: auto; padding: 7px 10px 0; } " + P + " .gp-wide .gp-card .ct { font-size: 20px; line-height: 26px; font-weight: 300; } " +
+            P + " .gp-wide .gp-card .cr { position: absolute; left: 165px; right: 12px; bottom: 9px; } " + P + " .gp-wide .gp-card .cp { display: none; } " + P + " .gp-wide .gp-card::after { content: '\\2713'; position: absolute; right: 12px; bottom: 9px; width: 13px; height: 13px; border-radius: 50%; background: #b3c833; color: #fff; font: bold 10px/13px Arial, sans-serif; text-align: center; }",
+            "@media (max-width: 360px) { " + P + " .gp-wide .gp-cards { grid-template-columns: 100% !important; } " + P + " .gp-wide .gp-card { width: 100%; } }");
+        return r;
+    }    function ugfPlayEra() {
         const l = String(layout || "2015");
         if (l === "2022") {
             return null;
@@ -160700,7 +166305,19 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
     function ugfPlayWho() {
         const menu = document.querySelector('ul[aria-label="Account menu"]');
         const btn = document.querySelector('[aria-label="Open account menu"], [aria-label^="Google Account"]');
-        const txt = menu ? menu.textContent : "";
+        // (11.2) Google Play Books' own bar says it on the button
+        const said = !menu && btn ? String(btn.getAttribute("aria-label")).match(/^Google Account: ([^(]*)\(([^)\s]+@[^)\s]+)\)/) : null;
+        if (said) {
+            const nm = said[1].replace(/\s+/g, " ").trim();
+            const im = btn.querySelector("img");
+            return { name: nm, first: nm.split(" ")[0] || "", email: said[2], photo: im ? im.getAttribute("src") || "" : "" };
+        }
+        const bits = [];
+        const walk = menu ? document.createTreeWalker(menu, NodeFilter.SHOW_TEXT) : null;
+        while (walk && walk.nextNode()) {
+            bits.push(walk.currentNode.nodeValue);
+        }
+        const txt = bits.join("\n");
         const m = txt.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/);
         if (m) {
             const name = txt.split(m[0])[0].replace(/\s+/g, " ").trim();
@@ -160773,6 +166390,10 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
         const A = ugfPlayArt();
         const esc = ugfEsc;
         const icon = ugfPlayIcon;
+        // (11.2) the part of the store: apps, movies, books
+        const dept = route.dept || "apps";
+        const hrefs = {};
+        const priced = {};
         const market = era === "p12" && (String(layout || "") === "2011" || String(layout || "") === "2012");
         const material = era === "p17" || era === "p19";
         const phone = ugfMobileWanted();
@@ -160781,7 +166402,7 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
         console.log("[Gplex] Play: layout " + layout + " (" + era + ", " + route.page + ")" + (UGF_VERSION ? " - Gplex " + UGF_VERSION : ""));
         const style = document.createElement("style");
         style.id = "ugf-nt-styles";
-        style.textContent = ugfNtBaseCss("ugf-play").concat(ugfPlayCss(era), phone ? ugfPlayPhoneCss(era) : []).join("\n");
+        style.textContent = ugfNtBaseCss("ugf-play").concat(ugfPlayCss(era), phone ? ugfPlayPhoneCss(era) : [], route.dept ? ugfPlayCss2(era, dept) : []).join("\n");
         (document.head || document.documentElement).appendChild(style);
         if (era !== "p11" && era !== "p12") {
             const font = document.createElement("link");
@@ -160828,14 +166449,16 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
             return path + (path.indexOf("?") > -1 ? keep : "?" + keep.slice(1));
         };
         const appUrl = function(id) {
-            return "/store/apps/details?id=" + encodeURIComponent(id) + keep;
+            return hrefs[id] ? withKeep(hrefs[id]) : "/store/apps/details?id=" + encodeURIComponent(id) + keep;
         };
         const catUrl = function(id) {
             return withKeep("/store/apps/category/" + id);
         };
         // installing (and the wishlist) stay Google's: its page for the app, without Gplex
         const installUrl = function(id) {
-            return "https://play.google.com/store/apps/details?id=" + encodeURIComponent(id) + keep + "&gplex=false";
+            // (11.2) a movie or book with no price on its card goes to its page
+            return hrefs[id] ? priced[id] ? "https://play.google.com" + withKeep(hrefs[id]) + (/\?/.test(hrefs[id]) || keep ? "&" : "?") + "gplex=false" : withKeep(hrefs[id])
+                : "https://play.google.com/store/apps/details?id=" + encodeURIComponent(id) + keep + "&gplex=false";
         };
         const devUrl = function(href) {
             return href ? withKeep(href) : "";
@@ -160848,7 +166471,7 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
         };
         const appsHome = withKeep("/store/apps");
         const searchUrl = function(q) {
-            return "/store/search?q=" + encodeURIComponent(q) + "&c=apps" + keep;
+            return "/store/search?q=" + encodeURIComponent(q) + "&c=" + dept + keep;
         };
         const fmt = function(n) {
             return Number(n || 0).toLocaleString("en-US");
@@ -160877,11 +166500,50 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
             return '<span class="stars' + (cls ? " " + cls : "") + '"' + (r ? ' title="' + esc("Rated " + Number(r).toFixed(1) + " stars out of five stars") + '"' : "") + '>' +
                 '<span class="s0">' + five + '</span><span class="s1" style="width:' + w.toFixed(0) + '%">' + five + "</span></span>";
         };
-        const q0 = route.page === "search" ? route.q : "";
+        const q0 = route.page === "search" || route.kind === "find" ? route.q : "";
         const cats = ugfPlayCats(era);
         // ---- what's on this page
         let data = null;
+        let waited = 0;
+        const words2 = { lib: { apps: era === "p17" || era === "p19" ? "My apps" : "My Android apps", movies: "My movies & TV", books: "My books" }[dept], wish: "My wishlist", shop: { movies: "Movies & TV", books: "Books" }[dept] || "", find: { movies: "Movies & TV", books: "Books" }[dept] || "" };
+        const read2 = function() {
+            const books = route.kind === "lib" && dept === "books";
+            const d = route.page === "item" ? ugfPlayItem(route) : { secs: books ? [{ title: "", sub: "", more: "", apps: ugfPlayBooks() }].filter(function(s) {
+                return s.apps.length;
+            }) : ugfPlayOther(route) };
+            // (what Google draws a moment later is waited for; a library may well be empty)
+            if ((!d || route.page !== "item" && !d.secs.length) && waited < (route.kind === "lib" || route.kind === "wish" ? 6 : 24)) {
+                return "wait";
+            }
+            if (!d || route.page !== "item" && !d.secs.length && route.kind === "shop") {
+                return null;
+            }
+            d.secs.forEach(function(s) {
+                s.apps.forEach(function(x) {
+                    hrefs[x.id] = x.href;
+                    x.price = /\d/.test(x.cardPrice || "") ? x.cardPrice : "";
+                    priced[x.id] = !!x.price;
+                });
+            });
+            if (route.page !== "item") {
+                d.title = words2[route.kind];
+                if (route.kind !== "shop") {
+                    const all = [];
+                    d.secs.forEach(function(s) {
+                        all.push.apply(all, s.apps);
+                    });
+                    d.secs = all.length ? [{ title: d.title, sub: "", more: "", apps: all }] : [];
+                }
+            } else {
+                d.title = d.name;
+            }
+            d.genres = dept === "apps" ? [] : ugfPlayGenres(dept);
+            return d;
+        };
         const read = function() {
+            if (route.dept) {
+                return read2();
+            }
             if (route.page === "details") {
                 return ugfPlayDetails();
             }
@@ -161077,6 +166739,21 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
         const gpFrame = function(body) {
             const sub = function(on) {
                 const t = era === "p19" ? ["Home", "Top charts", "New releases"] : ["Home", "Top Charts", "New Releases"];
+                if (dept !== "apps") {
+                    const g = data && data.genres || [];
+                    const at = (window.location.pathname || "").replace(/\/+$/, "");
+                    const tabs = [["Home", "/store/" + dept]].concat(dept === "movies" ? [["Movies", "/store/movies/category/MOVIE"], ["TV", "/store/movies/category/TV"], ["Family", "/store/movies/category/FAMILY"]] : [["Audiobooks", "/store/books/category/audiobooks"]]);
+                    return '<div class="gp-sub">' + (g.length > 4 ? '<a href="#" class="cats">Categories ' + icon(p13late || era !== "p13" ? "chev" : "drop", 20) + '</a><span class="sep"></span>' : "") + tabs.map(function(t) {
+                        return '<a class="tab' + (at === t[1] ? " on" : "") + '" href="' + esc(withKeep(t[1])) + '">' + t[0] + "</a>";
+                    }).join("") + (route.kind === "lib" && dept === "books" ? '<a class="up" href="https://play.google.com/books?gplex=false">Upload files</a>' : "") +
+                        '<span class="gp-subr"><a class="sq" href="https://support.google.com/googleplay/" title="Help">' + icon("help", 18) + '</a><a class="sq" href="https://www.google.com/gplex" title="Settings">' + icon("settings", 18) + "</a></span>" +
+                        (g.length > 4 ? '<div class="gp-catmenu" hidden>' + [0, 1, 2].map(function(i) {
+                            const n = Math.ceil(g.length / 3);
+                            return '<div class="col">' + g.slice(i * n, i * n + n).map(function(x) {
+                                return '<a href="' + esc(withKeep(x[1])) + '">' + esc(x[0]) + "</a>";
+                            }).join("") + "</div>";
+                        }).join("") + "</div>" : "") + "</div>";
+                }
                 return '<div class="gp-sub"><a href="#" class="cats">' + (route.kind === "category" && data && data.title ? esc(data.title) : "Categories") + " " + icon(p13late || era !== "p13" ? "chev" : "drop", 20) + "</a>" +
                     '<span class="sep"></span>' + t.map(function(x, i) {
                         return '<a class="tab' + (i === on ? " on" : "") + '" href="' + esc(i === 0 ? homeUrl : tabUrl(i === 1 ? "top" : "new")) + '">' + x + "</a>";
@@ -161094,9 +166771,12 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
                     ["Parent Guide", "https://support.google.com/googleplay/answer/6209544"]]).map(function(x) {
                     return '<a href="' + esc(/^\//.test(x[1]) ? withKeep(x[1]) : x[1]) + '">' + esc(x[0]) + "</a>";
                 }).join("") + "</div>" : "";
-            const nav = '<div class="gp-nav"><a class="gp-navhead" href="' + esc(appsHome) + '">' + (era === "p19" ? icon("apps", 24) : icon("android", 26)) + "<span>Apps</span></a>" +
+            const mine = route.kind === "lib";
+            const nav = dept !== "apps" ? '<div class="gp-nav"><a class="gp-navhead" href="' + esc(shopUrl) + '">' + icon(dept, 24) + "<span>" + (dept === "movies" ? "Movies &amp; TV" : "Books") + '</span></a><div class="gp-navlist"><a' + (mine ? ' class="on"' : "") + ' href="' + esc(withKeep("/" + dept)) + '">' +
+                (dept === "movies" ? "My movies &amp; TV" : "My books") + "</a><a" + (mine ? "" : ' class="on"') + ' href="' + esc(shopUrl) + '">Shop</a></div>' + acct + "</div>"
+                : '<div class="gp-nav"><a class="gp-navhead" href="' + esc(appsHome) + '">' + (era === "p19" ? icon("apps", 24) : icon("android", 26)) + "<span>Apps</span></a>" +
                 // (9.1) My apps at the store's own address (/apps, 7 December 2014): /store/myapps is a 400 page today
-                '<div class="gp-navlist"><a href="' + esc(withKeep("/apps")) + '">My apps</a><a' + (route.games || route.tab === "ec" ? "" : ' class="on"') + ' href="' + esc(appsHome) + '">Shop</a></div>' +
+                '<div class="gp-navlist"><a' + (mine ? ' class="on"' : "") + ' href="' + esc(withKeep("/apps")) + '">My apps</a><a' + (route.games || route.tab === "ec" || mine || route.kind === "wish" ? "" : ' class="on"') + ' href="' + esc(appsHome) + '">Shop</a></div>' +
                 '<div class="gp-navsep"></div><div class="gp-navsub"><a' + (route.games ? ' class="on"' : "") + ' href="' + esc(withKeep("/store/games")) + '">Games</a>' +
                 (era === "p13" ? "" : '<a href="' + esc(catUrl("FAMILY")) + '">' + "Family" + "</a>") +
                 '<a' + (route.tab === "ec" && !route.games ? ' class="on"' : "") + ' href="' + esc(tabUrl("ec", true)) + '">Editors\' Choice</a></div>' + acct + "</div>";
@@ -161110,6 +166790,44 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
                 '<button type="submit" title="Search">' + icon("search", 22) + "</button></form>" + gpCorner() + "</div>" +
                 '<div class="gp-body">' + nav + '<div class="gp-main">' + sub(route.page !== "home" ? -1 : route.tab === "top" ? 1 : route.tab === "new" ? 2 : route.tab ? -1 : 0) +
                 '<div class="gp-content">' + body + "</div></div></div>" + gpFoot();
+        };
+        // (11.2) the library, the shops and one item, in the store's three builds
+        const shopUrl = dept === "apps" ? withKeep("/store/apps") : withKeep("/store/" + dept);
+        const none2 = function() {
+            const what = { apps: ["You haven't installed any apps yet.", "Shop Android apps"], movies: ["You don't have any movies or TV shows yet.", "Shop movies &amp; TV"], books: ["You don't have any books yet.", "Shop books"] }[dept];
+            return '<div class="gp-empty">' + (route.kind === "wish" ? "Your wishlist is empty." : route.kind === "find" ? "Nothing matched your search." : what[0]) + (route.kind === "find" ? "" : '<br><a href="' + esc(shopUrl) + '">' + what[1] + "</a>") + "</div>";
+        };
+        const itemHtml = function(d, grid) {
+            const out = "https://play.google.com" + window.location.pathname + "?id=" + encodeURIComponent(route.id) + keep + "&gplex=false";
+            return '<div class="pi"><div class="cv">' + (d.icon ? '<img src="' + esc(d.icon) + '" alt="">' : "") + '</div><div class="bd"><h1>' + esc(d.name) + "</h1>" + d.lines.map(function(l) {
+                return '<div class="ln">' + esc(l) + "</div>";
+            }).join("") + (d.rating ? era === "p12" ? '<span class="rt">' + ppStars(d.rating) + "</span>" : stars(d.rating) : "") + (d.buy.length ? '<div class="by">' + d.buy.map(function(b) {
+                return '<a href="' + esc(out) + '">' + esc(b) + "</a>";
+            }).join("") + "</div>" : "") + '<div class="ds">' + esc(d.desc) + "</div>" + (d.facts.length ? "<dl>" + d.facts.map(function(f) {
+                return "<div><dt>" + f[0] + "</dt><dd>" + esc(f[1]) + "</dd></div>";
+            }).join("") + "</dl>" : "") + "</div></div>" + d.secs.map(grid).join("");
+        };
+        const body2 = function(d) {
+            const pp = era === "p12";
+            const grid = function(s) {
+                return era === "p11" ? '<div class="am-sec">' + (s.title ? "<h2>" + esc(s.title.toUpperCase()) + "</h2>" : "") + '<div class="am-grid">' + s.apps.map(amTile).join("") + "</div>" + (s.more ? '<div class="am-more"><a href="' + esc(withKeep(s.more)) + '">See more <i>&rsaquo;</i></a></div>' : "") + "</div>"
+                    : pp ? '<div class="ppsec">' + (s.title ? "<h2>" + esc(s.title) + "</h2>" : "") + ppGrid(s.apps) + (s.more ? '<div class="more"><a href="' + esc(withKeep(s.more)) + '">See more' + ppArrow + "</a></div>" : "") + "</div>"
+                        : gpCluster(s, 0).replace('class="gp-cluster', 'class="' + (route.kind === "lib" && dept === "apps" && (era === "p13" || era === "p15") ? "gp-wide " : "") + "gp-cluster");
+            };
+            if (route.page === "item") {
+                return era === "p11" ? '<div style="padding:0 20px 30px">' + itemHtml(d, grid) + "</div>" : itemHtml(d, grid);
+            }
+            const rest = d.secs.length ? d.secs.map(grid).join("") : "";
+            const empty = rest ? "" : none2();
+            if (era === "p11") {
+                return '<div class="am-rule"></div><div style="padding:12px 20px 30px">' + (rest ? "" : '<div class="am-ptitle">' + esc(d.title.toUpperCase()) + "</div>") + rest + empty + "</div>";
+            }
+            if (pp) {
+                return ppBanner(d.title, dept === "apps") + "<div>" + (d.genres.length && route.kind === "shop" ? '<div class="ppcols"><div class="l">' + ppTabs("", [["Categories", "", "", true]]) + '<div class="pane"><div class="ppcat">' + d.genres.slice(0, 40).map(function(g) {
+                    return '<a href="' + esc(withKeep(g[1])) + '">' + esc(g[0]) + ppArrow + "</a>";
+                }).join("") + '</div></div></div><div class="r">' + rest + "</div></div>" : rest) + (empty ? '<div class="ppempty">' + empty + "</div>" : "") + "</div>";
+            }
+            return (rest ? "" : '<div class="gp-cluster show"><div class="gp-ch"><h2>' + esc(d.title) + "</h2></div></div>") + rest + empty;
         };
         const gpHome = function(d) {
             const lead = route.kind === "dev" ? '<div class="gp-ptitle">' + esc(d.title) + "</div>" : "";
@@ -161309,9 +167027,9 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
                     return '<a href="' + esc(x[1]) + '">' + x[0] + "</a>";
                 }).join("") + "</span>" : "") + "</span>";
             };
-            return '<div class="mkhead"><a class="logo" href="' + esc(appsHome) + '"><img src="' + A.amLogo + '" width="272" height="42" alt="Android Market"></a><span class="sp"></span>' + tab(["Apps", appsHome], true,
-                [["Games", withKeep("/store/games")], ["Applications", catUrl("APPLICATION")], ["Editors' Choice", tabUrl("ec", true)], ["Top Charts", tabUrl("top", true)]]) + tab(["Movies", withKeep("/store/movies")]) + tab(["Books", withKeep("/store/books")]) +
-                tab(["My Library", withKeep("/apps")]) + '<form class="ugf-play-search"><input type="text" name="q" value="' + esc(q0) + '" placeholder="Search" autocomplete="off"><button type="submit" title="Search">' + icon("search", 17) + "</button></form></div>" +
+            return '<div class="mkhead"><a class="logo" href="' + esc(appsHome) + '"><img src="' + A.amLogo + '" width="272" height="42" alt="Android Market"></a><span class="sp"></span>' + tab(["Apps", appsHome], dept === "apps" && !route.kind || !route.dept,
+                [["Games", withKeep("/store/games")], ["Applications", catUrl("APPLICATION")], ["Editors' Choice", tabUrl("ec", true)], ["Top Charts", tabUrl("top", true)]]) + tab(["Movies", withKeep("/store/movies")], dept === "movies" && route.kind !== "lib") + tab(["Books", withKeep("/store/books")], dept === "books" && route.kind !== "lib") +
+                tab(["My Library", withKeep("/apps")], route.kind === "lib") + '<form class="ugf-play-search"><input type="text" name="q" value="' + esc(q0) + '" placeholder="Search" autocomplete="off"><button type="submit" title="Search">' + icon("search", 17) + "</button></form></div>" +
                 (route.page === "details" && data ? '<div class="mkcrumb"><a href="' + esc(appsHome) + '">Apps</a> &rsaquo; ' + (data.catId ? '<a href="' + esc(catUrl(data.catId)) + '">' + esc(oldCat(data.catId, data.category)) + "</a> &rsaquo; " : "") + esc(data.name) + "</div>" : "");
         };
         const ppFrame = function(body) {
@@ -161641,7 +167359,11 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
         }
         const draw = function() {
             let body;
-            if (era === "p12") {
+            if (route.dept) {
+                body = body2(data).replace(/>INSTALL</g, ">VIEW<").replace(/>Install</g, ">View<");
+                shell.setAttribute("dept", dept);
+                shell.innerHTML = trusted_policy.createHTML((era === "p12" ? ppFrame(body) : era === "p11" ? amFrame(body) : phone ? phFrame(body, data) : gpFrame(body)) + (phone && (era === "p11" || era === "p12") ? phFoot : ""));
+            } else if (era === "p12") {
                 body = route.page === "details" ? ppDetails(data) : route.page === "search" ? ppSearch(data) : ppHome(data);
                 shell.innerHTML = trusted_policy.createHTML(ppFrame(body) + (phone ? phFoot : ""));
                 ppBan();
@@ -161660,6 +167382,7 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
             }
             const title = route.page === "details" ? data.name + (era === "p11" || market ? " - Android Market" : " - Android Apps on Google Play")
                 : route.page === "search" ? route.q + (era === "p11" || market ? " - Android Market" : " - Android Apps on Google Play")
+                : route.dept ? (route.kind === "find" ? route.q : data.title) + " - " + (era === "p11" || market ? "Android Market" : dept === "movies" && route.page === "item" ? "Movies & TV on Google Play" : dept === "books" && route.page === "item" ? "Books on Google Play" : "Google Play")
                 : (data.title ? data.title + " - " : "") + (era === "p11" || market ? "Android Market" : "Android Apps on Google Play");
             ugfPlayKeepTitle(title);
         };
@@ -161812,6 +167535,12 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
             try {
                 ugfGmailIdentity.c = ugfPlayWho();
                 data = read();
+                if (data === "wait") {
+                    data = null;
+                    waited++;
+                    setTimeout(go, 250);
+                    return;
+                }
                 if (!data) {
                     giveUp("nothing to read on " + route.page);
                     return;
