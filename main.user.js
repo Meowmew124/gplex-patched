@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Gplex Extended - Fixed and extended version of the legendary Gplex Old Google script
 // @namespace    http://tampermonkey.net/
-// @version      11.2.331
+// @version      11.2.1.335
 // @description  1997-2024 Old Google Frontend, now with Gmail, Google Maps, Google Calendar, Google News, Google Translate, Google Docs, Google Sheets, Google Slides, Google Forms, Google Drive, Google Photos, Google Keep, Google Play and Google Finance, plus YouTube (Gplex Extended for YouTube, drawn by Gplex itself from YouTube's own data)
 // @author       Ziptino9098, lightbeam24
 // @match        *://www.google.com/search*
@@ -3707,6 +3707,48 @@ function ugfPlusProfileHtml() {
 // near-black, black text becomes light, Google blue stays blue. Photos, videos, maps and logos are turned back
 // again so they look as they should, and things that are already dark (the black gbar, a dark photo panel)
 // keep their own colours. YouTube is left to StarTube's own Dark theme. Setting: UGF_DARK = off | on | system.
+// (11.2.1) The language of Gplex's own text: the one chosen (Gplex's settings, or the Languages page of Search settings; one setting,
+// UGF_PREF_HL), else the first of the browser's languages Gplex is translated into, else English.
+const UGF_LANG_NAMES = [["en", "English"], ["de", "Deutsch"], ["es", "Espa\u00f1ol"], ["fr", "Fran\u00e7ais"], ["it", "Italiano"], ["nl", "Nederlands"], ["pl", "Polski"], ["pt-BR", "Portugu\u00eas"],
+    ["tr", "T\u00fcrk\u00e7e"], ["ru", "\u0420\u0443\u0441\u0441\u043a\u0438\u0439"], ["ja", "\u65e5\u672c\u8a9e"], ["ko", "\ud55c\uad6d\uc5b4"], ["zh-CN", "\u4e2d\u6587\uff08\u7b80\u4f53\uff09"], ["zh-TW", "\u4e2d\u6587\uff08\u7e41\u9ad4\uff09"]];
+function ugfLangSet() {
+    let v = "";
+    try {
+        v = typeof GM_getValue === "function" ? GM_getValue("UGF_PREF_HL", "") : "";
+    } catch (e) {}
+    try {
+        v = v || (window.location.host === "www.google.com" ? localStorage.getItem("UGF_PREF_HL") : "");
+    } catch (e) {}
+    return String(v || "").replace(/[^A-Za-z0-9-]/g, "");
+}
+// "fr-CA" -> "fr", "zh-HK" -> "zh-TW"; "" when Gplex has no text in it
+function ugfLangKnown(code) {
+    const l = String(code || "").toLowerCase();
+    if (/^zh\b/.test(l)) {
+        return /-(tw|hk|mo)\b|hant/.test(l) ? "zh-TW" : "zh-CN";
+    }
+    const base = l.split("-")[0];
+    return UGF_LANG_NAMES.some(function(x) {
+        return x[0].split("-")[0] === base;
+    }) ? base : "";
+}
+function ugfLangNow() {
+    let list = [];
+    try {
+        list = navigator.languages && navigator.languages.length ? Array.from(navigator.languages) : [navigator.language || "en"];
+    } catch (e) {}
+    return [ugfLangSet()].concat(list).map(ugfLangKnown).filter(Boolean)[0] || "en";
+}
+// the code as the lists have it: Portuguese stands there as pt-BR
+function ugfLangCode(l) {
+    return l === "pt" ? "pt-BR" : l;
+}
+function ugfLangLabel() {
+    const l = ugfLangKnown(ugfLangSet());
+    return l ? UGF_LANG_NAMES.filter(function(x) {
+        return x[0] === ugfLangCode(l);
+    })[0][1] : "Automatic (my browser's language)";
+}
 let ugfDarkSet = function() {};
 function ugfDarkMode() {
     try {
@@ -71449,7 +71491,9 @@ function ugfIsErrorPage() {
             const tts = PREF("UGF_PREF_TTS") || "1";
             const shown = [].concat.apply([], HL_COLS.concat(HL_MORE));
             // English is ticked while the setting is Google's default; left alone, the default is what is saved
-            const hl0 = shown.indexOf(cur.hl) > -1 ? cur.hl : cur.hl ? "" : "en";
+            // (11.2.1) in another language that one is ticked: with English ticked, choosing English looked like no change and was not saved
+            const hlNow = ugfLangCode(ugfLangNow());
+            const hl0 = shown.indexOf(cur.hl) > -1 ? cur.hl : cur.hl ? "" : shown.indexOf(hlNow) > -1 ? hlNow : "";
             // (9.1) so is English for the search languages (4 Oct and 14 Nov 2014: "English", lang_en ticked)
             const lr0 = lrSet.length ? "" : "lang_en";
             const lrShown = lrSet.length ? lrSet : [lr0];
@@ -77741,6 +77785,17 @@ if (!/(^|\.)youtube\.com$/i.test(window.location.hostname || "")) {
             }
         });
     })({"ja":["Gplex+ は初めてですか？","公開招待リンクから参加する"],"es":["¿Nuevo en Gplex+?","Únete con el enlace de invitación público"],"fr":["Nouveau sur Gplex+ ?","Rejoindre avec le lien d'invitation public"],"de":["Neu bei Gplex+?","Mit dem öffentlichen Einladungslink beitreten"],"it":["Nuovo su Gplex+?","Iscriviti con il link di invito pubblico"],"pt":["Novo no Gplex+?","Entre com o link de convite público"],"ru":["Впервые в Gplex+?","Присоединиться по общей ссылке-приглашению"],"zh-CN":["初次使用 Gplex+？","通过公开邀请链接加入"],"zh-TW":["第一次使用 Gplex+？","透過公開邀請連結加入"],"ko":["Gplex+가 처음이신가요?","공개 초대 링크로 가입하기"],"nl":["Nieuw bij Gplex+?","Doe mee via de openbare uitnodigingslink"],"pl":["Nowy w Gplex+?","Dołącz przez publiczny link z zaproszeniem"],"tr":["Gplex+'da yeni misiniz?","Herkese açık davet bağlantısıyla katılın"]});
+    // (11.2.1) the language setting's text
+    (function(T) {
+        const EN = ["Language","Automatic (my browser's language)","The language of the pages Gplex draws, and of Google's search results. Pages that Google fills in itself, such as Gmail and Drive, also follow the language of your Google Account."];
+        Object.keys(T).forEach(function(l) {
+            if (UGF_I18N[l]) {
+                EN.forEach(function(en, i) {
+                    UGF_I18N[l].s[en] = T[l][i];
+                });
+            }
+        });
+    })({"ja":["言語","自動（ブラウザの言語）","Gplex が表示するページと Google の検索結果の言語です。Gmail やドライブなど、Google が内容を表示するページは、Google アカウントの言語にも従います。"],"es":["Idioma","Automático (el idioma de mi navegador)","El idioma de las páginas que dibuja Gplex y de los resultados de búsqueda de Google. Las páginas que rellena Google, como Gmail y Drive, siguen también el idioma de tu cuenta de Google."],"fr":["Langue","Automatique (langue de mon navigateur)","La langue des pages affichées par Gplex et des résultats de recherche Google. Les pages remplies par Google, comme Gmail et Drive, suivent aussi la langue de votre compte Google."],"de":["Sprache","Automatisch (Sprache meines Browsers)","Die Sprache der Seiten, die Gplex anzeigt, und der Google-Suchergebnisse. Seiten, die Google selbst füllt, etwa Gmail und Drive, richten sich auch nach der Sprache deines Google-Kontos."],"it":["Lingua","Automatica (lingua del mio browser)","La lingua delle pagine mostrate da Gplex e dei risultati di ricerca di Google. Le pagine riempite da Google, come Gmail e Drive, seguono anche la lingua del tuo account Google."],"pt":["Idioma","Automático (idioma do meu navegador)","O idioma das páginas que o Gplex mostra e dos resultados da pesquisa do Google. As páginas preenchidas pelo Google, como o Gmail e o Drive, também seguem o idioma da sua Conta do Google."],"ru":["Язык","Автоматически (язык браузера)","Язык страниц, которые рисует Gplex, и результатов поиска Google. Страницы, которые заполняет сам Google, например Gmail и Диск, также зависят от языка вашего аккаунта Google."],"zh-CN":["语言","自动（浏览器的语言）","Gplex 所显示页面以及 Google 搜索结果的语言。由 Google 填充内容的页面（如 Gmail 和云端硬盘）还会遵循您 Google 帐号的语言。"],"zh-TW":["語言","自動（瀏覽器的語言）","Gplex 所顯示頁面以及 Google 搜尋結果的語言。由 Google 填入內容的頁面（例如 Gmail 和雲端硬碟）也會依照您 Google 帳戶的語言。"],"ko":["언어","자동(내 브라우저 언어)","Gplex가 표시하는 페이지와 Google 검색결과의 언어입니다. Gmail, 드라이브처럼 Google이 내용을 채우는 페이지는 Google 계정의 언어도 따릅니다."],"nl":["Taal","Automatisch (taal van mijn browser)","De taal van de pagina's die Gplex toont en van de zoekresultaten van Google. Pagina's die Google zelf vult, zoals Gmail en Drive, volgen ook de taal van je Google-account."],"pl":["Język","Automatycznie (język przeglądarki)","Język stron rysowanych przez Gplex i wyników wyszukiwania Google. Strony, które wypełnia Google, takie jak Gmail i Dysk, zależą też od języka konta Google."],"tr":["Dil","Otomatik (tarayıcımın dili)","Gplex'in gösterdiği sayfaların ve Google arama sonuçlarının dili. Gmail ve Drive gibi içeriğini Google'ın doldurduğu sayfalar, Google Hesabınızın diline de uyar."]});
     // (7.2.15) the dark mode settings text
     (function(T) {
         const EN = ["Dark mode","Off","On","Same as my device","Turns the pages dark, for night. Old Google never had a dark mode, so Gplex shows its pages in negative with their colours kept; photos, videos, maps and logos look as they should. YouTube has its own Dark theme in the Gplex Extended for YouTube settings below."];
@@ -77761,33 +77816,12 @@ if (!/(^|\.)youtube\.com$/i.test(window.location.hostname || "")) {
     // line; _empty: its empty-mailbox text (regular expressions).
     const UGF_GMAIL_WORDS = {"de":{"Archive":["Archivieren"],"Report spam":["Spam melden","Als Spam melden"],"Spam":["Spam"],"Delete":["Löschen"],"Delete forever":["Endgültig löschen"],"Move to Trash":["In den Papierkorb verschieben"],"Trash":["Papierkorb"],"Move to":["Verschieben nach","Verschieben in"],"Move to Inbox":["In den Posteingang verschieben","In Posteingang verschieben"],"Inbox":["Posteingang"],"Mark as important":["Als wichtig markieren"],"Important":["Wichtig"],"Mark as unread":["Als ungelesen markieren"],"Snooze":["Zurückstellen"],"Labels":["Labels","Label hinzufügen"],"More":["Mehr","Weitere Optionen","Weitere Aktionen"],"Not spam":["Kein Spam"],"In new window":["In neuem Fenster öffnen","In neuem Fenster"],"Newer":["Neuer","Neuere"],"Older":["Älter","Ältere"],"Send":["Senden"],"OK":["OK"],"_sent":["Nachricht gesendet","Wird gesendet","Gesendet"],"_draft":["Entwurf"],"_used":["belegt","genutzt","verwendet","Speicher"],"_empty":["keine (neuen )?(nachrichten|e-mails|konversationen)","ist leer"]},"es":{"Archive":["Archivar"],"Report spam":["Marcar como spam","Denunciar spam","Notificar spam"],"Spam":["Spam"],"Delete":["Eliminar"],"Delete forever":["Eliminar definitivamente","Eliminar para siempre"],"Move to Trash":["Mover a la papelera"],"Trash":["Papelera"],"Move to":["Mover a"],"Move to Inbox":["Mover a Recibidos","Mover a la bandeja de entrada"],"Inbox":["Recibidos","Bandeja de entrada"],"Mark as important":["Marcar como importante"],"Important":["Importantes","Importante"],"Mark as unread":["Marcar como no leído","Marcar como no leídos"],"Snooze":["Posponer"],"Labels":["Etiquetas","Etiquetar como"],"More":["Más","Más opciones"],"Not spam":["No es spam"],"In new window":["En una ventana nueva","Abrir en una ventana nueva"],"Newer":["Más recientes","Más reciente"],"Older":["Más antiguos","Más antiguo"],"Send":["Enviar"],"OK":["Aceptar","OK"],"_sent":["Mensaje enviado","Enviando","Enviado"],"_draft":["Borrador"],"_used":["usado","utilizado","en uso","almacenamiento"],"_empty":["no hay (ningún )?(mensaje|conversaci)","no tienes","está vací"]},"fr":{"Archive":["Archiver"],"Report spam":["Signaler comme spam","Signaler un spam"],"Spam":["Spam"],"Delete":["Supprimer"],"Delete forever":["Supprimer définitivement"],"Move to Trash":["Placer dans la corbeille"],"Trash":["Corbeille"],"Move to":["Déplacer vers"],"Move to Inbox":["Déplacer vers la boîte de réception"],"Inbox":["Boîte de réception"],"Mark as important":["Marquer comme important"],"Important":["Important","Importants"],"Mark as unread":["Marquer comme non lu","Marquer comme non lus"],"Snooze":["Mettre en attente","Répéter"],"Labels":["Libellés","Ajouter un libellé"],"More":["Plus","Plus d'options"],"Not spam":["Non-spam","Pas un spam"],"In new window":["Dans une nouvelle fenêtre","Ouvrir dans une nouvelle fenêtre"],"Newer":["Plus récents","Plus récent"],"Older":["Plus anciens","Plus ancien"],"Send":["Envoyer"],"OK":["OK"],"_sent":["Message envoyé","Envoi en cours","Envoyé"],"_draft":["Brouillon"],"_used":["utilisé","stockage"],"_empty":["aucun(e)? (message|conversation|e-mail)","est vide"]},"it":{"Archive":["Archivia"],"Report spam":["Segnala come spam","Segnala spam"],"Spam":["Spam"],"Delete":["Elimina"],"Delete forever":["Elimina definitivamente"],"Move to Trash":["Sposta nel cestino"],"Trash":["Cestino"],"Move to":["Sposta in"],"Move to Inbox":["Sposta in Posta in arrivo"],"Inbox":["Posta in arrivo"],"Mark as important":["Contrassegna come importante","Segna come importante"],"Important":["Importanti","Importante"],"Mark as unread":["Segna come da leggere","Segna come non letto"],"Snooze":["Posticipa"],"Labels":["Etichette","Etichetta"],"More":["Altro","Altre opzioni"],"Not spam":["Non è spam"],"In new window":["In una nuova finestra","Apri in una nuova finestra"],"Newer":["Più recenti","Più recente"],"Older":["Meno recenti","Meno recente"],"Send":["Invia"],"OK":["OK"],"_sent":["Messaggio inviato","Invio in corso","Inviato"],"_draft":["Bozza"],"_used":["utilizzat","in uso","spazio"],"_empty":["nessun (messaggio|conversazion|nuovo)","è vuot"]},"ja":{"Archive":["アーカイブ"],"Report spam":["迷惑メールを報告","迷惑メールとして報告"],"Spam":["迷惑メール"],"Delete":["削除"],"Delete forever":["完全に削除"],"Move to Trash":["ゴミ箱に移動"],"Trash":["ゴミ箱"],"Move to":["移動","移動先"],"Move to Inbox":["受信トレイに移動"],"Inbox":["受信トレイ"],"Mark as important":["重要マークを付ける","重要としてマーク"],"Important":["重要"],"Mark as unread":["未読にする"],"Snooze":["スヌーズ"],"Labels":["ラベル","ラベルを付ける"],"More":["その他","その他の操作","その他のオプション"],"Not spam":["迷惑メールではない"],"In new window":["新しいウィンドウで開く","新しいウィンドウ"],"Newer":["新しい","新しいメール"],"Older":["古い","古いメール"],"Send":["送信"],"OK":["OK","はい"],"_sent":["メッセージを送信しました","送信しました","送信しています","送信中"],"_draft":["下書き"],"_used":["使用"],"_empty":["ありません","空です"]},"ko":{"Archive":["보관처리","보관"],"Report spam":["스팸신고","스팸 신고"],"Spam":["스팸함","스팸"],"Delete":["삭제"],"Delete forever":["영구삭제","영구 삭제"],"Move to Trash":["휴지통으로 이동"],"Trash":["휴지통"],"Move to":["이동","다음으로 이동"],"Move to Inbox":["받은편지함으로 이동"],"Inbox":["받은편지함"],"Mark as important":["중요 표시","중요로 표시","중요 메일로 표시"],"Important":["중요","중요편지함"],"Mark as unread":["읽지 않음으로 표시"],"Snooze":["다시 알림"],"Labels":["라벨","라벨 지정"],"More":["더보기","옵션 더보기"],"Not spam":["스팸 아님"],"In new window":["새 창에서 열기","새 창"],"Newer":["최신","최근"],"Older":["이전","오래된 항목"],"Send":["보내기"],"OK":["확인"],"_sent":["메일을 보냈습니다","보냈습니다","보내는 중"],"_draft":["임시보관","임시 저장"],"_used":["사용"],"_empty":["없습니다","비어 있습니다"]},"nl":{"Archive":["Archiveren"],"Report spam":["Spam melden","Rapporteren als spam"],"Spam":["Spam"],"Delete":["Verwijderen"],"Delete forever":["Definitief verwijderen"],"Move to Trash":["Naar prullenbak verplaatsen"],"Trash":["Prullenbak"],"Move to":["Verplaatsen naar"],"Move to Inbox":["Naar inbox verplaatsen","Verplaatsen naar inbox"],"Inbox":["Inbox","Postvak IN"],"Mark as important":["Markeren als belangrijk"],"Important":["Belangrijk"],"Mark as unread":["Markeren als ongelezen"],"Snooze":["Snoozen","Sluimeren"],"Labels":["Labels","Labelen als"],"More":["Meer","Meer opties"],"Not spam":["Geen spam"],"In new window":["In nieuw venster","Openen in nieuw venster"],"Newer":["Nieuwer","Nieuwere"],"Older":["Ouder","Oudere"],"Send":["Verzenden","Versturen"],"OK":["OK"],"_sent":["Bericht verzonden","Bericht verstuurd","Verzonden"],"_draft":["Concept"],"_used":["gebruikt","opslag"],"_empty":["geen (nieuwe )?(berichten|gesprekken|e-mails)","is leeg"]},"pl":{"Archive":["Archiwizuj"],"Report spam":["Zgłoś spam"],"Spam":["Spam"],"Delete":["Usuń"],"Delete forever":["Usuń na zawsze","Usuń trwale"],"Move to Trash":["Przenieś do kosza"],"Trash":["Kosz"],"Move to":["Przenieś do"],"Move to Inbox":["Przenieś do Odebranych","Przenieś do skrzynki odbiorczej"],"Inbox":["Odebrane"],"Mark as important":["Oznacz jako ważne"],"Important":["Ważne"],"Mark as unread":["Oznacz jako nieprzeczytane"],"Snooze":["Odłóż"],"Labels":["Etykiety","Oznacz etykietą"],"More":["Więcej","Więcej opcji"],"Not spam":["To nie jest spam","Nie spam"],"In new window":["W nowym oknie","Otwórz w nowym oknie"],"Newer":["Nowsze"],"Older":["Starsze"],"Send":["Wyślij"],"OK":["OK"],"_sent":["Wiadomość wysłana","Wysłano","Wysyłanie","Wysyłam"],"_draft":["robocz"],"_used":["wykorzyst","używ","miejsc"],"_empty":["brak (nowych )?(wiadomości|wątków|e-maili)","nie ma (żadnych )?(wiadomości|wątków)","jest pust"]},"pt":{"Archive":["Arquivar"],"Report spam":["Denunciar spam","Marcar como spam"],"Spam":["Spam"],"Delete":["Excluir","Eliminar"],"Delete forever":["Excluir definitivamente","Excluir permanentemente","Eliminar definitivamente"],"Move to Trash":["Mover para a lixeira","Mover para o lixo"],"Trash":["Lixeira","Lixo"],"Move to":["Mover para"],"Move to Inbox":["Mover para a Caixa de entrada","Mover para a caixa de entrada"],"Inbox":["Caixa de entrada"],"Mark as important":["Marcar como importante"],"Important":["Importante","Importantes"],"Mark as unread":["Marcar como não lida","Marcar como não lidas","Marcar como não lido"],"Snooze":["Adiar","Suspender"],"Labels":["Marcadores","Etiquetas"],"More":["Mais","Mais opções"],"Not spam":["Não é spam"],"In new window":["Em nova janela","Abrir em uma nova janela"],"Newer":["Mais recentes","Mais recente"],"Older":["Mais antigas","Mais antigos","Mais antiga"],"Send":["Enviar"],"OK":["OK"],"_sent":["Mensagem enviada","Enviando","Enviada"],"_draft":["Rascunho"],"_used":["usado","em uso","utilizado","armazenamento"],"_empty":["nenhum(a)? (mensagem|conversa|e-mail)","não há (nenhuma )?(mensage|conversa)","está vazi"]},"ru":{"Archive":["Архивировать","В архив"],"Report spam":["В спам","Сообщить о спаме","Пометить как спам"],"Spam":["Спам"],"Delete":["Удалить"],"Delete forever":["Удалить навсегда","Удалить окончательно"],"Move to Trash":["Переместить в корзину"],"Trash":["Корзина"],"Move to":["Переместить в"],"Move to Inbox":["Переместить во входящие","Во входящие","Переместить во «Входящие»"],"Inbox":["Входящие"],"Mark as important":["Пометить как важное","Отметить как важное"],"Important":["Важные"],"Mark as unread":["Отметить как непрочитанное","Пометить как непрочитанное"],"Snooze":["Отложить"],"Labels":["Ярлыки","Добавить ярлык"],"More":["Ещё","Еще","Другие действия","Дополнительные параметры"],"Not spam":["Не спам"],"In new window":["В новом окне","Открыть в новом окне"],"Newer":["Новые","Более новые","Новее"],"Older":["Старые","Более старые","Старее"],"Send":["Отправить"],"OK":["ОК","OK"],"_sent":["Письмо отправлено","Сообщение отправлено","Отправка","Отправлено"],"_draft":["Черновик"],"_used":["использовано","используется","хранилищ"],"_empty":["нет (новых )?(писем|цепочек|сообщений)","пуст"]},"tr":{"Archive":["Arşivle"],"Report spam":["Spam bildir","Spam olarak bildir"],"Spam":["Spam"],"Delete":["Sil"],"Delete forever":["Kalıcı olarak sil","Sonsuza kadar sil"],"Move to Trash":["Çöp kutusuna taşı"],"Trash":["Çöp Kutusu"],"Move to":["Şuraya taşı","Taşı"],"Move to Inbox":["Gelen Kutusu'na taşı","Gelen kutusuna taşı"],"Inbox":["Gelen Kutusu"],"Mark as important":["Önemli olarak işaretle"],"Important":["Önemli"],"Mark as unread":["Okunmadı olarak işaretle","Okunmamış olarak işaretle"],"Snooze":["Ertele"],"Labels":["Etiketler","Etiketle"],"More":["Diğer","Diğer seçenekler","Daha fazla"],"Not spam":["Spam değil"],"In new window":["Yeni pencerede","Yeni pencerede aç"],"Newer":["Daha yeni"],"Older":["Daha eski"],"Send":["Gönder"],"OK":["Tamam"],"_sent":["İleti gönderildi","Gönderiliyor","Gönderildi"],"_draft":["Taslak"],"_used":["kullan","depolama"],"_empty":["(ileti|görüşme|e-posta)\\S* yok","boş"]},"zh-CN":{"Archive":["归档"],"Report spam":["举报垃圾邮件"],"Spam":["垃圾邮件"],"Delete":["删除"],"Delete forever":["永久删除"],"Move to Trash":["移至已删除邮件"],"Trash":["已删除邮件"],"Move to":["移至"],"Move to Inbox":["移至收件箱"],"Inbox":["收件箱"],"Mark as important":["标记为重要"],"Important":["重要邮件","重要"],"Mark as unread":["标记为未读"],"Snooze":["延后"],"Labels":["标签"],"More":["更多","更多选项"],"Not spam":["不是垃圾邮件"],"In new window":["在新窗口中打开"],"Newer":["较新"],"Older":["较早","较旧"],"Send":["发送"],"OK":["确定"],"_sent":["邮件已发送","已发送","正在发送"],"_draft":["草稿"],"_used":["已使用","使用"],"_empty":["没有(任何)?(邮件|会话)","为空"]},"zh-TW":{"Archive":["封存"],"Report spam":["回報垃圾郵件"],"Spam":["垃圾郵件"],"Delete":["刪除"],"Delete forever":["永久刪除"],"Move to Trash":["移至垃圾桶"],"Trash":["垃圾桶"],"Move to":["移至"],"Move to Inbox":["移至收件匣"],"Inbox":["收件匣"],"Mark as important":["標示為重要郵件","標示為重要"],"Important":["重要郵件","重要"],"Mark as unread":["標示為未讀取","標示為未讀"],"Snooze":["延後"],"Labels":["標籤"],"More":["更多","更多選項"],"Not spam":["不是垃圾郵件"],"In new window":["在新視窗中開啟"],"Newer":["較新"],"Older":["較舊"],"Send":["傳送"],"OK":["確定"],"_sent":["郵件已寄出","已寄出","傳送中"],"_draft":["草稿"],"_used":["已使用","使用"],"_empty":["沒有(任何)?(郵件|會話)","是空的"]}};
     const UGF_LANG = (function() {
-        let list = [];
-        try {
-            list = (navigator.languages && navigator.languages.length) ? Array.from(navigator.languages) : [navigator.language || "en"];
-        } catch (e) {
-            list = ["en"];
-        }
-        for (let i = 0; i < list.length; i++) {
-            const l = String(list[i] || "").toLowerCase();
-            if (!l) {
-                continue;
-            }
-            if (l.indexOf("en") === 0) {
-                return "en";
-            }
-            if (l.indexOf("zh") === 0) {
-                return /-(tw|hk|mo)\b|hant/.test(l) ? "zh-TW" : "zh-CN";
-            }
-            const base = l.split("-")[0];
-            if (UGF_I18N[base]) {
-                return base;
-            }
-        }
-        return "en";
+        const l = ugfLangNow();
+        return UGF_I18N[l] ? l : "en";
     })();
     const UGF_LANG_HL = (function() {
         try {
-            return (navigator.language || "en").replace(/[^A-Za-z-]/g, "") || "en";
+            return ugfLangSet() || (navigator.language || "en").replace(/[^A-Za-z-]/g, "") || "en";
         } catch (e) {
             return "en";
         }
@@ -88307,6 +88341,8 @@ html:not([forceload-dd-open]) #ugf-forceload-dd,
 html:not([forceload-dd-open]) #ugf-forceload-fence,
 html:not([settings-display-dd-open]) #ugf-settings-display-dd,
 html:not([settings-display-dd-open]) #ugf-settings-display-fence,
+html:not([lang-dd-open]) #ugf-lang-dd,
+html:not([lang-dd-open]) #ugf-lang-fence,
 html:not([dark-dd-open]) #ugf-dark-dd,
 html:not([dark-dd-open]) #ugf-dark-fence,
 html:not([mobile-dd-open]) #ugf-mobile-dd,
@@ -94810,6 +94846,8 @@ html[gplex2010][layout="2012"]:not([location$="home"]):not([location="gplex"]):n
             </div>
             <div id="ugf-name-email-fence" class="ugf-fence">
             </div>
+            <div id="ugf-lang-fence" class="ugf-fence">
+            </div>
             <div id="ugf-dark-fence" class="ugf-fence">
             </div>
             <div id="ugf-mobile-fence" class="ugf-fence">
@@ -95112,6 +95150,33 @@ html[gplex2010][layout="2012"]:not([location$="home"]):not([location="gplex"]):n
                                                 <!--a id="" class="ugf-dropdown-item" value="none">
                                                     <span>${UImessages.NEnone}</span>
                                                 </a-->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ugf-gplex-section">
+                            <div class="ugf-gplex-section-inner">
+                                <div class="ugf-gplex-section-title">
+                                    <span>Language</span>${ugfLangNow() === "en" ? "" : " <span>(Language)</span>"}
+                                </div>
+                                <div class="ugf-gplex-section-content">
+                                    <div id="ugf-option-lang" class="ugf-gplex-option flex" value="${ugfLangKnown(ugfLangSet()) || "auto"}">
+                                        <a class="ugf-dropdown-button" id="ugf-lang-dd-btn">
+                                            <span>${ugfLangLabel()}</span>
+                                        </a>
+                                        <div class="ugf-gplex-text">
+                                            <span>The language of the pages Gplex draws, and of Google's search results. Pages that Google fills in itself, such as Gmail and Drive, also follow the language of your Google Account.</span>
+                                        </div>
+                                        <div class="ugf-dropdown" id="ugf-lang-dd">
+                                            <div class="ugf-dropdown-inner">
+                                                <a id="" class="ugf-dropdown-item" value="">
+                                                    <span>Automatic (my browser's language)</span>
+                                                </a>
+                                                ${UGF_LANG_NAMES.map(function(x) {
+                                                    return '<a id="" class="ugf-dropdown-item" value="' + x[0] + '"><span>' + x[1] + "</span></a>";
+                                                }).join("")}
                                             </div>
                                         </div>
                                     </div>
@@ -99047,7 +99112,7 @@ html:not([layout="2010"]):not([layout="2011"]):not([layout="2012"]):not([layout=
             }
             if (location == "gplex") {
                 document.title = "Gplex Settings";
-                ["layout", "infocards", "forceload", "settings-display", "name-email", "neuro", "instanton", "gmailon", "mapson", "calon", "dark", "mobile", "newson", "svyear", "tron", "docson", "sheetson", "slideson", "drawingson", "signinon", "accounton", "keepon", "formson", "driveon", "photoson", "playon", "bookson", "finon", "startubeon", "ytlayout", "ytdark", "ytv3", "ytclassicon"].forEach(function(k) {
+                ["layout", "infocards", "forceload", "settings-display", "name-email", "neuro", "instanton", "gmailon", "mapson", "calon", "lang", "dark", "mobile", "newson", "svyear", "tron", "docson", "sheetson", "slideson", "drawingson", "signinon", "accounton", "keepon", "formson", "driveon", "photoson", "playon", "bookson", "finon", "startubeon", "ytlayout", "ytdark", "ytv3", "ytclassicon"].forEach(function(k) {
                     document.querySelector("#ugf-" + k + "-dd-btn").addEventListener("click",function() {
                         document.querySelector("html").setAttribute(k + "-dd-open","");
                         document.title = "Gplex Settings";
@@ -99222,6 +99287,25 @@ html:not([layout="2010"]):not([layout="2011"]):not([layout="2012"]):not([layout=
                         nameEmail = value;
                         doGplexDropdowns("name-email");
                         document.querySelector("html").removeAttribute("name-email-dd-open");
+                    });
+                });
+                // (11.2.1) the language: read once when a page starts, so the page starts again
+                document.querySelectorAll("#ugf-option-lang .ugf-dropdown-item").forEach(function(itemRoot) {
+                    itemRoot.addEventListener("click",function() {
+                        const value = itemRoot.getAttribute("value");
+                        try {
+                            if (typeof GM_setValue === "function") {
+                                GM_setValue("UGF_PREF_HL", value);
+                            }
+                        } catch (e) {}
+                        try {
+                            localStorage.setItem("UGF_PREF_HL", value);
+                        } catch (e) {}
+                        document.querySelector("html").removeAttribute("lang-dd-open");
+                        // (the add-on's own side keeps the setting: a moment for it)
+                        setTimeout(function() {
+                            window.location.reload();
+                        }, 250);
                     });
                 });
                 // (7.2.15) dark mode
@@ -176577,7 +176661,7 @@ html[gplex-classroom] #ugf-gmail-accmenu a, html[gplex-classroom] #ugf-gmail-app
     }
     function ugfMapsLang() {
         try {
-            return String(navigator.language || "en").split("-")[0] || "en";
+            return ugfLangSet() || String(navigator.language || "en").split("-")[0] || "en";
         } catch (e) {
             return "en";
         }
